@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=1920">
 <title>NFL Gameday</title>
 <style>
 :root{
@@ -135,8 +135,8 @@ const ROTATE_MS = 40000;          // rotate featured game among live games
 let board = null, events = [], featId = null, pinned = false, lastOk = 0, rotT = 0, summary = null;
 
 /* ---------- scaling ---------- */
-function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);const st=document.getElementById('stage');st.style.transform=`scale(${s})`;st.style.left=((innerWidth-1920*s)/2)+'px';st.style.top=((innerHeight-1080*s)/2)+'px'}
-addEventListener('resize',fit);fit();
+function fit(){const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight;const s=Math.min(W/1920,H/1080);const st=document.getElementById('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
+addEventListener('resize',fit);fit();addEventListener('load',fit);setTimeout(fit,500);setTimeout(fit,2500);
 
 /* ---------- helpers ---------- */
 const $=id=>document.getElementById(id);

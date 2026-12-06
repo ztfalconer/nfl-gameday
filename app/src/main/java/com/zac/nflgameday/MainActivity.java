@@ -26,6 +26,13 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         s.setMediaPlaybackRequiresUserGesture(true);
+        // Lay the page out at its fixed 1920-wide size and zoom it to fit the screen,
+        // whatever resolution and density the TV reports
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(true);
+        s.setTextZoom(100);
+        s.setSupportZoom(false);
+        web.setInitialScale(0);
         // The page is bundled in the app and reads the public scoreboard feed directly
         s.setAllowFileAccess(true);
         s.setAllowUniversalAccessFromFileURLs(true);
