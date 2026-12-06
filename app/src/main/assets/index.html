@@ -108,6 +108,47 @@ footer .tag{background:var(--live);color:#fff;font-weight:800;padding:6px 14px;l
 .wrap{overflow:hidden;flex:1}
 #err{position:absolute;right:28px;top:90px;background:#3a2a00;color:var(--gold);padding:6px 14px;border-radius:6px;font-size:18px;display:none}
 .none{display:flex;align-items:center;justify-content:center;height:100%;color:var(--dim);font-size:30px}
+
+
+.nm .ab{display:none}
+.tm .rec{white-space:nowrap}
+body.bx .nm .full{display:none}
+body.bx .nm .ab{display:inline}
+/* box-score mode: featured column narrows, right side shows player stats */
+body.bx main{grid-template-columns:780px 1fr}
+body.bx #games{display:none}
+#lbox{display:none;grid-template-rows:auto 1fr;min-height:0}
+body.bx #lbox{display:grid}
+body.bx .leaders{display:none}
+body.bx .box{grid-template-columns:minmax(0,1fr)}
+body.bx .stats{border-right:none}
+body.bx .score{grid-template-columns:minmax(0,1fr) 168px minmax(0,1fr);padding:16px 14px 12px}
+body.bx .tm{gap:9px}
+body.bx .tm .pos{border-width:9px;border-left-width:12px}
+body.bx .tm.home .pos{border-left-width:0;border-right-width:12px}
+body.bx .tm .pts{font-size:80px}
+body.bx .tm img{width:72px;height:72px}
+body.bx .tm .nm{font-size:30px}
+body.bx .tm .rec{font-size:19px}
+body.bx .tm .pts{font-size:84px}
+body.bx .mid .st{font-size:28px}
+body.bx .sit{padding:0 18px 14px}
+body.bx .dd{font-size:23px}
+body.bx .dd .lp{max-width:430px;font-size:18px}
+body.bx .srow{height:58px;font-size:27px}
+.bxcols{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:10px 16px;min-height:0}
+.bxcol{display:flex;flex-direction:column;gap:18px;min-width:0}
+.bt{width:100%;border-collapse:collapse;font-size:25px}
+.bt caption{text-align:left;font-size:20px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:800;padding:2px 0 4px}
+.bt th{font-size:16px;color:var(--mute);font-weight:700;text-align:right;padding:2px 4px;letter-spacing:1px;border-bottom:1px solid var(--line)}
+.bt th:first-child{text-align:left}
+.bt td{text-align:right;padding:6px 5px;font-variant-numeric:tabular-nums;border-bottom:1px solid #151d2b;white-space:nowrap}
+.bt td:first-child{text-align:left;font-weight:700;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.bt td.td{color:var(--gold);font-weight:800}
+.bt td .jn{color:var(--mute);font-weight:400;font-size:16px;margin-right:6px}
+.bt tr.tot td{color:var(--dim);font-weight:700;border-bottom:none}
+.ph .hint{color:var(--mute);letter-spacing:1px}
+.ph img{width:26px;height:26px;vertical-align:-6px;margin-right:8px}
 </style>
 </head>
 <body>
@@ -124,6 +165,7 @@ footer .tag{background:var(--live);color:#fff;font-weight:800;padding:6px 14px;l
       <div class="ph"><span>All games</span><span id="upd"></span></div>
       <div id="grid"></div>
     </section>
+    <section class="panel" id="lbox"><div class="ph"><span id="lbh"></span><span class="hint">▼ next view</span></div><div class="bxcols" id="lbc"></div></section>
   </main>
   <footer><div class="tag" id="ftag">LATEST</div><div class="wrap"><div id="crawl"></div></div></footer>
   <div id="err">Data feed not updating</div>
@@ -132,6 +174,7 @@ footer .tag{background:var(--live);color:#fff;font-weight:800;padding:6px 14px;l
 const API = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl';
 const FAV = 'DET';                // shown first when it's playing
 const ROTATE_MS = 40000;          // rotate featured game among live games
+let view = 0; // 0 = favorite team's box, 1 = opponent's box, 2 = all games
 let board = null, events = [], featId = null, pinned = false, lastOk = 0, rotT = 0, summary = null;
 
 /* ---------- scaling ---------- */
@@ -160,7 +203,7 @@ async function loadBoard(){
       const o={in:0,pre:1,post:2};const d=o[state(x)]-o[state(y)];return d||new Date(x.date)-new Date(y.date)});
     lastOk=Date.now();
     if(!featId||!events.find(e=>e.id===featId)) featId=pickFeatured();
-    renderHeader();renderGrid();renderCrawl();
+    renderHeader();renderGrid();renderCrawl();applyView();
     await loadSummary();
   }catch(e){console.warn(e)}
   setTimeout(loadBoard, events.some(e=>state(e)==='in')?15000:120000);
@@ -176,7 +219,7 @@ function pickFeatured(){
 async function loadSummary(){
   if(!featId){renderFeat();return}
   try{summary=await getJSON(API+'/summary?event='+featId)}catch(e){summary=null}
-  renderFeat();
+  renderFeat();applyView();
 }
 function rotate(){
   if(!pinned){
@@ -204,6 +247,38 @@ setInterval(tick,1000);tick();
 
 /* ---------- render: grid ---------- */
 function gTime(ev){return new Date(ev.date).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})}
+function favGame(){const ev=events.find(e=>e.id===featId);if(!ev||state(ev)==='pre')return null;const {a,h}=teams(ev);const f=[a,h].find(t=>t.team.abbreviation===FAV);return f?{ev,f,o:f===a?h:a}:null}
+function applyView(){
+  const g=favGame(); const on=!!g&&view<2;
+  document.body.classList.toggle('bx',on);
+  if(on)renderBox(view===0?g.f:g.o);
+}
+const PICK={ // columns to show per category, by ESPN label, in this order
+  passing:['C/ATT','YDS','TD','INT','SACKS','RTG'],
+  rushing:['CAR','YDS','AVG','TD','LONG'],
+  receiving:['REC','TGTS','YDS','AVG','TD','LONG'],
+  defensive:['TOT','SOLO','SACKS','TFL','PD','QB HTS'],
+  interceptions:['INT','YDS','TD'],
+  kicking:['FG','PCT','LONG','XP','PTS'],
+  punting:['NO','YDS','AVG','LONG']};
+const TITLE={passing:'Passing',rushing:'Rushing',receiving:'Receiving',defensive:'Defense',interceptions:'Interceptions',kicking:'Kicking',punting:'Punting'};
+const MAXR={passing:3,rushing:6,receiving:10,defensive:7,interceptions:3,kicking:2,punting:1};
+function boxTable(cat){
+  if(!cat||!cat.athletes?.length)return '';
+  const want=PICK[cat.name]||cat.labels; const idx=want.map(l=>cat.labels.indexOf(l)).filter(i=>i>=0);
+  const tdCol=cat.labels.indexOf('TD');
+  const rows=cat.athletes.slice(0,MAXR[cat.name]||8).map(x=>`<tr><td>${x.athlete?.jersey?`<span class="jn">${esc(x.athlete.jersey)}</span>`:''}${esc(x.athlete?.shortName||x.athlete?.displayName)}</td>${idx.map(i=>`<td class="${i===tdCol&&+x.stats[i]>0?'td':''}">${esc(x.stats[i])}</td>`).join('')}</tr>`).join('');
+  const tot=cat.totals&&cat.athletes.length>1&&['passing','rushing','receiving'].includes(cat.name)?`<tr class="tot"><td>Team</td>${idx.map(i=>`<td>${esc(cat.totals[i]??'')}</td>`).join('')}</tr>`:'';
+  return `<table class="bt"><caption>${TITLE[cat.name]||cat.name}</caption><tr><th></th>${idx.map(i=>`<th>${esc(cat.labels[i])}</th>`).join('')}</tr>${rows}${tot}</table>`;
+}
+function renderBox(t){
+  const p=summary?.boxscore?.players?.find(x=>x.team?.id===t.id);
+  $('lbh').innerHTML=`<img src="${logo(t)}" alt="">${esc(t.team.shortDisplayName||t.team.name)} box score`;
+  if(!p){$('lbc').innerHTML='<div class="none" style="grid-column:1/-1">Player stats appear once the game starts</div>';return}
+  const c=n=>p.statistics.find(x=>x.name===n);
+  $('lbc').innerHTML=`<div class="bxcol">${boxTable(c('passing'))}${boxTable(c('rushing'))}${boxTable(c('kicking'))}${boxTable(c('punting'))}</div>
+    <div class="bxcol">${boxTable(c('receiving'))}${boxTable(c('defensive'))}${boxTable(c('interceptions'))}</div>`;
+}
 function renderGrid(){
   const cells=events.slice(0,16).map(ev=>{
     const {c,a,h}=teams(ev),s=state(ev),sit=c.situation||{};
@@ -229,7 +304,7 @@ function renderFeat(){
   const {c,a,h}=teams(ev),s=state(ev),sit=c.situation||{};
   const ac=tcol(a),hc=tcol(h);
   const side=(t,cls)=>{const lose=s==='post'&&!t.winner;const has=s==='in'&&sit.possession===t.id;
-    return `<div class="tm ${cls} ${lose?'lose':''}"><img src="${logo(t)}" alt=""><div><div class="nm">${esc(t.team.shortDisplayName||t.team.name)}</div><div class="rec">${esc(rec(t))}</div></div><div class="pts num">${s==='pre'?'':esc(t.score)}</div>${has?'<i class="pos"></i>':''}</div>`};
+    return `<div class="tm ${cls} ${lose?'lose':''}"><img src="${logo(t)}" alt=""><div><div class="nm"><span class="full">${esc(t.team.shortDisplayName||t.team.name)}</span><span class="ab">${esc(t.team.abbreviation)}</span></div><div class="rec">${esc(rec(t))}</div></div><div class="pts num">${s==='pre'?'':esc(t.score)}</div>${has?'<i class="pos"></i>':''}</div>`};
   const stTxt=s==='pre'?gTime(ev):esc(ev.status.type.shortDetail);
   const net=esc(c.broadcasts?.[0]?.names?.join(' / ')||'');
   const venue=esc(c.venue?.fullName||'');
@@ -314,6 +389,7 @@ addEventListener('keydown',e=>{
   if(!events.length)return;
   const i=Math.max(0,events.findIndex(x=>x.id===featId));
   let n=null;
+  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&favGame()){view=(view+(e.key==='ArrowDown'?1:2))%3;applyView();e.preventDefault();return}
   if(e.key==='ArrowRight'||e.key==='ArrowDown')n=(i+1)%Math.min(events.length,16);
   else if(e.key==='ArrowLeft'||e.key==='ArrowUp')n=(i-1+Math.min(events.length,16))%Math.min(events.length,16);
   else if(e.key==='Enter'||e.key===' '){pinned=!pinned;renderFeat();e.preventDefault();return}

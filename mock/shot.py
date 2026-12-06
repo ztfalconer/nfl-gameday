@@ -65,6 +65,19 @@ summary={'boxscore':{'teams':[
                                 {'name':'receivingYards','leaders':[{'displayValue':'8 REC, 104 YDS, 1 TD','athlete':{'shortName':'A. St. Brown'}}]}]}],
  'winprobability':[{'homeWinPercentage':0.784}],'scoringPlays':[{'text':'J.Gibbs 3 yd run'}]}
 
+
+def cat(name,labels,rows,totals=None):
+    return {'name':name,'labels':labels,'totals':totals,'athletes':[{'athlete':{'shortName':n,'jersey':j},'stats':st} for n,j,st in rows]}
+det_players={'team':{'id':'8'},'statistics':[
+ cat('passing',["C/ATT","YDS","AVG","TD","INT","SACKS","QBR","RTG"],[('J. Goff','16',["19/26","241","9.3","2","0","1-6","78.4","128.7"])],["19/26","241","9.3","2","0","1-6","",""]),
+ cat('rushing',["CAR","YDS","AVG","TD","LONG"],[('J. Gibbs','26',["15","77","5.1","1","22"]),('D. Montgomery','5',["9","31","3.4","0","8"]),('J. Goff','16',["2","3","1.5","0","3"])],["26","111","4.3","1","22"]),
+ cat('receiving',["REC","YDS","AVG","TD","LONG","TGTS"],[('A. St. Brown','14',["8","104","13.0","1","31","10"]),('S. LaPorta','87',["4","58","14.5","1","24","5"]),('J. Williams','9',["3","44","14.7","0","27","5"]),('J. Gibbs','26',["3","21","7.0","0","11","3"]),('K. Raymond','4',["1","14","14.0","0","14","2"])],["19","241","12.7","2","31","26"]),
+ cat('defensive',["TOT","SOLO","SACKS","TFL","PD","QB HTS","TD"],[('J. Campbell','46',["7","5","0","1","1","0","0"]),('A. Hutchinson','97',["5","4","2","2","0","4","0"]),('B. Branch','32',["5","3","0","0","2","0","0"]),('K. Joseph','29',["4","4","0","0","1","0","0"]),('A. Anzalone','34',["4","2","0.5","1","0","1","0"])]),
+ cat('interceptions',["INT","YDS","TD"],[('B. Branch','32',["1","18","0"]),('K. Joseph','29',["1","0","0"])]),
+ cat('kicking',["FG","PCT","LONG","XP","PTS"],[('J. Bates','39',["1/1","100.0","44","3/3","6"])]),
+]}
+summary['boxscore']['players']=[det_players]
+
 def logo_svg(abbr):
     c = T.get(abbr.upper(),('','', '444',''))[2]
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#{c}" stroke="#fff" stroke-width="4"/><text x="50" y="62" font-family="Arial" font-weight="bold" font-size="30" fill="#fff" text-anchor="middle">{abbr.upper()}</text></svg>'
