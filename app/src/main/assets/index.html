@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=1920">
-<title>NFL Gameday</title>
+<title>The Falcons Nest Sportsbook</title>
 <style>
 :root{
   --bg:#05070c; --panel:#0c1119; --panel2:#111826; --line:#1d2636;
@@ -13,7 +13,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;background:#000;overflow:hidden;cursor:none}
 body{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color:var(--txt)}
-#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:radial-gradient(1200px 600px at 20% -10%,#14203a 0%,var(--bg) 60%);padding:22px 28px 0;display:grid;grid-template-rows:64px 1fr 58px;gap:16px}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:radial-gradient(1200px 600px at 20% -10%,#14203a 0%,var(--bg) 60%);padding:22px 28px 0;display:grid;grid-template-rows:64px 1fr 86px;gap:14px}
 .num{font-variant-numeric:tabular-nums}
 
 /* header */
@@ -149,12 +149,25 @@ body.bx .srow{height:58px;font-size:27px}
 .bt tr.tot td{color:var(--dim);font-weight:700;border-bottom:none}
 .ph .hint{color:var(--mute);letter-spacing:1px}
 .ph img{width:26px;height:26px;vertical-align:-6px;margin-right:8px}
+
+footer{padding:8px 0 10px}
+#swrap{overflow:hidden;height:100%;position:relative}
+#strip{display:flex;gap:8px;height:100%;transition:transform .35s ease}
+.ch{flex:none;width:200px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:5px 11px;display:grid;grid-template-rows:1fr 1fr;align-content:center}
+.ch .l1{display:flex;justify-content:space-between;font-size:22px;font-weight:700;white-space:nowrap}
+.ch .l1 .lose{color:var(--mute)}
+.ch .l2{display:flex;justify-content:space-between;font-size:16px;color:var(--dim);white-space:nowrap}
+.ch.live{border-color:#4a1c22}.ch.live .l2 .t{color:var(--live);font-weight:700}
+.ch.feat{background:#1a2438;border-color:#2f3d58}
+.ch.foc{outline:3px solid var(--gold);outline-offset:-2px;background:#232f47}
+.ch .rz{color:var(--red);font-weight:700}
+header .logo{height:64px;width:384px;image-rendering:pixelated;flex:none}
 </style>
 </head>
 <body>
 <div id="stage">
   <header>
-    <div class="brand">NFL <b>GAMEDAY</b></div>
+    <img class="logo" src="falcons-nest.png" alt="The Falcons Nest Sportsbook">
     <div class="week" id="week"></div>
     <div class="counts" id="counts"></div>
     <div class="clock num" id="clock"></div>
@@ -165,9 +178,9 @@ body.bx .srow{height:58px;font-size:27px}
       <div class="ph"><span>All games</span><span id="upd"></span></div>
       <div id="grid"></div>
     </section>
-    <section class="panel" id="lbox"><div class="ph"><span id="lbh"></span><span class="hint">▼ next view</span></div><div class="bxcols" id="lbc"></div></section>
+    <section class="panel" id="lbox"><div class="ph"><span id="lbh"></span><span class="hint" id="lbhint">▼ other team</span></div><div class="bxcols" id="lbc"></div></section>
   </main>
-  <footer><div class="tag" id="ftag">LATEST</div><div class="wrap"><div id="crawl"></div></div></footer>
+  <footer><div class="wrap" id="swrap"><div id="strip"></div></div></footer>
   <div id="err">Data feed not updating</div>
 </div>
 <script>
@@ -203,7 +216,7 @@ async function loadBoard(){
       const o={in:0,pre:1,post:2};const d=o[state(x)]-o[state(y)];return d||new Date(x.date)-new Date(y.date)});
     lastOk=Date.now();
     if(!featId||!events.find(e=>e.id===featId)) featId=pickFeatured();
-    renderHeader();renderGrid();renderCrawl();applyView();
+    renderHeader();renderGrid();renderStrip();applyView();
     await loadSummary();
   }catch(e){console.warn(e)}
   setTimeout(loadBoard, events.some(e=>state(e)==='in')?15000:120000);
@@ -225,7 +238,7 @@ function rotate(){
   if(!pinned){
     const live=events.filter(e=>state(e)==='in');
     const favLive=live.find(e=>teams(e).c.competitors.some(t=>t.team.abbreviation===FAV));
-    if(live.length>1&&!favLive){const i=live.findIndex(e=>e.id===featId);featId=live[(i+1)%live.length].id;renderGrid();loadSummary()}
+    if(live.length>1&&!favLive){const i=live.findIndex(e=>e.id===featId);feature(live[(i+1)%live.length].id)}
   }
   rotT=setTimeout(rotate,ROTATE_MS);
 }
@@ -233,7 +246,7 @@ function rotate(){
 /* ---------- render: header ---------- */
 function renderHeader(){
   const w=board.week?.number, lbl=board.season?.type===3?'Postseason':(board.season?.type===1?'Preseason':'Week '+w);
-  $('week').textContent=lbl+' · '+(board.season?.year||'');
+  $('week').textContent='NFL · '+lbl+' · '+(board.season?.year||'');
   const n={in:0,pre:0,post:0};events.forEach(e=>n[state(e)]++);
   $('counts').innerHTML=`<span class="lv"><b>${n.in}</b>${n.in?'<i class="dot"></i>':''}Live</span><span><b>${n.post}</b>Final</span><span><b>${n.pre}</b>Upcoming</span>`;
   $('upd').textContent='Updated '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
@@ -247,11 +260,11 @@ setInterval(tick,1000);tick();
 
 /* ---------- render: grid ---------- */
 function gTime(ev){return new Date(ev.date).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})}
-function favGame(){const ev=events.find(e=>e.id===featId);if(!ev||state(ev)==='pre')return null;const {a,h}=teams(ev);const f=[a,h].find(t=>t.team.abbreviation===FAV);return f?{ev,f,o:f===a?h:a}:null}
+function favGame(){const ev=events.find(e=>e.id===featId);if(!ev||state(ev)==='pre')return null;const {a,h}=teams(ev);const f=[a,h].find(t=>t.team.abbreviation===FAV)||a;return {ev,f,o:f===a?h:a}}
 function applyView(){
   const g=favGame(); const on=!!g&&view<2;
   document.body.classList.toggle('bx',on);
-  if(on)renderBox(view===0?g.f:g.o);
+  if(on){renderBox(view===0?g.f:g.o);$('lbhint').textContent='▼ '+(view===0?g.o:g.f).team.abbreviation+' box · ▼▼ all games'}
 }
 const PICK={ // columns to show per category, by ESPN label, in this order
   passing:['C/ATT','YDS','TD','INT','SACKS','RTG'],
@@ -274,7 +287,7 @@ function boxTable(cat){
 function renderBox(t){
   const p=summary?.boxscore?.players?.find(x=>x.team?.id===t.id);
   $('lbh').innerHTML=`<img src="${logo(t)}" alt="">${esc(t.team.shortDisplayName||t.team.name)} box score`;
-  if(!p){$('lbc').innerHTML='<div class="none" style="grid-column:1/-1">Player stats appear once the game starts</div>';return}
+  if(!p){$('lbc').innerHTML='<div class="none" style="grid-column:1/-1">Player stats not available yet</div>';return}
   const c=n=>p.statistics.find(x=>x.name===n);
   $('lbc').innerHTML=`<div class="bxcol">${boxTable(c('passing'))}${boxTable(c('rushing'))}${boxTable(c('kicking'))}${boxTable(c('punting'))}</div>
     <div class="bxcol">${boxTable(c('receiving'))}${boxTable(c('defensive'))}${boxTable(c('interceptions'))}</div>`;
@@ -369,35 +382,50 @@ function wpHTML(a,h,ac,hc){
   return `<div class="wp"><span>${esc(a.team.abbreviation)} ${ap}%</span><div class="bar"><i style="width:${ap}%;background:${ac}"></i><i style="width:${hp}%;background:${hc}"></i></div><span>${hp}% ${esc(h.team.abbreviation)}</span><span style="margin-left:8px">Win prob.</span></div>`;
 }
 
-/* ---------- crawl ---------- */
-let crawlKey='';
-function renderCrawl(){
-  const items=[];
-  events.forEach(ev=>{const {c,a,h}=teams(ev),s=state(ev);
-    if(s==='in'&&c.situation?.lastPlay?.text)items.push(`<b>${esc(a.team.abbreviation)} ${esc(a.score)}–${esc(h.score)} ${esc(h.team.abbreviation)}</b> ${esc(c.situation.lastPlay.text)}`);
-    else if(s==='post')items.push(`<b>FINAL</b> ${esc(a.team.abbreviation)} ${esc(a.score)}, ${esc(h.team.abbreviation)} ${esc(h.score)}`);
-  });
-  if(!items.length)events.filter(e=>state(e)==='pre').slice(0,8).forEach(ev=>{const {a,h}=teams(ev);items.push(`<b>${gTime(ev)}</b> ${esc(a.team.displayName)} at ${esc(h.team.displayName)}`)});
-  $('ftag').textContent=events.some(e=>state(e)==='in')?'LIVE':'SCHEDULE';
-  const html=items.map(x=>`<span>${x}</span>`).join('');
-  if(html===crawlKey)return; crawlKey=html;
-  const el=$('crawl');el.innerHTML=html;el.style.animationDuration=Math.max(40,items.length*9)+'s';
+/* ---------- score strip ---------- */
+let focIdx=-1, focT=0, pageT=0, pageOff=0;
+const PER=9; // chips that fit across
+function chipHTML(ev,k){
+  const {c,a,h}=teams(ev),s=state(ev),sit=c.situation||{};
+  const lose=t=>s==='post'&&!t.winner?'lose':'';
+  const sc=t=>s==='pre'?'':' '+esc(t.score);
+  let l2=`<span class="t">${esc(ev.status.type.shortDetail)}</span><span>${s==='in'&&sit.isRedZone?'<span class="rz">RZ</span>':''}</span>`;
+  if(s==='pre')l2=`<span class="t">${gTime(ev)}</span><span>${esc(c.broadcasts?.[0]?.names?.[0]||'')}</span>`;
+  return `<div class="ch ${s==='in'?'live':''} ${ev.id===featId?'feat':''} ${k===focIdx?'foc':''}"><div class="l1"><span class="${lose(a)}">${esc(a.team.abbreviation)}${sc(a)}</span><span class="${lose(h)}">${esc(h.team.abbreviation)}${sc(h)}</span></div><div class="l2">${l2}</div></div>`;
 }
+function renderStrip(){
+  $('strip').innerHTML=events.map(chipHTML).join('');
+  const anchor=focIdx>=0?focIdx:-1;
+  if(anchor>=0){ if(anchor<pageOff)pageOff=anchor; if(anchor>=pageOff+PER)pageOff=anchor-PER+1; }
+  pageOff=Math.max(0,Math.min(pageOff,Math.max(0,events.length-PER)));
+  $('strip').style.transform=`translateX(${-pageOff*208}px)`;
+}
+function autoPage(){ // when idle, page through the chips so every score comes around
+  if(focIdx<0&&events.length>PER){pageOff=pageOff+PER>=events.length?0:pageOff+PER;renderStrip()}
+  pageT=setTimeout(autoPage,9000);
+}
+function focusIdle(){clearTimeout(focT);focT=setTimeout(()=>{focIdx=-1;renderStrip()},10000)}
+function feature(id){featId=id;view=0;summary=null;renderGrid();renderStrip();loadSummary()}
 
 /* ---------- remote control ---------- */
 addEventListener('keydown',e=>{
   if(!events.length)return;
-  const i=Math.max(0,events.findIndex(x=>x.id===featId));
-  let n=null;
-  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&favGame()){view=(view+(e.key==='ArrowDown'?1:2))%3;applyView();e.preventDefault();return}
-  if(e.key==='ArrowRight'||e.key==='ArrowDown')n=(i+1)%Math.min(events.length,16);
-  else if(e.key==='ArrowLeft'||e.key==='ArrowUp')n=(i-1+Math.min(events.length,16))%Math.min(events.length,16);
-  else if(e.key==='Enter'||e.key===' '){pinned=!pinned;renderFeat();e.preventDefault();return}
-  if(n!=null){featId=events[n].id;pinned=true;renderGrid();loadSummary();e.preventDefault()}
+  const k=e.key;
+  if((k==='ArrowDown'||k==='ArrowUp')&&favGame()){view=(view+(k==='ArrowDown'?1:2))%3;applyView();e.preventDefault();return}
+  if(k==='ArrowRight'||k==='ArrowLeft'){
+    if(focIdx<0)focIdx=Math.max(0,events.findIndex(x=>x.id===featId));
+    focIdx=(focIdx+(k==='ArrowRight'?1:events.length-1))%events.length;
+    renderStrip();focusIdle();e.preventDefault();return}
+  if(k==='Enter'||k===' '){
+    if(focIdx>=0&&events[focIdx].id!==featId){pinned=true;feature(events[focIdx].id)}
+    else{pinned=!pinned;renderFeat()}
+    focIdx=-1;renderStrip();e.preventDefault();
+  }
 });
 
 loadBoard();
 rotT=setTimeout(rotate,ROTATE_MS);
+pageT=setTimeout(autoPage,9000);
 // reload once overnight so updates and stuck states clear
 setTimeout(()=>location.reload(), ((24*60+240)-(new Date().getHours()*60+new Date().getMinutes()))%(24*60)*60000+60000);
 </script>
