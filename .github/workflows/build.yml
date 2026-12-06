@@ -13,6 +13,8 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v5
         with: { gradle-version: '8.9' }
+      - name: Stamp build number
+        run: sed -i "s/__BUILD__/${{ github.run_number }}/" app/src/main/assets/index.html
       - name: Build
         run: |
           set -o pipefail
@@ -23,6 +25,13 @@ jobs:
       - run: cp app/build/outputs/apk/release/app-release.apk nfl-gameday.apk
       - uses: actions/upload-artifact@v4
         with: { name: nfl-gameday-apk, path: nfl-gameday.apk }
+      - name: Publish this build under its own link
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: b${{ github.run_number }}
+          name: Build ${{ github.run_number }}
+          files: nfl-gameday.apk
+          make_latest: false
       - name: Publish as the "latest" release
         uses: softprops/action-gh-release@v2
         with:

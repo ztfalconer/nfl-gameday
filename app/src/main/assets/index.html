@@ -17,7 +17,7 @@ body{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color
 .num{font-variant-numeric:tabular-nums}
 
 /* header */
-header{display:flex;align-items:center;gap:22px;border-bottom:2px solid var(--line);padding-bottom:12px}
+header{position:relative;display:flex;align-items:center;gap:22px;border-bottom:2px solid var(--line);padding-bottom:12px}
 .brand{font-size:40px;font-weight:800;letter-spacing:2px}
 .brand b{color:var(--gold)}
 .week{font-size:26px;color:var(--dim);font-weight:600;letter-spacing:1px;text-transform:uppercase}
@@ -161,6 +161,7 @@ footer{padding:8px 0 10px}
 .ch.feat{background:#1a2438;border-color:#2f3d58}
 .ch.foc{outline:3px solid var(--gold);outline-offset:-2px;background:#232f47}
 .ch .rz{color:var(--red);font-weight:700}
+header .bld{position:absolute;right:30px;top:4px;font-size:13px;color:var(--mute);letter-spacing:1px}
 header .logo{height:64px;width:384px;image-rendering:pixelated;flex:none}
 </style>
 </head>
@@ -171,6 +172,7 @@ header .logo{height:64px;width:384px;image-rendering:pixelated;flex:none}
     <div class="week" id="week"></div>
     <div class="counts" id="counts"></div>
     <div class="clock num" id="clock"></div>
+    <div class="bld">b__BUILD__</div>
   </header>
   <main>
     <section class="panel" id="feat"><div class="none">Loading…</div></section>
