@@ -25,7 +25,9 @@ Rollback point: git tag `model-v1-checkpoint` (state before any V2 work).
 | 3 | Empirical residual distributions for margin/total | Done (from tuning seasons) |
 | 3 | Per-market promotion (V2 only where it beats V1 on tuning AND holdout) | Done: V2 live for totals + all player markets; V1 kept for margin/winner/spread |
 | 3 | Isotonic/logistic calibration | Not started (V2 player ECE already 0.010-0.019 except pass yds 0.073) |
-| 4 | Joint simulation, same-game probabilities, uncertainty | Not started |
+| 4 | Joint game simulation (`tools/lib/sim.js`): shared script via resampled real-game V2 error sets (margin, total, pass/rush attempts per team); Dirichlet workload splits with concentration estimated from game-to-game share swings; receptions <= targets; player carries/targets <= team attempts; QB pass yds = team receiving yds; TDs allocated from simulated points | Done, tested (49 tests) |
+| 4 | Same-game combinations from joint simulation (count of sims where all legs hit / N, with SE) | Done: offered only at >= 20% (calibration weak below), never priced; cached per game until inputs change; 25k sims default (SIM_N 5k-50k), ~0.8 s per game on the GitHub runner |
+| 4 | Simulator validation on holdout | Done: same-game pairs, sim vs independence: QB 225+ & receiver 50+ Brier 0.175 vs 0.182 (ECE 0.062 vs 0.106, n 3,250); team win & RB 60+ Brier 0.209 vs 0.214 (ECE 0.090 vs 0.121, n 1,049). Both under-forecast the <10% bucket (pred 4%, actual 13-19%). Simulated marginals ECE 0.014-0.063 |
 | 5 | Scenario stress test, Why-this-projection, live reforecast, performance dashboard | Not started |
 
 ## Architecture
@@ -91,7 +93,8 @@ Neither model beats the no-vig market on spreads/totals, so no market is "valida
 No betting ROI is reported: historical prices are intermittent and their timing is not verified.
 
 ## Known issues / next steps
-- Phase 4: joint game simulation (shared pace/script/volume draws) to restore same-game combinations with joint probabilities and simulation error bars; percentiles per projection come from the analytic distributions today.
+- Displayed leg percentages use the analytic V2 (validated); the same-game chance uses the simulator's own marginals (also validated). They can differ by a few points.
+- Low-probability joint events are under-forecast; a calibration step for joint probabilities is a candidate improvement.
 - Phase 5: detail screens (Why this projection, Scenario stress test, Live probability tracker, Model performance, Methodology) in the existing style, reached from the matchup page; live in-game reforecast.
 - Pass-yard calibration (ECE 0.073) and V2 margin need work before promotion; try isotonic calibration on tuning seasons.
 - Historical player positions unavailable (usage-based groups only); red-zone/goal-line player shares need play-text parsing (not done).
