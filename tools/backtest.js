@@ -54,8 +54,11 @@ function v1MilestoneP(vals,opp,lg,oppKey,t){ // mirrors core.js playerLegs for a
 }
 
 /* ---------- walk forward ---------- */
-const residuals={margin:[],total:[]}; // V1 errors, kept for V2 distribution fitting
+function walk(v2cfg,opt){
+  opt=opt||{};for(const k of Object.keys(R))delete R[k];
+  const v2res={margin:[],total:[]};
 for(const season of seasons){
+  if(opt.only==='tuning'&&season>=HOLDOUT_FROM)continue;
   const S=all.filter(r=>r.season===season);
   const weeks=[...new Set(S.filter(r=>r.stype===2).map(r=>r.week))].sort((a,b)=>a-b);
   for(const w of weeks){
@@ -67,7 +70,8 @@ for(const season of seasons){
     const byTeam={};for(const r of cur)(byTeam[r.abbr]=byTeam[r.abbr]||[]).push(toV1(r));
     const seasonsV1={};for(const [k,v] of Object.entries(byTeam))seasonsV1[k]=Core.season(v);
     const lg=Core.league(seasonsV1);
-    const v2=V2?V2.fit(prior,{season,week:w,cutoff}):null;
+    const v2=V2&&v2cfg?V2.fit(prior,{season,week:w,cutoff},v2cfg):null;
+    if(v2&&opt.resid&&season>=HOLDOUT_FROM){v2.resid.margin=opt.resid.margin;v2.resid.total=opt.resid.total}
     const P=periodOf(season);
     for(const home of games.filter(r=>r.home)){
       const away=games.find(r=>r.gid===home.gid&&!r.home); if(!away)continue;
@@ -77,7 +81,6 @@ for(const season of seasons){
       const p1=Core.project(A,H,lg);
       addPoint(get(P,'v1','margin'),p1.margin,margin);addPoint(get(P,'v1','total'),p1.total,total);
       if(hw!==0.5)addProb(get(P,'v1','winner'),p1.pHome,hw);
-      residuals.margin.push({season,res:margin-p1.margin});residuals.total.push({season,res:total-p1.total});
       // baseline: plain season averages, no home field, no shrinkage
       const bh=(H.ppg+A.papg)/2, ba=(A.ppg+H.papg)/2;
       addPoint(get(P,'baseline','margin'),bh-ba,margin);addPoint(get(P,'baseline','total'),bh+ba,total);
@@ -96,11 +99,13 @@ for(const season of seasons){
           const fo=Odds.devig(mk.overPx,mk.underPx);if(fo)addProb(get(P,'market','over'),fo.a,y)}}
       // V2
       if(v2){const g2=v2.game(away,home);
-        if(g2){addPoint(get(P,'v2','margin'),g2.margin,margin);addPoint(get(P,'v2','total'),g2.total,total);if(hw!==0.5)addProb(get(P,'v2','winner'),g2.pHome,hw);
+        if(g2){if(season<HOLDOUT_FROM){v2res.margin.push(margin-g2.margin);v2res.total.push(total-g2.total)}
+          addPoint(get(P,'v2','margin'),g2.margin,margin);addPoint(get(P,'v2','total'),g2.total,total);if(hw!==0.5)addProb(get(P,'v2','winner'),g2.pHome,hw);
           if(mk&&mk.line!=null){const res=Odds.settle(margin,'over',-mk.line);if(res!=='push')addProb(get(P,'v2','cover'),g2.pCover(mk.line),res==='win'?1:0)}
           if(mk&&mk.ou!=null){const res=Odds.settle(total,'over',mk.ou);if(res!=='push')addProb(get(P,'v2','over'),g2.pOver(mk.ou),res==='win'?1:0)}}}
     }
     // player milestones: players who appeared in this week's game and had >= 3 prior appearances this season
+    if(opt.noPlayers)continue;
     for(const r of games){
       const S1=seasonsV1[r.abbr], Opp=seasonsV1[r.opp]; if(!S1)continue;
       for(const [pid,p] of Object.entries(r.players||{})){
@@ -132,13 +137,41 @@ for(const season of seasons){
     }
   }
 }
+  return v2res;
+}
 
+/* ---------- tuning on seasons before the holdout only, then one final run ---------- */
+let chosen=null, tuning={};
+if(V2){
+  const score=m=>{const t=R.tuning?.v2;return t?.[m]?fin(t[m]):null};
+  let best=null;
+  for(const teamHLweeks of [6,12,24])for(const ridge of [3,6,12]){
+    const cfg={...V2.DEFAULT,teamHLweeks,ridge}; walk(cfg,{only:'tuning',noPlayers:true});
+    const m=score('margin'),t=score('total'); if(!m||!t)continue;
+    const obj=m.rmse+t.rmse; tuning[`team hl${teamHLweeks} ridge${ridge}`]={marginRMSE:m.rmse,totalRMSE:t.rmse};
+    if(!best||obj<best.obj)best={obj,cfg};
+  }
+  chosen=best?best.cfg:{...V2.DEFAULT};
+  const hlBest={};
+  for(const hl of [3,5,8,12]){
+    walk({...chosen,playerHL:{rush:hl,rec:hl,pass:hl}},{only:'tuning'});
+    for(const [stat,cat] of [['rushYds','rush'],['recYds','rec'],['rec','rec'],['passYds','pass']]){
+      const r=score(stat); if(!r)continue; tuning[`player hl${hl} ${stat}`]={brier:r.brier,n:r.n};
+      if(!hlBest[stat]||r.brier<hlBest[stat].brier)hlBest[stat]={hl,brier:r.brier,cat};
+    }
+  }
+  const pick=(stat,d)=>hlBest[stat]?.hl??d;
+  chosen={...chosen,playerHL:{rush:pick('rushYds',5),rec:Math.round((pick('recYds',5)+pick('rec',5))/2),pass:pick('passYds',5)}};
+  console.log('chosen V2 config',JSON.stringify(chosen));
+}
+const v2resid=walk(chosen,{});              // full run: tuning + holdout; V2 tuning residuals collected
+if(V2){const r2=walk(chosen,{resid:v2resid});} // holdout again with empirical residual distributions from tuning seasons only
 /* ---------- write results ---------- */
-const out={generated:new Date().toISOString(),seasons,holdoutFrom:HOLDOUT_FROM,minWeek:MIN_WEEK,v2:!!V2,results:{}};
+const out={generated:new Date().toISOString(),seasons,holdoutFrom:HOLDOUT_FROM,minWeek:MIN_WEEK,v2:!!V2,v2config:chosen,tuning,results:{}};
 for(const [period,models] of Object.entries(R)){out.results[period]={};for(const [m,metrics] of Object.entries(models)){out.results[period][m]={};for(const [k,a] of Object.entries(metrics))out.results[period][m][k]=fin(a)}}
 fs.mkdirSync(path.join(DIR,'backtest'),{recursive:true});
 fs.writeFileSync(path.join(DIR,'backtest','results.json'),JSON.stringify(out,null,1));
-fs.writeFileSync(path.join(DIR,'backtest','residuals.json'),JSON.stringify(residuals));
+fs.writeFileSync(path.join(DIR,'backtest','v2-residuals.json'),JSON.stringify(v2resid));
 // markdown summary
 const f=(x,d=3)=>x==null?'–':x.toFixed(d);
 let md=`# Walk-forward backtest\n\nGenerated ${out.generated}. Seasons ${seasons.join(', ')}; tuning < ${HOLDOUT_FROM} <= holdout. Weeks ${MIN_WEEK}+ of the regular season. Lower is better for every column.\n`;
