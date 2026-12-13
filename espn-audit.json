@@ -1,0 +1,3248 @@
+{
+ "current": {
+  "season": {
+   "type": 2,
+   "year": 2026
+  },
+  "week": {
+   "number": 14,
+   "teamsOnBye": [
+    {
+     "id": "6",
+     "uid": "s:20~l:28~t:6",
+     "location": "Dallas",
+     "name": "Cowboys",
+     "abbreviation": "DAL",
+     "displayName": "Dallas Cowboys",
+     "shortDisplayName": "Cowboys",
+     "isActive": true,
+     "links": [
+      {
+       "rel": [
+        "clubhouse",
+        "desktop",
+        "team"
+       ],
+       "href": "https://www.espn.com/nfl/team/_/name/dal/dallas-cowboys",
+       "text": "Clubhouse",
+       "isExternal": false,
+       "isPremium": false
+      }
+     ],
+     "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/dal.png",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/dal.png"
+    },
+    {
+     "id": "22",
+     "uid": "s:20~l:28~t:22",
+     "location": "Arizona",
+     "name": "Cardinals",
+     "abbreviation": "ARI",
+     "displayName": "Arizona Cardinals",
+     "shortDisplayName": "Cardinals",
+     "isActive": true,
+     "links": [
+      {
+       "rel": [
+        "clubhouse",
+        "desktop",
+        "team"
+       ],
+       "href": "https://www.espn.com/nfl/team/_/name/ari/arizona-cardinals",
+       "text": "Clubhouse",
+       "isExternal": false,
+       "isPremium": false
+      }
+     ],
+     "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ari.png",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/ari.png"
+    }
+   ]
+  }
+ },
+ "seasons": {
+  "2021": {
+   "events": 16,
+   "gameId": "401326395",
+   "summaryKeys": [
+    "boxscore",
+    "format",
+    "gameInfo",
+    "drives",
+    "leaders",
+    "injuries",
+    "broadcasts",
+    "pickcenter",
+    "odds",
+    "againstTheSpread",
+    "scoringPlays",
+    "news",
+    "winprobability",
+    "article",
+    "videos",
+    "header",
+    "wallclockAvailable",
+    "meta",
+    "standings"
+   ],
+   "teamStats": [
+    [
+     "firstDowns",
+     "1st Downs",
+     "24"
+    ],
+    [
+     "firstDownsPassing",
+     "Passing 1st downs",
+     "16"
+    ],
+    [
+     "firstDownsRushing",
+     "Rushing 1st downs",
+     "8"
+    ],
+    [
+     "firstDownsPenalty",
+     "1st downs from penalties",
+     "0"
+    ],
+    [
+     "thirdDownEff",
+     "3rd down efficiency",
+     "2-10"
+    ],
+    [
+     "fourthDownEff",
+     "4th down efficiency",
+     "1-1"
+    ],
+    [
+     "totalOffensivePlays",
+     "Total Plays",
+     "67"
+    ],
+    [
+     "totalYards",
+     "Total Yards",
+     "476"
+    ],
+    [
+     "yardsPerPlay",
+     "Yards per Play",
+     "7.1"
+    ],
+    [
+     "totalDrives",
+     "Total Drives",
+     "12"
+    ],
+    [
+     "netPassingYards",
+     "Passing",
+     "358"
+    ],
+    [
+     "completionAttempts",
+     "Comp/Att",
+     "25/37"
+    ],
+    [
+     "yardsPerPass",
+     "Yards per pass",
+     "9.4"
+    ],
+    [
+     "interceptions",
+     "Interceptions thrown",
+     "1"
+    ],
+    [
+     "sacksYardsLost",
+     "Sacks-Yards Lost",
+     "1-7"
+    ],
+    [
+     "rushingYards",
+     "Rushing",
+     "118"
+    ],
+    [
+     "rushingAttempts",
+     "Rushing Attempts",
+     "29"
+    ],
+    [
+     "yardsPerRushAttempt",
+     "Yards per rush",
+     "4.1"
+    ],
+    [
+     "redZoneAttempts",
+     "Red Zone (Made-Att)",
+     "3-5"
+    ],
+    [
+     "totalPenaltiesYards",
+     "Penalties",
+     "5-85"
+    ],
+    [
+     "turnovers",
+     "Turnovers",
+     "1"
+    ],
+    [
+     "fumblesLost",
+     "Fumbles lost",
+     "0"
+    ],
+    [
+     "interceptions",
+     "Interceptions thrown",
+     "1"
+    ],
+    [
+     "defensiveTouchdowns",
+     "Defensive / Special Teams TDs",
+     "0"
+    ],
+    [
+     "possessionTime",
+     "Possession",
+     "33:03"
+    ]
+   ],
+   "playerCats": [
+    {
+     "name": "passing",
+     "labels": [
+      "C/ATT",
+      "YDS",
+      "AVG",
+      "TD",
+      "INT",
+      "SACKS",
+      "QBR",
+      "RTG"
+     ],
+     "keys": [
+      "completions/passingAttempts",
+      "passingYards",
+      "yardsPerPassAttempt",
+      "passingTouchdowns",
+      "interceptions",
+      "sacks-sackYardsLost",
+      "adjQBR",
+      "QBRating"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "rushing",
+     "labels": [
+      "CAR",
+      "YDS",
+      "AVG",
+      "TD",
+      "LONG"
+     ],
+     "keys": [
+      "rushingAttempts",
+      "rushingYards",
+      "yardsPerRushAttempt",
+      "rushingTouchdowns",
+      "longRushing"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "receiving",
+     "labels": [
+      "REC",
+      "YDS",
+      "AVG",
+      "TD",
+      "LONG",
+      "TGTS"
+     ],
+     "keys": [
+      "receptions",
+      "receivingYards",
+      "yardsPerReception",
+      "receivingTouchdowns",
+      "longReception",
+      "receivingTargets"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "fumbles",
+     "labels": [
+      "FUM",
+      "LOST",
+      "REC"
+     ],
+     "keys": [
+      "fumbles",
+      "fumblesLost",
+      "fumblesRecovered"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "defensive",
+     "labels": [
+      "TOT",
+      "SOLO",
+      "SACKS",
+      "TFL",
+      "PD",
+      "QB HTS",
+      "TD"
+     ],
+     "keys": [
+      "totalTackles",
+      "soloTackles",
+      "sacks",
+      "tacklesForLoss",
+      "passesDefended",
+      "QBHits",
+      "defensiveTouchdowns"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "interceptions",
+     "labels": [
+      "INT",
+      "YDS",
+      "TD"
+     ],
+     "keys": [
+      "interceptions",
+      "interceptionYards",
+      "interceptionTouchdowns"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "kickReturns",
+     "labels": [
+      "NO",
+      "YDS",
+      "AVG",
+      "LONG",
+      "TD"
+     ],
+     "keys": [
+      "kickReturns",
+      "kickReturnYards",
+      "yardsPerKickReturn",
+      "longKickReturn",
+      "kickReturnTouchdowns"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "puntReturns",
+     "labels": [
+      "NO",
+      "YDS",
+      "AVG",
+      "LONG",
+      "TD"
+     ],
+     "keys": [
+      "puntReturns",
+      "puntReturnYards",
+      "yardsPerPuntReturn",
+      "longPuntReturn",
+      "puntReturnTouchdowns"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "kicking",
+     "labels": [
+      "FG",
+      "PCT",
+      "LONG",
+      "XP",
+      "PTS"
+     ],
+     "keys": [
+      "fieldGoalsMade/fieldGoalAttempts",
+      "fieldGoalPct",
+      "longFieldGoalMade",
+      "extraPointsMade/extraPointAttempts",
+      "totalKickingPoints"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "punting",
+     "labels": [
+      "NO",
+      "YDS",
+      "AVG",
+      "TB",
+      "In 20",
+      "LONG"
+     ],
+     "keys": [
+      "punts",
+      "puntYards",
+      "grossAvgPuntYards",
+      "touchbacks",
+      "puntsInside20",
+      "longPunt"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    }
+   ],
+   "linescores": 4,
+   "pickcenter": [
+    {
+     "provider": "consensus",
+     "details": "LAR -2.5",
+     "overUnder": 53.5,
+     "ml": [
+      -144,
+      122
+     ],
+     "spreadOdds": [
+      -115,
+      -104
+     ],
+     "overOdds": -110,
+     "underOdds": -110,
+     "open": false,
+     "current": true
+    },
+    {
+     "provider": "teamrankings",
+     "details": "LAR -2.5",
+     "overUnder": 53.5,
+     "ml": [
+      -142,
+      122
+     ],
+     "spreadOdds": [
+      -115,
+      -105
+     ],
+     "overOdds": -110,
+     "underOdds": -110,
+     "open": false,
+     "current": true
+    }
+   ],
+   "injuries": [
+    {
+     "team": "SEA",
+     "n": 5,
+     "sample": {
+      "status": "Out",
+      "type": {
+       "id": "4",
+       "name": "INJURY_STATUS_OUT",
+       "description": "out",
+       "abbreviation": "O"
+      },
+      "keys": [
+       "status",
+       "date",
+       "athlete",
+       "type",
+       "details"
+      ]
+     }
+    },
+    {
+     "team": "LAR",
+     "n": 5,
+     "sample": {
+      "status": "Out",
+      "type": {
+       "id": "4",
+       "name": "INJURY_STATUS_OUT",
+       "description": "out",
+       "abbreviation": "O"
+      },
+      "keys": [
+       "status",
+       "date",
+       "athlete",
+       "type",
+       "details"
+      ]
+     }
+    }
+   ],
+   "drives": {
+    "previous": 24,
+    "playKeys": [
+     "id",
+     "sequenceNumber",
+     "type",
+     "text",
+     "awayScore",
+     "homeScore",
+     "period",
+     "clock",
+     "scoringPlay",
+     "priority",
+     "modified",
+     "wallclock",
+     "teamParticipants",
+     "isPenalty",
+     "statYardage",
+     "start",
+     "end",
+     "isTurnover"
+    ],
+    "samplePlay": {
+     "id": "40132639571",
+     "sequenceNumber": "15450",
+     "type": {
+      "id": "24",
+      "text": "Pass Reception",
+      "abbreviation": "REC"
+     },
+     "text": "(14:54) (Shotgun) M.Stafford pass short left to R.Woods to LA 15 for -1 yards (U.Amadi).",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "displayValue": "14:54"
+     },
+     "scoringPlay": false,
+     "priority": false,
+     "modified": "2021-10-13T21:13Z",
+     "wallclock": "2021-10-08T00:23:11Z",
+     "teamParticipants": [
+      {
+       "team": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2021/teams/14?lang=en&region=us"
+       },
+       "id": "14",
+       "order": 1,
+       "type": "offense"
+      },
+      {
+       "team": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2021/teams/26?lang=en&region=us"
+       },
+       "id": "26",
+       "order": 2,
+       "type": "defense"
+      }
+     ],
+     "isPenalty": false,
+     "statYardage": -1,
+     "start": {
+      "down": 1,
+      "distance": 10,
+      "yardLine": 84,
+      "yardsToEndzone": 84,
+      "downDistanceText": "1st & 10 at LAR 16",
+      "shortDownDistanceText": "1st & 10",
+      "possessionText": "LAR 16",
+      "team": {
+       "id": "14"
+      }
+     },
+     "end": {
+      "down": 4,
+      "distance": 6,
+      "yardLine": 85,
+      "yardsToEndzone": 84,
+      "downDistanceText": "4th & 6 at LAR 15",
+      "shortDownDistanceText": "4th & 6",
+      "possessionText": "LAR 15",
+      "team": {
+       "id": "14"
+      }
+     },
+     "isTurnover": false
+    }
+   },
+   "scoringPlays": 8,
+   "rosters": null,
+   "gameInfo": [
+    "venue",
+    "attendance",
+    "officials"
+   ]
+  },
+  "2023": {
+   "events": 14,
+   "gameId": "401547457",
+   "summaryKeys": [
+    "boxscore",
+    "format",
+    "gameInfo",
+    "drives",
+    "leaders",
+    "injuries",
+    "broadcasts",
+    "pickcenter",
+    "odds",
+    "againstTheSpread",
+    "news",
+    "scoringPlays",
+    "winprobability",
+    "header",
+    "article",
+    "videos",
+    "wallclockAvailable",
+    "meta",
+    "standings"
+   ],
+   "teamStats": [
+    [
+     "firstDowns",
+     "1st Downs",
+     "18"
+    ],
+    [
+     "firstDownsPassing",
+     "Passing 1st downs",
+     "9"
+    ],
+    [
+     "firstDownsRushing",
+     "Rushing 1st downs",
+     "9"
+    ],
+    [
+     "firstDownsPenalty",
+     "1st downs from penalties",
+     "0"
+    ],
+    [
+     "thirdDownEff",
+     "3rd down efficiency",
+     "7-15"
+    ],
+    [
+     "fourthDownEff",
+     "4th down efficiency",
+     "1-1"
+    ],
+    [
+     "totalOffensivePlays",
+     "Total Plays",
+     "64"
+    ],
+    [
+     "totalYards",
+     "Total Yards",
+     "451"
+    ],
+    [
+     "yardsPerPlay",
+     "Yards per Play",
+     "7.0"
+    ],
+    [
+     "totalDrives",
+     "Total Drives",
+     "11"
+    ],
+    [
+     "netPassingYards",
+     "Passing",
+     "273"
+    ],
+    [
+     "completionAttempts",
+     "Comp/Att",
+     "15/29"
+    ],
+    [
+     "yardsPerPass",
+     "Yards per pass",
+     "8.5"
+    ],
+    [
+     "interceptions",
+     "Interceptions thrown",
+     "0"
+    ],
+    [
+     "sacksYardsLost",
+     "Sacks-Yards Lost",
+     "3-9"
+    ],
+    [
+     "rushingYards",
+     "Rushing",
+     "178"
+    ],
+    [
+     "rushingAttempts",
+     "Rushing Attempts",
+     "32"
+    ],
+    [
+     "yardsPerRushAttempt",
+     "Yards per rush",
+     "5.6"
+    ],
+    [
+     "redZoneAttempts",
+     "Red Zone (Made-Att)",
+     "3-6"
+    ],
+    [
+     "totalPenaltiesYards",
+     "Penalties",
+     "3-35"
+    ],
+    [
+     "turnovers",
+     "Turnovers",
+     "0"
+    ],
+    [
+     "fumblesLost",
+     "Fumbles lost",
+     "0"
+    ],
+    [
+     "interceptions",
+     "Interceptions thrown",
+     "0"
+    ],
+    [
+     "defensiveTouchdowns",
+     "Defensive / Special Teams TDs",
+     "0"
+    ],
+    [
+     "possessionTime",
+     "Possession",
+     "30:04"
+    ]
+   ],
+   "playerCats": [
+    {
+     "name": "passing",
+     "labels": [
+      "C/ATT",
+      "YDS",
+      "AVG",
+      "TD",
+      "INT",
+      "SACKS",
+      "QBR",
+      "RTG"
+     ],
+     "keys": [
+      "completions/passingAttempts",
+      "passingYards",
+      "yardsPerPassAttempt",
+      "passingTouchdowns",
+      "interceptions",
+      "sacks-sackYardsLost",
+      "adjQBR",
+      "QBRating"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "rushing",
+     "labels": [
+      "CAR",
+      "YDS",
+      "AVG",
+      "TD",
+      "LONG"
+     ],
+     "keys": [
+      "rushingAttempts",
+      "rushingYards",
+      "yardsPerRushAttempt",
+      "rushingTouchdowns",
+      "longRushing"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "receiving",
+     "labels": [
+      "REC",
+      "YDS",
+      "AVG",
+      "TD",
+      "LONG",
+      "TGTS"
+     ],
+     "keys": [
+      "receptions",
+      "receivingYards",
+      "yardsPerReception",
+      "receivingTouchdowns",
+      "longReception",
+      "receivingTargets"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "fumbles",
+     "labels": [
+      "FUM",
+      "LOST",
+      "REC"
+     ],
+     "keys": [
+      "fumbles",
+      "fumblesLost",
+      "fumblesRecovered"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "defensive",
+     "labels": [
+      "TOT",
+      "SOLO",
+      "SACKS",
+      "TFL",
+      "PD",
+      "QB HTS",
+      "TD"
+     ],
+     "keys": [
+      "totalTackles",
+      "soloTackles",
+      "sacks",
+      "tacklesForLoss",
+      "passesDefended",
+      "QBHits",
+      "defensiveTouchdowns"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "interceptions",
+     "labels": [
+      "INT",
+      "YDS",
+      "TD"
+     ],
+     "keys": [
+      "interceptions",
+      "interceptionYards",
+      "interceptionTouchdowns"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "kickReturns",
+     "labels": [
+      "NO",
+      "YDS",
+      "AVG",
+      "LONG",
+      "TD"
+     ],
+     "keys": [
+      "kickReturns",
+      "kickReturnYards",
+      "yardsPerKickReturn",
+      "longKickReturn",
+      "kickReturnTouchdowns"
+     ],
+     "athleteKeys": []
+    },
+    {
+     "name": "puntReturns",
+     "labels": [
+      "NO",
+      "YDS",
+      "AVG",
+      "LONG",
+      "TD"
+     ],
+     "keys": [
+      "puntReturns",
+      "puntReturnYards",
+      "yardsPerPuntReturn",
+      "longPuntReturn",
+      "puntReturnTouchdowns"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "kicking",
+     "labels": [
+      "FG",
+      "PCT",
+      "LONG",
+      "XP",
+      "PTS"
+     ],
+     "keys": [
+      "fieldGoalsMade/fieldGoalAttempts",
+      "fieldGoalPct",
+      "longFieldGoalMade",
+      "extraPointsMade/extraPointAttempts",
+      "totalKickingPoints"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "punting",
+     "labels": [
+      "NO",
+      "YDS",
+      "AVG",
+      "TB",
+      "In 20",
+      "LONG"
+     ],
+     "keys": [
+      "punts",
+      "puntYards",
+      "grossAvgPuntYards",
+      "touchbacks",
+      "puntsInside20",
+      "longPunt"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    }
+   ],
+   "linescores": 4,
+   "pickcenter": [],
+   "injuries": [
+    {
+     "team": "WSH",
+     "n": 5,
+     "sample": {
+      "status": "Questionable",
+      "type": {
+       "id": "2",
+       "name": "INJURY_STATUS_QUESTIONABLE",
+       "description": "questionable",
+       "abbreviation": "Q"
+      },
+      "keys": [
+       "status",
+       "date",
+       "athlete",
+       "type",
+       "details"
+      ]
+     }
+    },
+    {
+     "team": "CHI",
+     "n": 5,
+     "sample": {
+      "status": "Questionable",
+      "type": {
+       "id": "2",
+       "name": "INJURY_STATUS_QUESTIONABLE",
+       "description": "questionable",
+       "abbreviation": "Q"
+      },
+      "keys": [
+       "status",
+       "date",
+       "athlete",
+       "type",
+       "details"
+      ]
+     }
+    }
+   ],
+   "drives": {
+    "previous": 23,
+    "playKeys": [
+     "id",
+     "sequenceNumber",
+     "type",
+     "text",
+     "awayScore",
+     "homeScore",
+     "period",
+     "clock",
+     "scoringPlay",
+     "priority",
+     "modified",
+     "wallclock",
+     "teamParticipants",
+     "isPenalty",
+     "statYardage",
+     "start",
+     "end",
+     "isTurnover"
+    ],
+    "samplePlay": {
+     "id": "40154745756",
+     "sequenceNumber": "5600",
+     "type": {
+      "id": "3",
+      "text": "Pass Incompletion"
+     },
+     "text": "(Shotgun) J.Fields pass incomplete deep right to D.Mooney.",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "displayValue": "15:00"
+     },
+     "scoringPlay": false,
+     "priority": false,
+     "modified": "2023-10-11T22:23Z",
+     "wallclock": "2023-10-06T00:18:10Z",
+     "teamParticipants": [
+      {
+       "team": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2023/teams/3?lang=en&region=us"
+       },
+       "id": "3",
+       "order": 1,
+       "type": "offense"
+      },
+      {
+       "team": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2023/teams/28?lang=en&region=us"
+       },
+       "id": "28",
+       "order": 2,
+       "type": "defense"
+      }
+     ],
+     "isPenalty": false,
+     "statYardage": 0,
+     "start": {
+      "down": 1,
+      "distance": 10,
+      "yardLine": 75,
+      "yardsToEndzone": 16,
+      "downDistanceText": "1st & 10 at CHI 25",
+      "shortDownDistanceText": "1st & 10",
+      "possessionText": "CHI 25",
+      "team": {
+       "id": "3"
+      }
+     },
+     "end": {
+      "down": 2,
+      "distance": 10,
+      "yardLine": 75,
+      "yardsToEndzone": 75,
+      "downDistanceText": "2nd & 10 at CHI 25",
+      "shortDownDistanceText": "2nd & 10",
+      "possessionText": "CHI 25",
+      "team": {
+       "id": "3"
+      }
+     },
+     "isTurnover": false
+    }
+   },
+   "scoringPlays": 12,
+   "rosters": null,
+   "gameInfo": [
+    "venue",
+    "attendance",
+    "officials"
+   ]
+  },
+  "2025": {
+   "events": 14,
+   "gameId": "401772939",
+   "summaryKeys": [
+    "boxscore",
+    "format",
+    "gameInfo",
+    "drives",
+    "leaders",
+    "injuries",
+    "broadcasts",
+    "pickcenter",
+    "odds",
+    "againstTheSpread",
+    "news",
+    "scoringPlays",
+    "winprobability",
+    "article",
+    "videos",
+    "header",
+    "wallclockAvailable",
+    "meta",
+    "standings"
+   ],
+   "teamStats": [
+    [
+     "firstDowns",
+     "1st Downs",
+     "27"
+    ],
+    [
+     "firstDownsPassing",
+     "Passing 1st downs",
+     "19"
+    ],
+    [
+     "firstDownsRushing",
+     "Rushing 1st downs",
+     "6"
+    ],
+    [
+     "firstDownsPenalty",
+     "1st downs from penalties",
+     "2"
+    ],
+    [
+     "thirdDownEff",
+     "3rd down efficiency",
+     "7-18"
+    ],
+    [
+     "fourthDownEff",
+     "4th down efficiency",
+     "3-3"
+    ],
+    [
+     "totalOffensivePlays",
+     "Total Plays",
+     "83"
+    ],
+    [
+     "totalYards",
+     "Total Yards",
+     "407"
+    ],
+    [
+     "yardsPerPlay",
+     "Yards per Play",
+     "4.9"
+    ],
+    [
+     "totalDrives",
+     "Total Drives",
+     "11"
+    ],
+    [
+     "netPassingYards",
+     "Passing",
+     "333"
+    ],
+    [
+     "completionAttempts",
+     "Comp/Att",
+     "33/49"
+    ],
+    [
+     "yardsPerPass",
+     "Yards per pass",
+     "6.7"
+    ],
+    [
+     "interceptions",
+     "Interceptions thrown",
+     "0"
+    ],
+    [
+     "sacksYardsLost",
+     "Sacks-Yards Lost",
+     "1-9"
+    ],
+    [
+     "rushingYards",
+     "Rushing",
+     "74"
+    ],
+    [
+     "rushingAttempts",
+     "Rushing Attempts",
+     "33"
+    ],
+    [
+     "yardsPerRushAttempt",
+     "Yards per rush",
+     "2.2"
+    ],
+    [
+     "redZoneAttempts",
+     "Red Zone (Made-Att)",
+     "2-5"
+    ],
+    [
+     "totalPenaltiesYards",
+     "Penalties",
+     "8-44"
+    ],
+    [
+     "turnovers",
+     "Turnovers",
+     "0"
+    ],
+    [
+     "fumblesLost",
+     "Fumbles lost",
+     "0"
+    ],
+    [
+     "interceptions",
+     "Interceptions thrown",
+     "0"
+    ],
+    [
+     "defensiveTouchdowns",
+     "Defensive / Special Teams TDs",
+     "0"
+    ],
+    [
+     "possessionTime",
+     "Possession",
+     "40:04"
+    ]
+   ],
+   "playerCats": [
+    {
+     "name": "passing",
+     "labels": [
+      "C/ATT",
+      "YDS",
+      "AVG",
+      "TD",
+      "INT",
+      "SACKS",
+      "QBR",
+      "RTG"
+     ],
+     "keys": [
+      "completions/passingAttempts",
+      "passingYards",
+      "yardsPerPassAttempt",
+      "passingTouchdowns",
+      "interceptions",
+      "sacks-sackYardsLost",
+      "adjQBR",
+      "QBRating"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "rushing",
+     "labels": [
+      "CAR",
+      "YDS",
+      "AVG",
+      "TD",
+      "LONG"
+     ],
+     "keys": [
+      "rushingAttempts",
+      "rushingYards",
+      "yardsPerRushAttempt",
+      "rushingTouchdowns",
+      "longRushing"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "receiving",
+     "labels": [
+      "REC",
+      "YDS",
+      "AVG",
+      "TD",
+      "LONG",
+      "TGTS"
+     ],
+     "keys": [
+      "receptions",
+      "receivingYards",
+      "yardsPerReception",
+      "receivingTouchdowns",
+      "longReception",
+      "receivingTargets"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "fumbles",
+     "labels": [
+      "FUM",
+      "LOST",
+      "REC"
+     ],
+     "keys": [
+      "fumbles",
+      "fumblesLost",
+      "fumblesRecovered"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "defensive",
+     "labels": [
+      "TOT",
+      "SOLO",
+      "SACKS",
+      "TFL",
+      "PD",
+      "QB HTS",
+      "TD"
+     ],
+     "keys": [
+      "totalTackles",
+      "soloTackles",
+      "sacks",
+      "tacklesForLoss",
+      "passesDefended",
+      "QBHits",
+      "defensiveTouchdowns"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "interceptions",
+     "labels": [
+      "INT",
+      "YDS",
+      "TD"
+     ],
+     "keys": [
+      "interceptions",
+      "interceptionYards",
+      "interceptionTouchdowns"
+     ],
+     "athleteKeys": []
+    },
+    {
+     "name": "kickReturns",
+     "labels": [
+      "NO",
+      "YDS",
+      "AVG",
+      "LONG",
+      "TD"
+     ],
+     "keys": [
+      "kickReturns",
+      "kickReturnYards",
+      "yardsPerKickReturn",
+      "longKickReturn",
+      "kickReturnTouchdowns"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "puntReturns",
+     "labels": [
+      "NO",
+      "YDS",
+      "AVG",
+      "LONG",
+      "TD"
+     ],
+     "keys": [
+      "puntReturns",
+      "puntReturnYards",
+      "yardsPerPuntReturn",
+      "longPuntReturn",
+      "puntReturnTouchdowns"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "kicking",
+     "labels": [
+      "FG",
+      "PCT",
+      "LONG",
+      "XP",
+      "PTS"
+     ],
+     "keys": [
+      "fieldGoalsMade/fieldGoalAttempts",
+      "fieldGoalPct",
+      "longFieldGoalMade",
+      "extraPointsMade/extraPointAttempts",
+      "totalKickingPoints"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "punting",
+     "labels": [
+      "NO",
+      "YDS",
+      "AVG",
+      "TB",
+      "In 20",
+      "LONG"
+     ],
+     "keys": [
+      "punts",
+      "puntYards",
+      "grossAvgPuntYards",
+      "touchbacks",
+      "puntsInside20",
+      "longPunt"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    }
+   ],
+   "linescores": 5,
+   "pickcenter": [],
+   "injuries": [
+    {
+     "team": "LAR",
+     "n": 5,
+     "sample": {
+      "status": "Out",
+      "type": {
+       "id": "4",
+       "name": "INJURY_STATUS_OUT",
+       "description": "out",
+       "abbreviation": "O"
+      },
+      "keys": [
+       "status",
+       "date",
+       "athlete",
+       "type",
+       "details"
+      ]
+     }
+    },
+    {
+     "team": "SF",
+     "n": 5,
+     "sample": {
+      "status": "Out",
+      "type": {
+       "id": "4",
+       "name": "INJURY_STATUS_OUT",
+       "description": "out",
+       "abbreviation": "O"
+      },
+      "keys": [
+       "status",
+       "date",
+       "athlete",
+       "type",
+       "details"
+      ]
+     }
+    }
+   ],
+   "drives": {
+    "previous": 21,
+    "playKeys": [
+     "id",
+     "sequenceNumber",
+     "type",
+     "text",
+     "awayScore",
+     "homeScore",
+     "period",
+     "clock",
+     "scoringPlay",
+     "priority",
+     "modified",
+     "wallclock",
+     "teamParticipants",
+     "isPenalty",
+     "statYardage",
+     "start",
+     "end",
+     "isTurnover"
+    ],
+    "samplePlay": {
+     "id": "40177293970",
+     "sequenceNumber": "7000",
+     "type": {
+      "id": "5",
+      "text": "Rush",
+      "abbreviation": "RUSH"
+     },
+     "text": "C.McCaffrey up the middle to SF 32 for 4 yards (B.Young).",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "displayValue": "14:55"
+     },
+     "scoringPlay": false,
+     "priority": false,
+     "modified": "2025-10-08T21:07Z",
+     "wallclock": "2025-10-03T00:16:34Z",
+     "teamParticipants": [
+      {
+       "team": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2025/teams/25?lang=en&region=us"
+       },
+       "id": "25",
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/events/401772939/competitions/401772939/plays/40177293970/teams/25/statistics/1?lang=en&region=us"
+       },
+       "playStatistics": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/events/401772939/competitions/401772939/plays/40177293970/teams/25/statistics/0?lang=en&region=us"
+       },
+       "order": 1,
+       "type": "offense"
+      },
+      {
+       "team": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2025/teams/14?lang=en&region=us"
+       },
+       "id": "14",
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/events/401772939/competitions/401772939/plays/40177293970/teams/14/statistics/1?lang=en&region=us"
+       },
+       "playStatistics": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/events/401772939/competitions/401772939/plays/40177293970/teams/14/statistics/0?lang=en&region=us"
+       },
+       "order": 2,
+       "type": "defense"
+      }
+     ],
+     "isPenalty": false,
+     "statYardage": 4,
+     "start": {
+      "down": 1,
+      "distance": 10,
+      "yardLine": 72,
+      "yardsToEndzone": 72,
+      "downDistanceText": "1st & 10 at SF 28",
+      "shortDownDistanceText": "1st & 10",
+      "possessionText": "SF 28",
+      "team": {
+       "id": "25"
+      }
+     },
+     "end": {
+      "down": 2,
+      "distance": 6,
+      "yardLine": 68,
+      "yardsToEndzone": 68,
+      "downDistanceText": "2nd & 6 at SF 32",
+      "shortDownDistanceText": "2nd & 6",
+      "possessionText": "SF 32",
+      "team": {
+       "id": "25"
+      }
+     },
+     "isTurnover": false
+    }
+   },
+   "scoringPlays": 10,
+   "rosters": null,
+   "gameInfo": [
+    "venue",
+    "attendance",
+    "officials"
+   ]
+  },
+  "2026": {
+   "events": 15,
+   "gameId": "401872980",
+   "summaryKeys": [
+    "boxscore",
+    "format",
+    "gameInfo",
+    "drives",
+    "leaders",
+    "injuries",
+    "broadcasts",
+    "pickcenter",
+    "odds",
+    "againstTheSpread",
+    "scoringPlays",
+    "news",
+    "winprobability",
+    "header",
+    "article",
+    "videos",
+    "wallclockAvailable",
+    "tuneInPrompt",
+    "meta",
+    "standings"
+   ],
+   "teamStats": [
+    [
+     "firstDowns",
+     "1st Downs",
+     "24"
+    ],
+    [
+     "firstDownsPassing",
+     "Passing 1st downs",
+     "10"
+    ],
+    [
+     "firstDownsRushing",
+     "Rushing 1st downs",
+     "10"
+    ],
+    [
+     "firstDownsPenalty",
+     "1st downs from penalties",
+     "4"
+    ],
+    [
+     "thirdDownEff",
+     "3rd down efficiency",
+     "7-13"
+    ],
+    [
+     "fourthDownEff",
+     "4th down efficiency",
+     "0-1"
+    ],
+    [
+     "totalOffensivePlays",
+     "Total Plays",
+     "65"
+    ],
+    [
+     "totalYards",
+     "Total Yards",
+     "419"
+    ],
+    [
+     "yardsPerPlay",
+     "Yards per Play",
+     "6.4"
+    ],
+    [
+     "totalDrives",
+     "Total Drives",
+     "11"
+    ],
+    [
+     "netPassingYards",
+     "Passing",
+     "178"
+    ],
+    [
+     "completionAttempts",
+     "Comp/Att",
+     "19/25"
+    ],
+    [
+     "yardsPerPass",
+     "Yards per pass",
+     "6.8"
+    ],
+    [
+     "interceptions",
+     "Interceptions thrown",
+     "0"
+    ],
+    [
+     "sacksYardsLost",
+     "Sacks-Yards Lost",
+     "1-11"
+    ],
+    [
+     "rushingYards",
+     "Rushing",
+     "241"
+    ],
+    [
+     "rushingAttempts",
+     "Rushing Attempts",
+     "39"
+    ],
+    [
+     "yardsPerRushAttempt",
+     "Yards per rush",
+     "6.2"
+    ],
+    [
+     "redZoneAttempts",
+     "Red Zone (Made-Att)",
+     "3-5"
+    ],
+    [
+     "totalPenaltiesYards",
+     "Penalties",
+     "14-92"
+    ],
+    [
+     "turnovers",
+     "Turnovers",
+     "0"
+    ],
+    [
+     "fumblesLost",
+     "Fumbles lost",
+     "0"
+    ],
+    [
+     "interceptions",
+     "Interceptions thrown",
+     "0"
+    ],
+    [
+     "defensiveTouchdowns",
+     "Defensive / Special Teams TDs",
+     "0"
+    ],
+    [
+     "possessionTime",
+     "Possession",
+     "39:21"
+    ]
+   ],
+   "playerCats": [
+    {
+     "name": "passing",
+     "labels": [
+      "C/ATT",
+      "YDS",
+      "AVG",
+      "TD",
+      "INT",
+      "SACKS",
+      "QBR",
+      "RTG"
+     ],
+     "keys": [
+      "completions/passingAttempts",
+      "passingYards",
+      "yardsPerPassAttempt",
+      "passingTouchdowns",
+      "interceptions",
+      "sacks-sackYardsLost",
+      "adjQBR",
+      "QBRating"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "rushing",
+     "labels": [
+      "CAR",
+      "YDS",
+      "AVG",
+      "TD",
+      "LONG"
+     ],
+     "keys": [
+      "rushingAttempts",
+      "rushingYards",
+      "yardsPerRushAttempt",
+      "rushingTouchdowns",
+      "longRushing"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "receiving",
+     "labels": [
+      "REC",
+      "YDS",
+      "AVG",
+      "TD",
+      "LONG",
+      "TGTS"
+     ],
+     "keys": [
+      "receptions",
+      "receivingYards",
+      "yardsPerReception",
+      "receivingTouchdowns",
+      "longReception",
+      "receivingTargets"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "fumbles",
+     "labels": [
+      "FUM",
+      "LOST",
+      "REC"
+     ],
+     "keys": [
+      "fumbles",
+      "fumblesLost",
+      "fumblesRecovered"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "defensive",
+     "labels": [
+      "TOT",
+      "SOLO",
+      "SACKS",
+      "TFL",
+      "PD",
+      "QB HTS",
+      "TD"
+     ],
+     "keys": [
+      "totalTackles",
+      "soloTackles",
+      "sacks",
+      "tacklesForLoss",
+      "passesDefended",
+      "QBHits",
+      "defensiveTouchdowns"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "interceptions",
+     "labels": [
+      "INT",
+      "YDS",
+      "TD"
+     ],
+     "keys": [
+      "interceptions",
+      "interceptionYards",
+      "interceptionTouchdowns"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "kickReturns",
+     "labels": [
+      "NO",
+      "YDS",
+      "AVG",
+      "LONG",
+      "TD"
+     ],
+     "keys": [
+      "kickReturns",
+      "kickReturnYards",
+      "yardsPerKickReturn",
+      "longKickReturn",
+      "kickReturnTouchdowns"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "puntReturns",
+     "labels": [
+      "NO",
+      "YDS",
+      "AVG",
+      "LONG",
+      "TD"
+     ],
+     "keys": [
+      "puntReturns",
+      "puntReturnYards",
+      "yardsPerPuntReturn",
+      "longPuntReturn",
+      "puntReturnTouchdowns"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "kicking",
+     "labels": [
+      "FG",
+      "PCT",
+      "LONG",
+      "XP",
+      "PTS"
+     ],
+     "keys": [
+      "fieldGoalsMade/fieldGoalAttempts",
+      "fieldGoalPct",
+      "longFieldGoalMade",
+      "extraPointsMade/extraPointAttempts",
+      "totalKickingPoints"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    },
+    {
+     "name": "punting",
+     "labels": [
+      "NO",
+      "YDS",
+      "AVG",
+      "TB",
+      "In 20",
+      "LONG"
+     ],
+     "keys": [
+      "punts",
+      "puntYards",
+      "grossAvgPuntYards",
+      "touchbacks",
+      "puntsInside20",
+      "longPunt"
+     ],
+     "athleteKeys": [
+      "athlete",
+      "stats"
+     ],
+     "athlete": [
+      "id",
+      "uid",
+      "guid",
+      "firstName",
+      "lastName",
+      "displayName",
+      "links",
+      "headshot",
+      "jersey"
+     ]
+    }
+   ],
+   "linescores": 4,
+   "pickcenter": [
+    {
+     "provider": "DraftKings",
+     "details": "DAL -8.5",
+     "overUnder": 49.5,
+     "ml": [
+      380,
+      -500
+     ],
+     "spreadOdds": [
+      -102,
+      -118
+     ],
+     "overOdds": -110,
+     "underOdds": -110,
+     "open": false,
+     "current": false
+    }
+   ],
+   "injuries": [
+    {
+     "team": "DAL",
+     "n": 5,
+     "sample": {
+      "status": "Questionable",
+      "type": {
+       "id": "2",
+       "name": "INJURY_STATUS_QUESTIONABLE",
+       "description": "questionable",
+       "abbreviation": "Q"
+      },
+      "keys": [
+       "status",
+       "date",
+       "athlete",
+       "type",
+       "details"
+      ]
+     }
+    },
+    {
+     "team": "TB",
+     "n": 5,
+     "sample": {
+      "status": "Out",
+      "type": {
+       "id": "4",
+       "name": "INJURY_STATUS_OUT",
+       "description": "out",
+       "abbreviation": "O"
+      },
+      "keys": [
+       "status",
+       "date",
+       "athlete",
+       "type",
+       "details"
+      ]
+     }
+    }
+   ],
+   "drives": {
+    "previous": 21,
+    "playKeys": [
+     "id",
+     "sequenceNumber",
+     "type",
+     "text",
+     "awayScore",
+     "homeScore",
+     "period",
+     "clock",
+     "scoringPlay",
+     "priority",
+     "modified",
+     "wallclock",
+     "teamParticipants",
+     "isPenalty",
+     "statYardage",
+     "start",
+     "end",
+     "isTurnover"
+    ],
+    "samplePlay": {
+     "id": "40187298068",
+     "sequenceNumber": "6800",
+     "type": {
+      "id": "3",
+      "text": "Pass Incompletion"
+     },
+     "text": "D.Prescott pass incomplete short middle to B.Spann-Ford (C.Rozeboom).",
+     "awayScore": 0,
+     "homeScore": 0,
+     "period": {
+      "number": 1
+     },
+     "clock": {
+      "displayValue": "14:54"
+     },
+     "scoringPlay": false,
+     "priority": false,
+     "modified": "2026-10-09T03:27Z",
+     "wallclock": "2026-10-09T00:16:31Z",
+     "teamParticipants": [
+      {
+       "team": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2026/teams/6?lang=en&region=us"
+       },
+       "id": "6",
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/events/401872980/competitions/401872980/plays/40187298068/teams/6/statistics/1?lang=en&region=us"
+       },
+       "playStatistics": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/events/401872980/competitions/401872980/plays/40187298068/teams/6/statistics/0?lang=en&region=us"
+       },
+       "order": 1,
+       "type": "offense"
+      },
+      {
+       "team": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2026/teams/27?lang=en&region=us"
+       },
+       "id": "27",
+       "statistics": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/events/401872980/competitions/401872980/plays/40187298068/teams/27/statistics/1?lang=en&region=us"
+       },
+       "playStatistics": {
+        "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/events/401872980/competitions/401872980/plays/40187298068/teams/27/statistics/0?lang=en&region=us"
+       },
+       "order": 2,
+       "type": "defense"
+      }
+     ],
+     "isPenalty": false,
+     "statYardage": 0,
+     "start": {
+      "down": 1,
+      "distance": 10,
+      "yardLine": 30,
+      "yardsToEndzone": 70,
+      "downDistanceText": "1st & 10 at DAL 30",
+      "shortDownDistanceText": "1st & 10",
+      "possessionText": "DAL 30",
+      "team": {
+       "id": "6"
+      }
+     },
+     "end": {
+      "down": 2,
+      "distance": 10,
+      "yardLine": 30,
+      "yardsToEndzone": 70,
+      "downDistanceText": "2nd & 10 at DAL 30",
+      "shortDownDistanceText": "2nd & 10",
+      "possessionText": "DAL 30",
+      "team": {
+       "id": "6"
+      }
+     },
+     "isTurnover": false
+    }
+   },
+   "scoringPlays": 7,
+   "rosters": null,
+   "gameInfo": [
+    "venue",
+    "attendance",
+    "officials"
+   ]
+  }
+ },
+ "upcoming": {
+  "id": "401873122",
+  "keys": [
+   "boxscore",
+   "format",
+   "gameInfo",
+   "lastFiveGames",
+   "leaders",
+   "injuries",
+   "broadcasts",
+   "pickcenter",
+   "odds",
+   "againstTheSpread",
+   "predictor",
+   "winprobability",
+   "news",
+   "header",
+   "article",
+   "videos",
+   "wallclockAvailable",
+   "ticketsInfo",
+   "tuneInPrompt",
+   "meta",
+   "standings"
+  ],
+  "pickcenter": [
+   {
+    "provider": {
+     "id": "100",
+     "name": "DraftKings",
+     "priority": 1,
+     "logos": [
+      {
+       "href": "https://a.espncdn.com/i/betting/Draftkings_Light.svg",
+       "rel": [
+        "light"
+       ]
+      },
+      {
+       "href": "https://a.espncdn.com/i/betting/Draftkings_Dark.svg",
+       "rel": [
+        "dark"
+       ]
+      }
+     ]
+    },
+    "details": "BUF -2.5",
+    "overUnder": 51.5,
+    "spread": 2.5,
+    "overOdds": -108,
+    "underOdds": -111,
+    "awayTeamOdds": {
+     "favorite": true,
+     "underdog": false,
+     "moneyLine": -151,
+     "spreadOdds": -117,
+     "team": {
+      "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2026/teams/2?lang=en&region=us"
+     },
+     "teamId": "2",
+     "favoriteAtOpen": false
+    },
+    "homeTeamOdds": {
+     "favorite": false,
+     "underdog": true,
+     "moneyLine": 127,
+     "spreadOdds": -102,
+     "team": {
+      "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2026/teams/9?lang=en&region=us"
+     },
+     "teamId": "9",
+     "favoriteAtOpen": true
+    },
+    "links": [
+     {
+      "language": "en-US",
+      "rel": [
+       "home",
+       "desktop",
+       "bets",
+       "draftkings"
+      ],
+      "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118188%3Foutcomes%3D0ML84695621_1",
+      "text": "Home Bet",
+      "shortText": "Home Bet",
+      "isExternal": true,
+      "isPremium": false,
+      "tracking": {
+       "campaign": "betting-integrations",
+       "tags": {
+        "league": "nfl",
+        "sport": "football",
+        "gameId": 401873122,
+        "betSide": "home",
+        "betType": "straight"
+       }
+      }
+     },
+     {
+      "language": "en-US",
+      "rel": [
+       "away",
+       "desktop",
+       "bets",
+       "draftkings"
+      ],
+      "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118188%3Foutcomes%3D0ML84695621_3",
+      "text": "Away Bet",
+      "shortText": "Away Bet",
+      "isExternal": true,
+      "isPremium": false,
+      "tracking": {
+       "campaign": "betting-integrations",
+       "tags": {
+        "league": "nfl",
+        "sport": "football",
+        "gameId": 401873122,
+        "betSide": "away",
+        "betType": "straight"
+       }
+      }
+     },
+     {
+      "language": "en-US",
+      "rel": [
+       "homeSpread",
+       "desktop",
+       "bets"
+      ],
+      "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118188%3Foutcomes%3D0HC84695621P250_1",
+      "text": "Home Point Spread",
+      "shortText": "Home Point Spread",
+      "isExternal": true,
+      "isPremium": false,
+      "tracking": {
+       "campaign": "betting-integrations",
+       "tags": {
+        "league": "nfl",
+        "sport": "football",
+        "gameId": 401873122,
+        "betSide": "none",
+        "betType": "straight",
+        "betDetails": "Spread:GB+2.5"
+       }
+      }
+     },
+     {
+      "language": "en-US",
+      "rel": [
+       "awaySpread",
+       "desktop",
+       "bets"
+      ],
+      "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118188%3Foutcomes%3D0HC84695621N250_3",
+      "text": "Away Point Spread",
+      "shortText": "Away Point Spread",
+      "isExternal": true,
+      "isPremium": false,
+      "tracking": {
+       "campaign": "betting-integrations",
+       "tags": {
+        "league": "nfl",
+        "sport": "football",
+        "gameId": 401873122,
+        "betSide": "none",
+        "betType": "straight",
+        "betDetails": "Spread:BUF-2.5"
+       }
+      }
+     },
+     {
+      "language": "en-US",
+      "rel": [
+       "over",
+       "desktop",
+       "bets"
+      ],
+      "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118188%3Foutcomes%3D0OU84695621O5150_1",
+      "text": "Over Odds",
+      "shortText": "Over Odds",
+      "isExternal": true,
+      "isPremium": false,
+      "tracking": {
+       "campaign": "betting-integrations",
+       "tags": {
+        "league": "nfl",
+        "sport": "football",
+        "gameId": 401873122,
+        "betSide": "over",
+        "betType": "straight",
+        "betDetails": "Over:51.5"
+       }
+      }
+     },
+     {
+      "language": "en-US",
+      "rel": [
+       "under",
+       "desktop",
+       "bets"
+      ],
+      "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118188%3Foutcomes%3D0OU84695621U5150_3",
+      "text": "Under Odds",
+      "shortText": "Under Odds",
+      "isExternal": true,
+      "isPremium": false,
+      "tracking": {
+       "campaign": "betting-integrations",
+       "tags": {
+        "league": "nfl",
+        "sport": "football",
+        "gameId": 401873122,
+        "betSide": "under",
+        "betType": "straight",
+        "betDetails": "Under:51.5"
+       }
+      }
+     },
+     {
+      "language": "en-US",
+      "rel": [
+       "game",
+       "desktop",
+       "bets"
+      ],
+      "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118188",
+      "text": "Game",
+      "shortText": "Game",
+      "isExternal": true,
+      "isPremium": false
+     }
+    ],
+    "moneyline": {
+     "displayName": "Moneyline",
+     "shortDisplayName": "ML",
+     "home": {
+      "close": {
+       "odds": "+127",
+       "link": {
+        "language": "en-US",
+        "rel": [
+         "home",
+         "desktop",
+         "bets",
+         "draftkings"
+        ],
+        "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118188%3Foutcomes%3D0ML84695621_1",
+        "text": "Home Bet",
+        "shortText": "Home Bet",
+        "isExternal": true,
+        "isPremium": false,
+        "tracking": {
+         "campaign": "betting-integrations",
+         "tags": {
+          "league": "nfl",
+          "sport": "football",
+          "gameId": 401873122,
+          "betSide": "home",
+          "betType": "straight"
+         }
+        }
+       }
+      },
+      "open": {
+       "odds": "-120"
+      }
+     },
+     "away": {
+      "close": {
+       "odds": "-151",
+       "link": {
+        "language": "en-US",
+        "rel": [
+         "away",
+         "desktop",
+         "bets",
+         "draftkings"
+        ],
+        "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118188%3Foutcomes%3D0ML84695621_3",
+        "text": "Away Bet",
+        "shortText": "Away Bet",
+        "isExternal": true,
+        "isPremium": false,
+        "tracking": {
+         "campaign": "betting-integrations",
+         "tags": {
+          "league": "nfl",
+          "sport": "football",
+          "gameId": 401873122,
+          "betSide": "away",
+          "betType": "straight"
+         }
+        }
+       }
+      },
+      "open": {
+       "odds": "+100"
+      }
+     }
+    },
+    "pointSpread": {
+     "displayName": "Spread",
+     "shortDisplayName": "Spread",
+     "home": {
+      "close": {
+       "line": "+2.5",
+       "odds": "-102",
+       "link": {
+        "language": "en-US",
+        "rel": [
+         "homeSpread",
+         "desktop",
+         "bets"
+        ],
+        "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118188%3Foutcomes%3D0HC84695621P250_1",
+        "text": "Home Point Spread",
+        "shortText": "Home Point Spread",
+        "isExternal": true,
+        "isPremium": false,
+        "tracking": {
+         "campaign": "betting-integrations",
+         "tags": {
+          "league": "nfl",
+          "sport": "football",
+          "gameId": 401873122,
+          "betSide": "none",
+          "betType": "straight",
+          "betDetails": "Spread:GB+2.5"
+         }
+        }
+       }
+      },
+      "open": {
+       "line": "-1.5",
+       "odds": "-105"
+      }
+     },
+     "away": {
+      "close": {
+       "line": "-2.5",
+       "odds": "-117",
+       "link": {
+        "language": "en-US",
+        "rel": [
+         "awaySpread",
+         "desktop",
+         "bets"
+        ],
+        "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118188%3Foutcomes%3D0HC84695621N250_3",
+        "text": "Away Point Spread",
+        "shortText": "Away Point Spread",
+        "isExternal": true,
+        "isPremium": false,
+        "tracking": {
+         "campaign": "betting-integrations",
+         "tags": {
+          "league": "nfl",
+          "sport": "football",
+          "gameId": 401873122,
+          "betSide": "none",
+          "betType": "straight",
+          "betDetails": "Spread:BUF-2.5"
+         }
+        }
+       }
+      },
+      "open": {
+       "line": "+1.5",
+       "odds": "-115"
+      }
+     }
+    },
+    "total": {
+     "displayName": "Total",
+     "shortDisplayName": "Total",
+     "over": {
+      "close": {
+       "line": "o51.5",
+       "odds": "-108",
+       "link": {
+        "language": "en-US",
+        "rel": [
+         "over",
+         "desktop",
+         "bets"
+        ],
+        "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118188%3Foutcomes%3D0OU84695621O5150_1",
+        "text": "Over Odds",
+        "shortText": "Over Odds",
+        "isExternal": true,
+        "isPremium": false,
+        "tracking": {
+         "campaign": "betting-integrations",
+         "tags": {
+          "league": "nfl",
+          "sport": "football",
+          "gameId": 401873122,
+          "betSide": "over",
+          "betType": "straight",
+          "betDetails": "Over:51.5"
+         }
+        }
+       }
+      },
+      "open": {
+       "line": "o49.5",
+       "odds": "-110"
+      }
+     },
+     "under": {
+      "close": {
+       "line": "u51.5",
+       "odds": "-111",
+       "link": {
+        "language": "en-US",
+        "rel": [
+         "under",
+         "desktop",
+         "bets"
+        ],
+        "href": "https://sportsbook.draftkings.com/gateway?s=__s__&wpcid=__wpcid__&wpsrc=413&wpcn=ESPN&wpscn=Widget&wpcrn=BetSlipDeepLink&wpscid=__wpscid__&wpcrid=xx&preurl=https%3A%2F%2Fsportsbook.draftkings.com%2Fevent%2F34118188%3Foutcomes%3D0OU84695621U5150_3",
+        "text": "Under Odds",
+        "shortText": "Under Odds",
+        "isExternal": true,
+        "isPremium": false,
+        "tracking": {
+         "campaign": "betting-integrations",
+         "tags": {
+          "league": "nfl",
+          "sport": "football",
+          "gameId": 401873122,
+          "betSide": "under",
+          "betType": "straight",
+          "betDetails": "Under:51.5"
+         }
+        }
+       }
+      },
+      "open": {
+       "line": "u49.5",
+       "odds": "-110"
+      }
+     }
+    },
+    "link": {
+     "language": "en-US",
+     "rel": [
+      "odds",
+      "desktop",
+      "event"
+     ],
+     "href": "https://www.espn.com/nfl/odds/_/gameId/401873122",
+     "text": "See More Odds and Props",
+     "shortText": "Odds",
+     "isExternal": false,
+     "isPremium": false
+    },
+    "header": {
+     "logo": {
+      "dark": "https://a.espncdn.com/i/espnbet/dark/espn-bet-square-off.svg",
+      "light": "https://a.espncdn.com/i/espnbet/espn-bet-square-off.svg",
+      "exclusivesLogoDark": "https://a.espncdn.com/i/espnbet/espn-bet-square-mint.svg",
+      "exclusivesLogoLight": "https://a.espncdn.com/i/espnbet/espn-bet-square-mint.svg"
+     },
+     "text": "Game Odds"
+    },
+    "showTeamLogos": true,
+    "footer": {
+     "disclaimer": "GAMBLING PROBLEM? CALL 1-800-GAMBLER or 1-800-MY-RESET, (800) 327-5050 or visit gamblinghelplinema.org (MA). Call 877-8-HOPENY/text HOPENY (467369) (NY). Call 888-789-7777/visit ccpg.org (CT), or visit www.mdgamblinghelp.org (MD), 1-800-981-0023 (PR). 21+ and present in most states. (18+ DC/KY/NH/PR/WY). Void in ONT. Eligibility restrictions apply. Terms: draftkings.com/sportsbook. On behalf of Boot Hill Casino (KS). Pass-thru of per wager tax may apply in IL."
+    }
+   }
+  ],
+  "injuries": [
+   {
+    "team": "GB",
+    "n": 5,
+    "sample": {
+     "status": "Questionable",
+     "date": "2026-12-13T12:06Z",
+     "athlete": {
+      "id": "4047365",
+      "uid": "s:20~l:28~a:4047365",
+      "guid": "a83b6715-f018-aedf-190e-f77f026c7e4a",
+      "lastName": "Jacobs",
+      "fullName": "Josh Jacobs",
+      "displayName": "Josh Jacobs",
+      "shortName": "J. Jacobs",
+      "links": [
+       {
+        "rel": [
+         "playercard",
+         "desktop",
+         "athlete"
+        ],
+        "href": "https://www.espn.com/nfl/player/_/id/4047365/josh-jacobs",
+        "text": "Player Card"
+       }
+      ],
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4047365.png",
+       "alt": "Josh Jacobs"
+      },
+      "jersey": "8",
+      "position": {
+       "name": "Running Back",
+       "displayName": "Running Back",
+       "abbreviation": "RB"
+      },
+      "collegeAthlete": {
+       "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/college-football/athletes/4047365?lang=en&region=us"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "2",
+      "name": "INJURY_STATUS_QUESTIONABLE",
+      "description": "questionable",
+      "abbreviation": "Q"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "QUESTIONABLE",
+       "abbreviation": "QUESTIONABLE",
+       "displayDescription": "Questionable"
+      },
+      "type": "Finger",
+      "location": "Arm",
+      "detail": "Surgery",
+      "side": "Right",
+      "returnDate": "2026-12-13"
+     }
+    }
+   },
+   {
+    "team": "BUF",
+    "n": 5,
+    "sample": {
+     "status": "Out",
+     "date": "2026-12-11T19:06Z",
+     "athlete": {
+      "id": "4362506",
+      "uid": "s:20~l:28~a:4362506",
+      "guid": "384e715e-cab9-29e2-23f5-bbee2c419456",
+      "lastName": "Rousseau",
+      "fullName": "Greg Rousseau",
+      "displayName": "Greg Rousseau",
+      "shortName": "G. Rousseau",
+      "links": [
+       {
+        "rel": [
+         "playercard",
+         "desktop",
+         "athlete"
+        ],
+        "href": "https://www.espn.com/nfl/player/_/id/4362506/greg-rousseau",
+        "text": "Player Card"
+       }
+      ],
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4362506.png",
+       "alt": "Greg Rousseau"
+      },
+      "jersey": "15",
+      "position": {
+       "name": "Linebacker",
+       "displayName": "Linebacker",
+       "abbreviation": "LB"
+      },
+      "collegeAthlete": {
+       "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/college-football/athletes/4362506?lang=en&region=us"
+      },
+      "status": {
+       "id": "1",
+       "name": "Active",
+       "type": "active",
+       "abbreviation": "Active"
+      }
+     },
+     "type": {
+      "id": "4",
+      "name": "INJURY_STATUS_OUT",
+      "description": "out",
+      "abbreviation": "O"
+     },
+     "details": {
+      "fantasyStatus": {
+       "description": "OUT",
+       "abbreviation": "OUT",
+       "displayDescription": "Out"
+      },
+      "type": "Knee",
+      "location": "Leg",
+      "detail": "Not Specified",
+      "side": "Not Specified",
+      "returnDate": "2026-12-19"
+     }
+    }
+   }
+  ],
+  "odds": []
+ },
+ "depthchart": {
+  "ok": true,
+  "keys": [
+   "depthchart",
+   "season",
+   "status",
+   "team",
+   "timestamp"
+  ],
+  "sample": "{\"depthchart\":[{\"id\":\"16\",\"name\":\"Base 4-3 D\",\"positions\":{\"lde\":{\"athletes\":[{\"displayName\":\"Derrick Moore\",\"guid\":\"083b960a-1cd3-3bab-891d-a661e6e3ea68\",\"id\":\"4685461\",\"injuries\":[],\"links\":[{\"href\":\"https://www.espn.com/nfl/player/_/id/4685461/derrick-moore\",\"isExternal\":false,\"isPremium\":false,\"language\":\"en-US\",\"rel\":[\"playercard\",\"desktop\",\"athlete\"],\"shortText\":\"Player Card\",\"text\":\"Player Card\"},{\"href\":\"https://www.espn.com/nfl/player/stats/_/id/4685461/derrick-moore\",\"isExternal\":false,\"isPremium\":false,\"language\":\"en-US\",\"rel\":[\"stats\",\"desktop\",\"athlete\"],\"shortText\":\"Stats\",\"text\":\"Stats\"},{\"href\":\"sportscenter://x-callback-url/showClubhouse?uid=s:20~l:28~a:4685461&section=stats\",\"isExternal\":false,\"isPremium\":false,\"language\":\"en-US\",\"rel\":[\"stats\",\"sportscenter\",\"app\",\"athlete\"],\"shortText\":\"Stats\",\"text\":\"Stats\"},{\"href\":\"https://www.espn.com/nfl/player/splits/_/id/4685461/derrick-moore\",\"isExternal\":false,\"isPremium\":false,\"language\":\"en-US\",\"rel\":[\"splits\",\"desktop\",\"athlete\"],\"shortText\":\"Splits\",\"text\":\"Splits\"},{\"href\":\"https://www.espn.com/nfl/player/gamelog/_/id/4685461/derrick-moore\",\"isExternal\":false,\"isPremium\":false,\"language\":\"en-US\",\"rel\":[\"gamelog\",\"desktop\",\"athlete\"],\"shortText\":\"Game Log\",\"text\":\"Game Log\"},{\"href\":\"sportscenter://x-callback-url/showClubhouse?uid=s:20~l:28~a:4685461&section=gamelog\",\"isExternal\":false,\"isPremium\":false,\"language\":\"en-US\",\"rel\":[\"gamelog\",\"sportscenter\",\"app\",\"athlete\"],\"shortText\":\"Game Log\",\"text\":\"Game Log\""
+ },
+ "injuriesTeam": {
+  "ok": true,
+  "keys": [
+   "count",
+   "pageIndex",
+   "pageSize",
+   "pageCount",
+   "items"
+  ],
+  "sample": "{\"count\":66,\"pageIndex\":1,\"pageSize\":25,\"pageCount\":3,\"items\":[{\"$ref\":\"http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/5081450/injuries/653033?lang=en&region=us\"},{\"$ref\":\"http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4912274/injuries/653025?lang=en&region=us\"},{\"$ref\":\"http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4374302/injuries/653023?lang=en&region=us\"},{\"$ref\":\"http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4429795/injuries/653014?lang=en&region=us\"},{\"$ref\":\"http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/3045463/injuries/652954?lang=en&region=us\"},{\"$ref\":\"http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4429187/injuries/652933?lang=en&region=us\"},{\"$ref\":\"http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4566092/injuries/652916?lang=en&region=us\"},{\"$ref\":\"http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4685461/injuries/652915?lang=en&region=us\"},{\"$ref\":\"http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/2580216/injuries/652913?lang=en&region=us\"},{\"$ref\":\"http://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2026/athletes/4361861/injuries/-2094865?lang=en&region=us\"},{\"$ref\":\"http://sports.core.api.espn.com/v2/sports/foot"
+ },
+ "roster": {
+  "ok": true,
+  "keys": [
+   "timestamp",
+   "status",
+   "season",
+   "athletes",
+   "coach",
+   "team"
+  ],
+  "sample": "{\"timestamp\":\"2026-12-13T22:55:33Z\",\"status\":\"success\",\"season\":{\"year\":2026,\"displayName\":\"2026\",\"type\":2,\"name\":\"Regular Season\"},\"athletes\":[{\"position\":\"offense\",\"items\":[{\"id\":\"4241217\",\"uid\":\"s:20~l:28~a:4241217\",\"guid\":\"a4c66aca-cfed-f7cb-c617-16d7c5a33abe\",\"alternateIds\":{\"sdr\":\"4241217\"},\"firstName\":\"Larry\",\"lastName\":\"Borom\",\"fullName\":\"Larry Borom\",\"displayName\":\"Larry Borom\",\"shortName\":\"L. Borom\",\"weight\":325,\"displayWeight\":\"325 lbs\",\"height\":77,\"displayHeight\":\"6' 5\\\"\",\"age\":27,\"dateOfBirth\":\"1999-03-30T08:00Z\",\"links\":[{\"language\":\"en-US\",\"rel\":[\"playercard\",\"desktop\",\"athlete\"],\"href\":\"https://www.espn.com/nfl/player/_/id/4241217/larry-borom\",\"text\":\"Player Card\",\"shortText\":\"Player Card\",\"isExternal\":false,\"isPremium\":false},{\"language\":\"en-US\",\"rel\":[\"stats\",\"desktop\",\"athlete\"],\"href\":\"https://www.espn.com/nfl/player/stats/_/id/4241217/larry-borom\",\"text\":\"Stats\",\"shortText\":\"Stats\",\"isExternal\":false,\"isPremium\":false},{\"language\":\"en-US\",\"rel\":[\"stats\",\"sportscenter\",\"app\",\"athlete\"],\"href\":\"sportscenter://x-callback-url/showClubhouse?uid=s:20~l:28~a:4241217&section=stats\",\"text\":\"Stats\",\"shortText\":\"Stats\",\"isExternal\":false,\"isPremium\":false},{\"language\":\"en-US\",\"rel\":[\"splits\",\"desktop\",\"athlete\"],\"href\":\"https://www.espn.com/nfl/player/splits/_/id/4241217/larry-borom\",\"text\":\"Splits\",\"shortText\":\"Splits\",\"isExternal\":false,\"isPremium\":false},{\"language\":\"en-US\",\"rel\":[\"gamelog\",\"desktop\",\"athlete\"],\"href\":\"https://www.espn.com/nfl/player/gamelog/_/id"
+ },
+ "teamStats": {
+  "ok": true,
+  "keys": [
+   "status",
+   "results",
+   "season",
+   "requestedSeason",
+   "team"
+  ],
+  "sample": "{\"status\":\"success\",\"results\":{\"stats\":{\"id\":\"0\",\"name\":\"All Splits\",\"abbreviation\":\"Any\",\"categories\":[{\"name\":\"passing\",\"displayName\":\"Passing\",\"abbreviation\":\"pass\",\"stats\":[{\"name\":\"completionPct\",\"displayName\":\"Completion Percentage\",\"shortDisplayName\":\"CMP%\",\"description\":\"The percentage of completed passes.\",\"abbreviation\":\"CMP%\",\"value\":67.9,\"displayValue\":\"67.9\",\"perGameValue\":68.33999633789062,\"perGameDisplayValue\":\"68.34\"},{\"name\":\"completions\",\"displayName\":\"Completions\",\"shortDisplayName\":\"CMP\",\"description\":\"The times a player completes a pass to another player who is eligible to catch a pass.\",\"abbreviation\":\"CMP\",\"value\":271,\"displayValue\":\"271\",\"perGameValue\":22,\"perGameDisplayValue\":\"22\"},{\"name\":\"interceptionPct\",\"displayName\":\"Interception Percentage\",\"shortDisplayName\":\"INT%\",\"description\":\"The percentage of passes thrown that were intercepted by the opposing team.\",\"abbreviation\":\"INT%\",\"value\":1.3,\"displayValue\":\"1.30\",\"perGameValue\":1.406999945640564,\"perGameDisplayValue\":\"1.407\"},{\"name\":\"interceptions\",\"displayName\":\"Interceptions\",\"shortDisplayName\":\"INT\",\"description\":\"The number of passes thrown that were intercepted by the opposing team.\",\"abbreviation\":\"INT\",\"value\":5,\"displayValue\":\"5\"},{\"name\":\"longPassing\",\"displayName\":\"Longest Pass\",\"shortDisplayName\":\"LONG\",\"description\":\"The longest pass play completed in terms of yards.\",\"abbreviation\":\"LNG\",\"value\":57,\"displayValue\":\"57\",\"perGameValue\":42,\"perGameDisplayValue\":\"42\"},{\"name\":\"netPassingY"
+ }
+}
