@@ -1,0 +1,168 @@
+/* Builds data.json for the TV app: every team's season (from ESPN box scores),
+   the upcoming slate with odds and projections, and suggested parlays.
+   Usage: node tools/build-data.js <data-dir>
+   <data-dir> holds the previous run's cache.json; data.json, cache.json and status.json are written there.
+   Optional env ODDS_API_KEY: pulls real player prop lines (The Odds API) once per game day. */
+const fs=require('fs'), path=require('path');
+const Core=require('../app/src/main/assets/core.js');
+const ESPN='https://site.api.espn.com/apis/site/v2/sports/football/nfl';
+const ODDS='https://api.the-odds-api.com/v4/sports/americanfootball_nfl';
+const DIR=process.argv[2]||'data-out';
+const FAV='DET';
+fs.mkdirSync(DIR,{recursive:true});
+const status={started:new Date().toISOString(),notes:[],errors:[]};
+const note=m=>{console.log(m);status.notes.push(m)};
+const warn=m=>{console.log('::warning::'+m);status.errors.push(m)};
+
+async function get(url,tries=3){
+  for(let i=0;i<tries;i++){
+    try{const r=await fetch(url,{headers:{'User-Agent':'nfl-gameday-data'}});
+      if(r.ok)return {json:await r.json(),headers:r.headers};
+      if(r.status===404)throw new Error('404 '+url);
+    }catch(e){if(i===tries-1)throw e}
+    await new Promise(r=>setTimeout(r,1500*(i+1)));
+  }
+  throw new Error('failed '+url);
+}
+const J=async u=>(await get(u)).json;
+async function pool(items,n,fn){const out=[];let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<items.length){const k=i++;try{out[k]=await fn(items[k])}catch(e){warn(String(e.message||e));out[k]=null}}}));return out}
+
+const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+
+(async()=>{
+  const cacheFile=path.join(DIR,'cache.json');
+  let cache={games:{},props:{}};
+  try{cache=JSON.parse(fs.readFileSync(cacheFile,'utf8'));cache.props=cache.props||{}}catch(e){note('no previous cache')}
+
+  // ---- where are we in the season
+  const cur=await J(ESPN+'/scoreboard');
+  const year=cur.season?.year, stype=cur.season?.type, week=cur.week?.number;
+  note(`season ${year} type ${stype} week ${week}`);
+  status.season=year;status.week=week;status.seasonType=stype;
+
+  // ---- every game this season (regular season, plus postseason when we're in it)
+  const weeks=[];
+  const regLast=stype===2?week:18;
+  for(let w=1;w<=regLast;w++)weeks.push([2,w]);
+  if(stype===3)for(let w=1;w<=week;w++)weeks.push([3,w]);
+  const boards=await pool(weeks,4,async([t,w])=>{
+    try{return await J(`${ESPN}/scoreboard?dates=${year}&seasontype=${t}&week=${w}`)}
+    catch(e){return await J(`${ESPN}/scoreboard?seasontype=${t}&week=${w}`)}
+  });
+  const events=new Map(), teams={};
+  boards.forEach((b,i)=>(b?.events||[]).forEach(ev=>{ev._week=weeks[i][1];ev._stype=weeks[i][0];events.set(ev.id,ev)}));
+  (cur.events||[]).forEach(ev=>{if(!events.has(ev.id)){ev._week=week;ev._stype=stype;events.set(ev.id,ev)}});
+  for(const ev of events.values())for(const c of ev.competitions?.[0]?.competitors||[]){
+    const t=c.team||{};
+    if(t.abbreviation&&!teams[t.abbreviation])teams[t.abbreviation]={id:t.id,abbr:t.abbreviation,name:t.shortDisplayName||t.name,full:t.displayName,color:t.color,alt:t.alternateColor,logo:t.logo,games:[]};
+  }
+  note(`${events.size} games found, ${Object.keys(teams).length} teams`);
+
+  // ---- box scores for completed games not cached yet
+  const done=[...events.values()].filter(ev=>ev.competitions?.[0]?.status?.type?.completed||ev.status?.type?.completed);
+  const todo=done.filter(ev=>!cache.games[ev.id]);
+  note(`${done.length} completed, ${todo.length} new box scores to fetch`);
+  await pool(todo,6,async ev=>{
+    const sum=await J(`${ESPN}/summary?event=${ev.id}`);
+    const recs={};
+    for(const c of ev.competitions[0].competitors){
+      const r=Core.extract(sum,c.id||c.team?.id,{id:ev.id,date:ev.date,week:ev._week});
+      if(r)recs[c.id||c.team?.id]=r;
+    }
+    if(Object.keys(recs).length===2)cache.games[ev.id]={date:ev.date,week:ev._week,recs};
+    else warn('could not read box score '+ev.id);
+  });
+
+  // ---- team seasons
+  const byId={};Object.values(teams).forEach(t=>byId[t.id]=t);
+  for(const g of Object.values(cache.games))for(const [tid,r] of Object.entries(g.recs))if(byId[tid])byId[tid].games.push(r);
+  Object.values(teams).forEach(t=>t.games.sort((a,b)=>new Date(a.date)-new Date(b.date)));
+  const seasons={};Object.values(teams).forEach(t=>seasons[t.abbr]=Core.season(t.games));
+  const lg=Core.league(seasons);
+
+  // ---- slate: games not started yet in the next 7 days
+  const now=Date.now();
+  let upcoming=[...events.values()].filter(ev=>(ev.competitions?.[0]?.status?.type?.state||ev.status?.type?.state)==='pre'&&new Date(ev.date)-now<7*864e5&&new Date(ev.date)>now-3*3600e3);
+  if(!upcoming.length&&stype===2&&week<18){ // between weeks: look at next week
+    try{const nb=await J(`${ESPN}/scoreboard?dates=${year}&seasontype=2&week=${week+1}`);upcoming=(nb.events||[]).filter(ev=>new Date(ev.date)-now<7*864e5)}catch(e){}
+  }
+  upcoming.sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const parlayDay=upcoming.length?etDay(upcoming[0].date):null;
+  note(`${upcoming.length} upcoming games; parlay day ${parlayDay}`);
+
+  // ---- real prop lines (optional, budget-aware: once per game per ~12h, only for the parlay day)
+  const key=process.env.ODDS_API_KEY;
+  let oddsEvents=[];
+  if(key){
+    try{const r=await get(`${ODDS}/events?apiKey=${key}`);oddsEvents=r.json||[];note(`odds api: ${oddsEvents.length} events`)}catch(e){warn('odds api events: '+e.message)}
+  }else note('no ODDS_API_KEY: player legs use estimated milestones');
+
+  const slate=await pool(upcoming,4,async ev=>{
+    const c=ev.competitions[0];
+    const H=c.competitors.find(x=>x.homeAway==='home').team, A=c.competitors.find(x=>x.homeAway==='away').team;
+    let odds=null;
+    try{const s=await J(`${ESPN}/summary?event=${ev.id}`);const pc=(s.pickcenter||[]).find(p=>p.details)||s.pickcenter?.[0];odds=Core.parseOdds(pc,H.abbreviation,A.abbreviation)}catch(e){}
+    if(!odds||odds.homeLine==null)odds=Core.parseOdds(c.odds?.[0],H.abbreviation,A.abbreviation)||odds;
+    const gm={id:ev.id,date:ev.date,away:A.abbreviation,home:H.abbreviation,net:c.broadcasts?.[0]?.names?.[0]||'',odds};
+    const SA=seasons[gm.away],SH=seasons[gm.home];
+    if(SA&&SH&&SA.G&&SH.G)gm.proj=Core.project(SA,SH,lg);
+    // props
+    let props=null;
+    const oe=oddsEvents.find(o=>o.home_team===teams[gm.home]?.full&&o.away_team===teams[gm.away]?.full);
+    if(key&&oe&&new Date(ev.date)-new Date(upcoming[0].date)<36*3600e3){
+      const cached=cache.props[ev.id];
+      if(cached&&now-cached.at<12*3600e3)props=cached.props;
+      else{
+        try{
+          const mk='player_pass_yds,player_rush_yds,player_reception_yds,player_receptions,player_anytime_td';
+          const r=await get(`${ODDS}/events/${oe.id}/odds?apiKey=${key}&regions=us&markets=${mk}&oddsFormat=american&bookmakers=draftkings,fanduel`);
+          status.oddsRemaining=r.headers.get('x-requests-remaining');
+          props=flattenProps(r.json);
+          cache.props[ev.id]={at:now,props};
+        }catch(e){warn('props '+gm.away+'@'+gm.home+': '+e.message)}
+      }
+    }
+    gm.propsSource=props&&props.length?'book':'estimate';
+    gm.legs=gm.proj?Core.gameLegs(gm,SA,SH,lg,props):[];
+    return gm;
+  });
+
+  // ---- parlays for the next game day
+  let dayGames=slate.filter(g=>g&&etDay(g.date)===parlayDay);
+  if(dayGames.length<3&&slate.length)dayGames=slate.filter(g=>g&&new Date(g.date)-new Date(slate[0].date)<36*3600e3);
+  const dayLegs=dayGames.flatMap(g=>g.legs);
+  const pls=Core.parlays(dayLegs,{fav:FAV});
+  // matchup pages only need the best few legs per game
+  slate.forEach(g=>{if(!g)return;g.top=Core.topLegs(g.legs,8);delete g.legs});
+
+  // trim team payloads: drop helper fields added by season()
+  const outTeams={};
+  for(const t of Object.values(teams))outTeams[t.abbr]={...t,games:t.games.map(g=>{const {ats,ouRes,...rest}=g;return rest})};
+
+  const data={generated:new Date().toISOString(),season:year,week,seasonType:stype,teams:outTeams,
+    slate:slate.filter(Boolean),day:{date:parlayDay,label:dayGames.length&&etDay(dayGames[dayGames.length-1].date)!==parlayDay?'next 36 hours':'today',games:dayGames.map(g=>g.id),parlays:pls}};
+  fs.writeFileSync(path.join(DIR,'data.json'),JSON.stringify(data));
+  // drop props for games long gone
+  for(const [id,v] of Object.entries(cache.props))if(now-v.at>5*864e5)delete cache.props[id];
+  fs.writeFileSync(cacheFile,JSON.stringify(cache));
+  status.finished=new Date().toISOString();status.games=Object.keys(cache.games).length;status.slate=data.slate.length;status.parlays=pls.length;
+  status.bytes=fs.statSync(path.join(DIR,'data.json')).size;
+  fs.writeFileSync(path.join(DIR,'status.json'),JSON.stringify(status,null,1));
+  note(`wrote data.json (${status.bytes} bytes), ${pls.length} parlays`);
+})().catch(e=>{console.log('::error::'+(e.stack||e));status.fatal=String(e.stack||e);try{fs.writeFileSync(path.join(DIR,'status.json'),JSON.stringify(status,null,1))}catch(_){}process.exit(1)});
+
+function flattenProps(ev){
+  // one line per player+market: prefer DraftKings, then FanDuel, and only where both sides are posted
+  const out=[], seen=new Set();
+  const books=(ev.bookmakers||[]).sort((a,b)=>(a.key==='draftkings'?0:1)-(b.key==='draftkings'?0:1));
+  for(const b of books)for(const m of b.markets||[]){
+    const by={};
+    for(const o of m.outcomes||[]){const k=o.description||o.name;(by[k]=by[k]||{})[o.name]=o}
+    for(const [player,sides] of Object.entries(by)){
+      const id=m.key+'|'+player; if(seen.has(id))continue;
+      if(m.key==='player_anytime_td'){const y=sides.Yes||Object.values(sides)[0];if(y){out.push({mkt:m.key,player,yes:y.price,book:b.title});seen.add(id)}continue}
+      if(sides.Over&&sides.Under){out.push({mkt:m.key,player,point:sides.Over.point,over:sides.Over.price,under:sides.Under.price,book:b.title});seen.add(id)}
+    }
+  }
+  return out;
+}

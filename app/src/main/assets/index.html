@@ -210,6 +210,55 @@ body.season main{grid-template-columns:1fr}
 .ch.sea{background:#2a1430;border-color:#5a2a5e}
 .ch.sea .l1{color:#ffb3e6}
 .ch.sea.on{background:#4a1f52}
+
+.vh{position:absolute;top:8px;left:18px;font-size:16px;color:var(--mute);letter-spacing:1px}
+.ch.pz{background:#14302a;border-color:#2a5e4f}.ch.pz .l1{color:#9ff0cf}.ch.pz.on{background:#1f4a3f}
+.ph img{width:28px;height:28px;vertical-align:-7px;margin-right:8px;object-fit:contain}
+/* matchup page */
+body[data-screen=match] #season{grid-template-columns:600px 590px 1fr}
+.mh{display:grid;grid-template-columns:1fr 50px 1fr;align-items:center;padding:20px 16px 10px;text-align:center}
+.mt img{width:96px;height:96px;object-fit:contain}
+.mt b{display:block;font-size:34px;font-weight:800;margin-top:4px}
+.mt small{font-size:17px;color:var(--dim)}
+.at{font-size:22px;color:var(--mute)}
+.ob,.pj{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 18px}
+.ob>div,.pj>div{background:var(--panel2);border-radius:10px;padding:10px 14px}
+.ob>div:last-child{grid-column:1/-1}.pj>div:first-child{grid-column:1/-1}
+.ob small,.pj small{display:block;font-size:15px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase}
+.ob b,.pj b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.cmp{width:calc(100% - 32px);margin:6px 16px;border-collapse:collapse;font-size:24px;font-variant-numeric:tabular-nums}
+.cmp td{padding:7px 6px;border-bottom:1px solid #151d2b;width:30%}
+.cmp td:first-child{text-align:left}.cmp td:last-child{text-align:right}
+.cmp td.m{width:40%;text-align:center;font-size:17px;color:var(--dim);letter-spacing:1px;text-transform:uppercase}
+.cmp i{font-style:normal;font-size:16px;color:var(--mute);margin:0 4px}
+.mc .ph span:nth-child(2){color:var(--mute)}
+.ml{display:flex;flex-direction:column}
+.legs{display:flex;flex-direction:column;gap:8px;padding:10px 14px}
+.leg{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.leg .lt{display:flex;justify-content:space-between;gap:10px;font-size:22px}
+.leg .lt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.leg .px{font-weight:800;color:var(--gold);flex:none}.leg .px i{font-style:normal;color:var(--mute);font-weight:400;font-size:17px}
+.leg .lw{display:flex;justify-content:space-between;gap:10px;font-size:16px;color:var(--dim);margin-top:3px}
+.leg .lw span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.leg .pe{flex:none;color:var(--txt);font-weight:700}
+.val{margin-left:8px;background:#163a2a;color:var(--green);border-radius:5px;padding:1px 7px;font-size:14px;letter-spacing:1px;text-transform:uppercase}
+.ml .note{margin-top:auto}
+/* parlays page */
+body[data-screen=parlays] #season{grid-template-columns:1fr}
+.pk{display:flex;flex-direction:column;min-height:0}
+.pkh{border:none;padding:4px 4px 10px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:16px;flex:1;min-height:0}
+.pcard{display:flex;flex-direction:column;min-height:0}
+.pn2{font-size:24px;font-weight:800;color:var(--gold);padding:12px 16px 2px;display:flex;justify-content:space-between}
+.pn2 span{font-size:16px;color:var(--mute);font-weight:700;letter-spacing:1px}
+.pd{font-size:15px;color:var(--dim);padding:0 16px;line-height:1.3}
+.pcard .legs{padding:8px 12px;gap:6px;flex:1;min-height:0;overflow:hidden}
+.pcard .leg{padding:6px 10px}.pcard .leg .lt{font-size:20px}.pcard .leg .lw{font-size:14px}
+.pf{display:flex;gap:18px;align-items:flex-end;padding:8px 16px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.pf small{display:block;font-size:13px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase}
+.pf b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.val.big{margin-left:auto;font-size:13px;padding:4px 8px}
+.pk .note{padding:8px 4px 0}
 </style>
 </head>
 <body>
@@ -233,11 +282,12 @@ body.season main{grid-template-columns:1fr}
   <footer><div class="wrap" id="swrap"><div id="strip"></div></div></footer>
   <div id="err">Data feed not updating</div>
 </div>
+<script src="core.js"></script>
 <script>
 const API = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl';
 const FAV = 'DET';                // shown first when it's playing
 const ROTATE_MS = 40000;          // rotate featured game among live games
-let view = 0; // 0 = favorite team's box, 1 = opponent's box, 2 = all games
+let view = 0; // index into viewList() for the featured game
 let board = null, events = [], featId = null, pinned = false, lastOk = 0, rotT = 0, summary = null;
 
 /* ---------- scaling ---------- */
@@ -285,7 +335,7 @@ async function loadSummary(){
   renderFeat();applyView();
 }
 function rotate(){
-  if(!pinned&&!(window.seasonOpen&&seasonOpen())){
+  if(!pinned&&!(window.Screens&&Screens.isOpen())&&view===0){
     const live=events.filter(e=>state(e)==='in');
     const favLive=live.find(e=>teams(e).c.competitors.some(t=>t.team.abbreviation===FAV));
     if(live.length>1&&!favLive){const i=live.findIndex(e=>e.id===featId);feature(live[(i+1)%live.length].id)}
@@ -311,10 +361,31 @@ setInterval(tick,1000);tick();
 /* ---------- render: grid ---------- */
 function gTime(ev){return new Date(ev.date).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})}
 function favGame(){const ev=events.find(e=>e.id===featId);if(!ev||state(ev)==='pre')return null;const {a,h}=teams(ev);const f=[a,h].find(t=>t.team.abbreviation===FAV)||a;return {ev,f,o:f===a?h:a}}
+function featEv(){return events.find(e=>e.id===featId)}
+function viewList(){ // what ▼ steps through for the featured game
+  const ev=featEv(); if(!ev)return ['grid'];
+  const {a,h}=teams(ev);
+  const base=state(ev)==='pre'?['grid']:['boxF','boxO','grid'];
+  return [...base,'match','team:'+a.team.abbreviation,'team:'+h.team.abbreviation];
+}
+const VNAME=v=>{if(v==='boxF'||v==='boxO'){const g=favGame();return g?(v==='boxF'?g.f:g.o).team.abbreviation+' box score':'box score'}
+  if(v==='grid')return 'all games';if(v==='match')return 'matchup & bets';if(v.startsWith('team:'))return Screens.teamName(v.slice(5))+' season';return v};
+function nextHint(){const L=viewList();return '▼ '+VNAME(L[(view+1)%L.length])}
 function applyView(){
-  const g=favGame(); const on=!!g&&view<2;
+  const L=viewList(); if(view>=L.length)view=0;
+  const v=L[view], g=favGame();
+  if(v==='match'||v.startsWith('team:')){
+    document.body.classList.remove('bx');
+    const ev=featEv();
+    v==='match'?Screens.show('match',ev.id,nextHint()):Screens.show('team',v.slice(5),nextHint());
+    Screens.current().fromGame=true;
+    renderStrip();return;
+  }
+  if(Screens.isOpen())Screens.close();
+  const on=!!g&&(v==='boxF'||v==='boxO');
   document.body.classList.toggle('bx',on);
-  if(on){renderBox(view===0?g.f:g.o);$('lbhint').textContent='▼ '+(view===0?g.o:g.f).team.abbreviation+' box · ▼▼ all games'}
+  if(on){renderBox(v==='boxF'?g.f:g.o);$('lbhint').textContent=nextHint()}
+  const vh=$('vhint');if(vh)vh.textContent=nextHint();
 }
 const PICK={ // columns to show per category, by ESPN label, in this order
   passing:['C/ATT','YDS','TD','INT','SACKS','RTG'],
@@ -330,7 +401,7 @@ function boxTable(cat){
   if(!cat||!cat.athletes?.length)return '';
   const want=PICK[cat.name]||cat.labels; const idx=want.map(l=>cat.labels.indexOf(l)).filter(i=>i>=0);
   const tdCol=cat.labels.indexOf('TD');
-  const rows=cat.athletes.slice(0,MAXR[cat.name]||8).map(x=>`<tr><td>${x.athlete?.jersey?`<span class="jn">${esc(x.athlete.jersey)}</span>`:''}${esc(x.athlete?.shortName||x.athlete?.displayName)}</td>${idx.map(i=>`<td class="${i===tdCol&&+x.stats[i]>0?'td':''}">${esc(x.stats[i])}</td>`).join('')}</tr>`).join('');
+  const rows=cat.athletes.slice(0,MAXR[cat.name]||8).map(x=>`<tr><td>${x.athlete?.jersey?`<span class="jn">${esc(x.athlete.jersey)}</span>`:''}${esc(fitName(x.athlete?.displayName,x.athlete?.shortName,16))}</td>${idx.map(i=>`<td class="${i===tdCol&&+x.stats[i]>0?'td':''}">${esc(x.stats[i])}</td>`).join('')}</tr>`).join('');
   const tot=cat.totals&&cat.athletes.length>1&&['passing','rushing','receiving'].includes(cat.name)?`<tr class="tot"><td>Team</td>${idx.map(i=>`<td>${esc(cat.totals[i]??'')}</td>`).join('')}</tr>`:'';
   return `<table class="bt"><caption>${TITLE[cat.name]||cat.name}</caption><tr><th></th>${idx.map(i=>`<th>${esc(cat.labels[i])}</th>`).join('')}</tr>${rows}${tot}</table>`;
 }
@@ -413,12 +484,12 @@ function renderFeat(){
   // leaders
   const L=summary?.leaders||[];
   const findL=(tid,cat)=>{const g=L.find(x=>x.team?.id===tid);const ct=g?.leaders?.find(x=>x.name===cat);return ct?.leaders?.[0]};
-  const pl=(x)=>x?`<div class="p">${esc(x.athlete?.shortName||x.athlete?.displayName)}<small>${esc(x.displayValue)}</small></div>`:'<div class="p">–</div>';
+  const pl=(x)=>x?`<div class="p">${esc(fitName(x.athlete?.displayName,x.athlete?.shortName,16))}<small>${esc(x.displayValue)}</small></div>`:'<div class="p">–</div>';
   const cats=[['passingYards','Passing'],['rushingYards','Rushing'],['receivingYards','Receiving']];
   const leaders=cats.map(([k,l])=>`<div class="ld"><div class="cat">${l}</div><div class="who">${pl(findL(a.id,k))}${pl(findL(h.id,k))}</div></div>`).join('');
 
   $('feat').innerHTML=`
-    <div class="score"><div class="pin ${pinned?'on':''}">PINNED ●</div>${side(a,'away')}
+    <div class="score"><div class="vh" id="vhint">${nextHint()}</div><div class="pin ${pinned?'on':''}">PINNED ●</div>${side(a,'away')}
       <div class="mid"><div class="st ${s==='in'?'live':''}">${s==='in'?'<i class="dot"></i>':''}${stTxt}</div><div class="sub">${s==='pre'?venue:esc(c.notes?.[0]?.headline||'')}</div><div class="net">${net}</div></div>
       ${side(h,'home')}</div>
     ${sitHTML}
@@ -435,9 +506,12 @@ function wpHTML(a,h,ac,hc){
 /* ---------- score strip ---------- */
 let focIdx=-1, focT=0, pageT=0, pageOff=0;
 const PER=9; // chips that fit across
-function items(){return [{season:true},...events]}
+function items(){return [{parlays:true},{season:'DET'},...events]}
+const NSPECIAL=2;
 function chipHTML(ev,k){
-  if(ev.season)return `<div class="ch sea ${document.body.classList.contains('season')?'on':''} ${k===focIdx?'foc':''}"><div class="l1"><span>LIONS SEASON</span></div><div class="l2"><span class="t">Averages &amp; trends</span></div></div>`;
+  const scr=Screens.current();
+  if(ev.parlays)return `<div class="ch sea pz ${scr?.kind==='parlays'?'on':''} ${k===focIdx?'foc':''}"><div class="l1"><span>PARLAYS</span></div><div class="l2"><span class="t">Suggested bets</span></div></div>`;
+  if(ev.season)return `<div class="ch sea ${scr?.kind==='team'&&scr.arg===ev.season&&!scr.fromGame?'on':''} ${k===focIdx?'foc':''}"><div class="l1"><span>LIONS SEASON</span></div><div class="l2"><span class="t">Averages &amp; trends</span></div></div>`;
   const {c,a,h}=teams(ev),s=state(ev),sit=c.situation||{};
   const lose=t=>s==='post'&&!t.winner?'lose':'';
   const sc=t=>s==='pre'?'':' '+esc(t.score);
@@ -454,11 +528,11 @@ function renderStrip(){
   $('strip').style.transform=`translateX(${-pageOff*208}px)`;
 }
 function autoPage(){ // when idle, page through the chips so every score comes around
-  const L=events.length+1;if(focIdx<0&&L>PER){pageOff=pageOff+PER>=L?0:pageOff+PER;renderStrip()}
+  const L=events.length+NSPECIAL;if(focIdx<0&&L>PER){pageOff=pageOff+PER>=L?0:pageOff+PER;renderStrip()}
   pageT=setTimeout(autoPage,9000);
 }
 function focusIdle(){clearTimeout(focT);focT=setTimeout(()=>{focIdx=-1;renderStrip()},10000)}
-function feature(id){closeSeason();featId=id;view=0;summary=null;renderGrid();renderStrip();loadSummary()}
+function feature(id){Screens.close();featId=id;view=0;summary=null;renderGrid();renderStrip();loadSummary()}
 
 /* ---------- app updates: show the download link for a newer build ---------- */
 const BUILD=parseInt('__BUILD__')||0;
@@ -477,22 +551,26 @@ checkUpdate();setInterval(checkUpdate,30*60000);
 
 /* ---------- remote control ---------- */
 // called by the app for the remote's Back button; true = handled here
-window.toggleSeason=()=>{seasonOpen()?closeSeason():openSeason();renderStrip()};
-window.handleBack=()=>{if(seasonOpen()){closeSeason();renderStrip();return true}if(focIdx>=0){focIdx=-1;renderStrip();return true}return false};
+window.toggleSeason=()=>{Screens.isOpen()?closeAll():Screens.show('team','DET');renderStrip()};
+function closeAll(){Screens.close();view=0;applyView();renderStrip()}
+window.handleBack=()=>{if(focIdx>=0){focIdx=-1;renderStrip();return true}if(Screens.isOpen()||view!==0){closeAll();return true}if(focIdx>=0){focIdx=-1;renderStrip();return true}return false};
 addEventListener('keydown',e=>{
   const k=e.key;
   if(k==='Escape'||k==='Backspace'){if(handleBack())e.preventDefault();return}
   if(!events.length&&k!=='Enter')return;
-  if((k==='ArrowDown'||k==='ArrowUp')&&!seasonOpen()&&favGame()){view=(view+(k==='ArrowDown'?1:2))%3;applyView();e.preventDefault();return}
+  if((k==='ArrowDown'||k==='ArrowUp')&&featEv()&&!(Screens.current()&&!Screens.current().fromGame)){const L=viewList().length;view=(view+(k==='ArrowDown'?1:L-1))%L;applyView();e.preventDefault();return}
+  if((k==='ArrowDown'||k==='ArrowUp')&&Screens.isOpen()){closeAll();e.preventDefault();return}
   if(k==='ArrowRight'||k==='ArrowLeft'){
-    const L=events.length+1;
-    if(focIdx<0)focIdx=seasonOpen()?0:Math.max(0,events.findIndex(x=>x.id===featId)+1);
+    const L=events.length+NSPECIAL;
+    if(focIdx<0)focIdx=Math.max(0,events.findIndex(x=>x.id===featId)+NSPECIAL);
     focIdx=(focIdx+(k==='ArrowRight'?1:L-1))%L;
     renderStrip();focusIdle();e.preventDefault();return}
   if(k==='Enter'||k===' '){
     const it=focIdx>=0?items()[focIdx]:null;
-    if(it&&it.season){seasonOpen()?closeSeason():openSeason()}
-    else if(it&&(it.id!==featId||seasonOpen())){pinned=true;feature(it.id)}
+    const sc=Screens.current();
+    if(it&&it.parlays){sc?.kind==='parlays'?closeAll():Screens.show('parlays')}
+    else if(it&&it.season){sc?.kind==='team'&&!sc.fromGame?closeAll():Screens.show('team',it.season,'Back to return')}
+    else if(it&&(it.id!==featId||Screens.isOpen())){pinned=true;feature(it.id);view=0;applyView()}
     else{pinned=!pinned;renderFeat()}
     focIdx=-1;renderStrip();e.preventDefault();
   }
@@ -504,6 +582,6 @@ pageT=setTimeout(autoPage,9000);
 // reload once overnight so updates and stuck states clear
 setTimeout(()=>location.reload(), ((24*60+240)-(new Date().getHours()*60+new Date().getMinutes()))%(24*60)*60000+60000);
 </script>
-<script src="season.js"></script>
+<script src="screens.js"></script>
 </body>
 </html>

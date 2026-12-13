@@ -127,6 +127,7 @@ with sync_playwright() as p:
     def route(r):
         u = r.request.url
         if 'scoreboard' in u: return r.fulfill(json=scoreboard)
+        if 'raw.githubusercontent.com' in u: return r.fulfill(body=open(Path(__file__).parent/'data.json').read(),content_type='application/json')
         if 'api.github.com' in u: return r.fulfill(json={'name':'NFL Gameday (build 8)'})
         if '/teams/8/schedule' in u: return r.fulfill(json=sched)
         m2=re.search(r'summary\?event=(s\d+)',u)
@@ -140,6 +141,10 @@ with sync_playwright() as p:
     pg.on('console', lambda m: print('console:', m.text) if m.type in ('error','warning') else None)
     pg.on('pageerror', lambda e: print('pageerror:', e))
     pg.goto(html.as_uri()); pg.wait_for_timeout(1500)
-    if len(sys.argv)>3 and sys.argv[3]=='season': pg.evaluate('openSeason()'); pg.wait_for_timeout(2500)
+    mode=sys.argv[3] if len(sys.argv)>3 else ''
+    if mode=='season': pg.evaluate("Screens.show('team','DET')"); pg.wait_for_timeout(2000)
+    elif mode.startswith('team:'): pg.evaluate(f"Screens.show('team','{mode[5:]}')"); pg.wait_for_timeout(2000)
+    elif mode=='parlays': pg.evaluate("Screens.show('parlays')"); pg.wait_for_timeout(2000)
+    elif mode=='match': pg.evaluate("view=viewList().indexOf('match');applyView()"); pg.wait_for_timeout(2000)
     pg.screenshot(path=out); b.close()
 print(out)
