@@ -304,9 +304,8 @@ function parlays(allLegs,opts){
   const side=allLegs.filter(l=>l.game===g&&(l.type==='ML'||l.type==='SPR')).sort((a,b)=>(b.edge+b.p*0.2)-(a.edge+a.p*0.2))[0];
   const tot=allLegs.filter(l=>l.game===g&&l.type==='TOT').sort((a,b)=>b.edge-a.edge)[0];
   const pp=allLegs.filter(l=>l.game===g&&(l.type==='PLY'||l.type==='TD')&&(!lions||l.team===fav)).sort((a,b)=>(b.p+b.edge)-(a.p+a.edge));
-  const sgLegs=[side,...pp.slice(0,3)].filter(Boolean);
-  if(sgLegs.length<4&&tot)sgLegs.push(tot);
-  const sg=pick(sgLegs,Math.min(4,sgLegs.length),{sameGame:true});
+  const sgLegs=[side,...pp,tot].filter(Boolean);
+  let sg=null;for(let k=Math.min(4,sgLegs.length);k>=3&&!sg;k--)sg=pick(sgLegs,k,{sameGame:true});
   if(sg&&sg.length>=3)add(lions?'Lions same-game':`${names[g]||'Next game'} same-game`,(lions?'Lions game: the side the model likes plus the most reliable Lions player lines.':'The side the model likes plus the most reliable player lines.')+' Same-game legs move together, so the real chance differs from the estimate.',sg);
   if(G>=6)add('Longshot 6-leg','Mix of the strongest value and consistency legs across six games',pick(bySafe.filter(l=>l.p>=0.55).sort((a,b)=>(b.p+2*b.edge)-(a.p+2*a.edge)),6));
   return out;
