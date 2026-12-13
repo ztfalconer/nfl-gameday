@@ -5,6 +5,7 @@
    - legs() / parlays(): suggested bets for a slate of games
    Model numbers are simple statistical estimates, not guarantees. */
 (function(root){
+const Odds=(typeof module!=='undefined'&&module.exports)?require('./odds.js'):root.Odds;
 const n=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
 const pair=v=>{const m=/^(\d+)[\/-](\d+)$/.exec(String(v||''));return m?[+m[1],+m[2]]:[0,0]};
 const mmss=v=>{const m=/^(\d+):(\d+)$/.exec(String(v||''));return m?(+m[1])*60+(+m[2]):0};
@@ -25,17 +26,16 @@ function Phi(z){ // standard normal CDF
 function parseOdds(o,homeAbbr,awayAbbr){
   if(!o)return null;
   const out={details:o.details||'',ou:o.overUnder!=null?n(o.overUnder):null,homeLine:null,
-    mlHome:null,mlAway:null,homeSpreadPx:-110,awaySpreadPx:-110,overPx:-110,underPx:-110,provider:o.provider?.name||''};
+    mlHome:null,mlAway:null,homeSpreadPx:null,awaySpreadPx:null,overPx:null,underPx:null,provider:o.provider?.name||''};
   const m=/^([A-Z]{2,4})\s+([+-]?\d+(\.\d+)?)$/.exec(out.details);
   if(m)out.homeLine=m[1]===homeAbbr?+m[2]:-(+m[2]);
   else if(/^(EVEN|PK|PICK)/i.test(out.details))out.homeLine=0;
   else if(o.spread!=null)out.homeLine=n(o.spread);
-  const ml=x=>{const v=x?.moneyLine??x?.moneyline;return v==null||v===''?null:n(v)};
+  const ml=x=>Odds.toNum(x?.moneyLine??x?.moneyline);
   out.mlHome=ml(o.homeTeamOdds);out.mlAway=ml(o.awayTeamOdds);
-  const sp=x=>{const v=x?.spreadOdds;return v==null||v===''?-110:n(v)};
+  const sp=x=>Odds.toNum(x?.spreadOdds);
   out.homeSpreadPx=sp(o.homeTeamOdds);out.awaySpreadPx=sp(o.awayTeamOdds);
-  if(o.overOdds!=null)out.overPx=n(o.overOdds);
-  if(o.underOdds!=null)out.underPx=n(o.underOdds);
+  out.overPx=Odds.toNum(o.overOdds);out.underPx=Odds.toNum(o.underOdds);
   return out;
 }
 
@@ -141,32 +141,37 @@ function project(A,H,lg){ // A = away season, H = home season
 /* ---------- candidate legs for one game ---------- */
 function gameLegs(gm,A,H,lg,props){
   const out=[], p=gm.proj, o=gm.odds; if(!p)return out;
-  const fair2=(x,y)=>{const a=impl(x),b=impl(y);return a!=null&&b!=null?[a/(a+b),b/(a+b)]:null};
-  const why=(t)=>t;
-  // moneyline
-  if(o&&o.mlHome!=null&&o.mlAway!=null){
-    const f=fair2(o.mlHome,o.mlAway);
-    [['home',p.pHome,o.mlHome,f[0],gm.home],['away',1-p.pHome,o.mlAway,f[1],gm.away]].forEach(([side,pm,ml,fi,tm])=>{
-      out.push({game:gm.id,type:'ML',team:tm,label:`${tm} moneyline`,price:ml,p:pm,fair:fi,
-        why:why(`Model win ${Math.round(pm*100)}% vs ${Math.round(fi*100)}% implied`)});
+  const dv=(x,y)=>Odds.devig(x,y); // null unless both prices exist
+  const sl=l=>(l>0?'+':'')+l;
+  // probability of landing exactly on a whole-number line (normal approximation, V1)
+  const pushP=(mean,line,sd)=>Number.isInteger(line)?Phi((line+0.5-mean)/sd)-Phi((line-0.5-mean)/sd):0;
+  // moneyline (a tie is possible but rare; V1 ignores it)
+  if(o&&(o.mlHome!=null||o.mlAway!=null)){
+    const f=dv(o.mlHome,o.mlAway);
+    [[p.pHome,o.mlHome,f&&f.a,gm.home],[1-p.pHome,o.mlAway,f&&f.b,gm.away]].forEach(([pm,ml,fi,tm])=>{
+      if(ml==null)return;
+      out.push({game:gm.id,type:'ML',team:tm,label:`${tm} moneyline`,price:ml,p:pm,fair:fi,push:0,
+        why:`Model win ${Math.round(pm*100)}%`+(fi!=null?` vs ${Math.round(fi*100)}% no-vig market`:'; other side not posted')});
     });
   }
-  // spread
+  // spread: home covers when margin + line > 0
   if(o&&o.homeLine!=null){
-    const pc=Phi((p.margin+o.homeLine)/SD_MARGIN);
-    const sideLine=(l)=>(l>0?'+':'')+l;
-    out.push({game:gm.id,type:'SPR',team:gm.home,label:`${gm.home} ${sideLine(o.homeLine)}`,price:o.homeSpreadPx,p:pc,fair:impl(o.homeSpreadPx)/(impl(o.homeSpreadPx)+impl(o.awaySpreadPx)),
+    const L=o.homeLine, pu=pushP(-p.margin,L,SD_MARGIN); // margin = -L is a push
+    const pHomeCover=Phi((p.margin+L)/SD_MARGIN)-pu/2, pAwayCover=1-pHomeCover-pu;
+    const f=dv(o.homeSpreadPx,o.awaySpreadPx);
+    if(o.homeSpreadPx!=null)out.push({game:gm.id,type:'SPR',team:gm.home,label:`${gm.home} ${sl(L)}`,price:o.homeSpreadPx,p:pHomeCover,push:pu,fair:f&&f.a,
       why:`Proj. ${gm.home} by ${p.margin.toFixed(1)}; ATS ${H.ats.join('-')}`});
-    out.push({game:gm.id,type:'SPR',team:gm.away,label:`${gm.away} ${sideLine(-o.homeLine)}`,price:o.awaySpreadPx,p:1-pc,fair:impl(o.awaySpreadPx)/(impl(o.homeSpreadPx)+impl(o.awaySpreadPx)),
+    if(o.awaySpreadPx!=null)out.push({game:gm.id,type:'SPR',team:gm.away,label:`${gm.away} ${sl(-L)}`,price:o.awaySpreadPx,p:pAwayCover,push:pu,fair:f&&f.b,
       why:`Proj. ${gm.away} ${p.margin<0?'by '+(-p.margin).toFixed(1):'within '+p.margin.toFixed(1)}; ATS ${A.ats.join('-')}`});
   }
   // total
   if(o&&o.ou!=null){
-    const po=Phi((p.total-o.ou)/SD_TOTAL);
-    const fo=impl(o.overPx),fu=impl(o.underPx);
-    out.push({game:gm.id,type:'TOT',label:`${gm.away}/${gm.home} over ${o.ou}`,price:o.overPx,p:po,fair:fo/(fo+fu),
+    const pu=pushP(p.total,o.ou,SD_TOTAL);
+    const po=1-Phi((o.ou-p.total)/SD_TOTAL)-pu/2, pun=1-po-pu;
+    const f=dv(o.overPx,o.underPx);
+    if(o.overPx!=null)out.push({game:gm.id,type:'TOT',label:`${gm.away}/${gm.home} over ${o.ou}`,price:o.overPx,p:po,push:pu,fair:f&&f.a,
       why:`Proj. total ${p.total.toFixed(1)}; O/U ${A.ou[0]}-${A.ou[1]} & ${H.ou[0]}-${H.ou[1]}`});
-    out.push({game:gm.id,type:'TOT',label:`${gm.away}/${gm.home} under ${o.ou}`,price:o.underPx,p:1-po,fair:fu/(fo+fu),
+    if(o.underPx!=null)out.push({game:gm.id,type:'TOT',label:`${gm.away}/${gm.home} under ${o.ou}`,price:o.underPx,p:pun,push:pu,fair:f&&f.b,
       why:`Proj. total ${p.total.toFixed(1)}; avg game ${((A.tot+H.tot)/2).toFixed(1)}`});
   }
   // player milestones for both teams
@@ -175,12 +180,19 @@ function gameLegs(gm,A,H,lg,props){
 }
 /* Season hit rates and simple projections overstate certainty, so each estimate is
    blended with the sportsbook's own (no-vig) probability where one exists. */
-const W_GAME=0.35, W_PROP=0.45;
+const W_GAME=0.35, W_PROP=0.45; // V1 blend weights, kept as the benchmark
 function calibrate(l){
   if(l.pfull&&l.player&&l.pfull!==l.player)l.short=l.label.replace(l.pfull,l.player);
-  l.model=l.p;
+  l.model=l.p; l.v='v1';
+  l.kind=l.price!=null?'market':'milestone';
+  if(l.kind==='milestone'){ // statistical milestone: no price, no edge, no EV
+    l.p=0.8*l.p+0.2*0.5; l.edge=null; l.ev=null; l.fair=null; return l;
+  }
+  // blend toward the no-vig market only when both sides were posted
   if(l.fair!=null){const w=(l.type==='PLY'||l.type==='TD')?W_PROP:W_GAME;l.p=w*l.p+(1-w)*l.fair;l.edge=l.p-l.fair}
-  else{l.p=0.8*l.p+0.2*0.5;l.edge=0}
+  else l.edge=null;
+  l.ev=Odds.ev(l.price,l.p,l.push||0);           // per 1 unit staked
+  l.breakEven=Odds.breakEven(l.price,l.push||0);
   return l;
 }
 
@@ -243,32 +255,28 @@ function propLegs(S,abbr,Opp,lg,gid,props){
       const pl=S.played(q); if(pl<4||pr.yes==null)continue;
       const l5g=q.log.slice(-5).filter(Boolean),l5r=l5g.length?l5g.filter(x=>((x.rush?.td||0)+(x.rec?.td||0))>0).length/l5g.length:0;
       const pe=Math.min(0.85,0.6*S.tdGames(q)/pl+0.4*l5r);
-      out.push({game:gid,type:'TD',team:abbr,player:q.name,pfull:pname(q),label:`${pname(q)} anytime TD`,price:pr.yes,p:pe,fair:impl(pr.yes)*0.93,
+      out.push({game:gid,type:'TD',team:abbr,player:q.name,pfull:pname(q),label:`${pname(q)} anytime TD`,price:pr.yes,p:pe,fair:null,
         why:`Scored in ${S.tdGames(q)} of ${pl} games, ${Math.round(l5r*100)}% last ${l5g.length} · ${pr.book}`});
       continue;
     }
     const M=PROPMAP[pr.mkt]; if(!M||pr.point==null)continue;
     const st=S.stat(q,M[0]); if(!st||st.g<4)continue;
     const vals=st.last.map(x=>x?(x[M[1]]||0):null).filter(x=>x!==null), l5=vals.slice(-5);
-    const ho=vals.filter(v=>v>pr.point).length, h5=l5.filter(v=>v>pr.point).length/l5.length;
-    let po=(0.6*ho/vals.length+0.4*h5)*(1+oppF(M[3])); po=Math.max(0.05,Math.min(0.95,po));
-    const io=impl(pr.over),iu=impl(pr.under); if(io==null||iu==null)continue;
-    const fo=io/(io+iu);
-    const over=po-fo>=(1-po)-(1-fo);
-    const pe=over?po:1-po;
-    out.push({game:gid,type:'PLY',team:abbr,player:q.name,pfull:pname(q),label:`${pname(q)} ${over?'over':'under'} ${pr.point} ${M[2]}`,price:over?pr.over:pr.under,p:pe,fair:over?fo:1-fo,
+    // sportsbook rules: over X.5 wins at >= X+1; over a whole number pushes when exactly equal
+    const S1=Odds.probsFromSamples(vals,'over',pr.point), S5=Odds.probsFromSamples(l5,'over',pr.point);
+    const ho=vals.filter(v=>v>pr.point).length;
+    let po=(0.6*S1.win+0.4*S5.win)*(1+oppF(M[3])); po=Math.max(0.05,Math.min(0.95,po)); // V1 caps kept for the benchmark
+    const pu=0.6*S1.push+0.4*S5.push;
+    const f=Odds.devig(pr.over,pr.under); if(!f)continue;
+    const over=po-f.a>=(1-po-pu)-f.b;
+    const pe=over?po:1-po-pu;
+    out.push({game:gid,type:'PLY',team:abbr,player:q.name,pfull:pname(q),label:`${pname(q)} ${over?'over':'under'} ${pr.point} ${M[2]}`,price:over?pr.over:pr.under,p:pe,push:pu,fair:over?f.a:f.b,
       why:`${over?'Over':'Under'} in ${over?ho:vals.length-ho} of ${vals.length} games (avg ${st.per(M[1]).toFixed(1)}) · ${pr.book}`});
   }
   return out;
 }
 
 /* ---------- parlays ---------- */
-function combine(legs){
-  const p=legs.reduce((a,l)=>a*l.p,1);
-  const priced=legs.every(l=>l.price!=null);
-  const dec=priced?legs.reduce((a,l)=>a*amToDec(l.price),1):null;
-  return {p,price:priced?decToAm(dec):null,fair:toAm(p)};
-}
 function pick(cands,n,opt){
   opt=opt||{}; const per=opt.perGame||1;
   const cnt={}, chosen=[];
@@ -283,43 +291,51 @@ function pick(cands,n,opt){
 }
 function parlays(allLegs,opts){
   opts=opts||{};
-  const fav=opts.fav||'DET', names=opts.names||{};
   const out=[], G=new Set(allLegs.map(l=>l.game)).size;
   if(!G)return out;
-  const bySafe=allLegs.filter(l=>l.type!=='TD').sort((a,b)=>b.p-a.p);
-  const gameMk=allLegs.filter(l=>l.type==='ML'||l.type==='SPR'||l.type==='TOT');
-  const byEdge=gameMk.filter(l=>l.edge>0.01&&l.p>=0.45).sort((a,b)=>b.edge-a.edge);
-  const props=allLegs.filter(l=>l.type==='PLY'&&(l.price==null||l.edge>0)).sort((a,b)=>(b.p+b.edge)-(a.p+a.edge));
   const add=(name,desc,legs)=>{if(legs){const c=combine(legs);out.push({name,desc,legs,...c})}};
-  const per=G>=3?1:2; // with only one or two games left, allow two legs per game
+  const per=G>=3?1:2;
   const n3=Math.min(3,G*per);
-  if(n3>=2)add(`Safest ${n3}-leg`,per===1?'The highest-probability legs, one per game':'The highest-probability legs from the games left',pick(bySafe,n3,{perGame:per}));
-  const nv=Math.min(3,G*(G>=3?1:2));
-  if(nv>=2)add(`Model value ${nv}-leg`,'Game lines where the model differs most from the odds',pick(byEdge,nv,{perGame:G>=3?1:2}));
+  // 1) highest estimated probability (statistical; milestones allowed)
+  const byProb=allLegs.filter(l=>l.type!=='TD').slice().sort((a,b)=>b.p-a.p);
+  if(n3>=2)add(`Highest-probability ${n3}-leg`,'The legs with the highest estimated chance'+(per===1?', one per game':' from the games left'),pick(byProb,n3,{perGame:per}));
+  // 2) largest disagreement with a no-vig market (needs both sides of each market)
+  const byDis=allLegs.filter(l=>l.kind==='market'&&l.edge!=null&&l.edge>0.01&&l.p>=0.45).sort((a,b)=>b.edge-a.edge);
+  if(n3>=2)add(`Model vs market ${n3}-leg`,'Priced lines where the model differs most from the no-vig market',pick(byDis,n3,{perGame:per}));
+  // 3) player lines: priced props when available, otherwise statistical milestones
   const np=Math.min(4,G*(G>=4?1:2));
-  if(np>=2)add(`Player lines ${np}-leg`,G>=4?'Most consistent player stat lines, one per game':'Most consistent player stat lines from the games left',pick(props,np,{perGame:G>=4?1:2}));
-  // same-game: the Lions if they play, otherwise the next game up
-  const favLegs=allLegs.filter(l=>l.team===fav);
-  const g=favLegs.length?favLegs[0].game:(opts.order&&opts.order[0])||allLegs[0].game;
-  const lions=!!favLegs.length;
-  const side=allLegs.filter(l=>l.game===g&&(l.type==='ML'||l.type==='SPR')).sort((a,b)=>(b.edge+b.p*0.2)-(a.edge+a.p*0.2))[0];
-  const tot=allLegs.filter(l=>l.game===g&&l.type==='TOT').sort((a,b)=>b.edge-a.edge)[0];
-  const pp=allLegs.filter(l=>l.game===g&&(l.type==='PLY'||l.type==='TD')&&(!lions||l.team===fav)).sort((a,b)=>(b.p+b.edge)-(a.p+a.edge));
-  const sgLegs=[side,...pp,tot].filter(Boolean);
-  let sg=null;for(let k=Math.min(4,sgLegs.length);k>=3&&!sg;k--)sg=pick(sgLegs,k,{sameGame:true});
-  if(sg&&sg.length>=3)add(lions?'Lions same-game':`${names[g]||'Next game'} same-game`,(lions?'Lions game: the side the model likes plus the most reliable Lions player lines.':'The side the model likes plus the most reliable player lines.')+' Same-game legs move together, so the real chance differs from the estimate.',sg);
-  if(G>=6)add('Longshot 6-leg','Mix of the strongest value and consistency legs across six games',pick(bySafe.filter(l=>l.p>=0.55).sort((a,b)=>(b.p+2*b.edge)-(a.p+2*a.edge)),6));
+  const priced=allLegs.filter(l=>(l.type==='PLY'||l.type==='TD')&&l.kind==='market'&&l.edge!=null&&l.edge>0).sort((a,b)=>b.p-a.p);
+  const miles=allLegs.filter(l=>l.type==='PLY'&&l.kind==='milestone').sort((a,b)=>b.p-a.p);
+  const pl=priced.length>=np?priced:miles;
+  if(np>=2)add(pl===priced?`Player lines ${np}-leg`:`Player milestones ${np}-leg`,(pl===priced?'Priced player lines with the highest estimated chance':'Statistical milestones (no sportsbook price)')+(G>=4?', one per game':''),pick(pl,np,{perGame:G>=4?1:2}));
+  if(G>=6)add('Six-game combination','Highest-probability priced legs across six different games',pick(allLegs.filter(l=>l.kind==='market').sort((a,b)=>b.p-a.p),6));
+  // Same-game combinations need a joint simulation of the game; they are left out until that model exists.
   return out;
 }
-
-/* best bets for one game: the best side, the best total, then the strongest player legs */
-function topLegs(legs,n){
-  n=n||8;const sc=l=>l.p+l.edge;
-  const side=legs.filter(l=>l.type==='ML'||l.type==='SPR').sort((a,b)=>b.edge-a.edge)[0];
-  const tot=legs.filter(l=>l.type==='TOT').sort((a,b)=>b.edge-a.edge)[0];
-  const pl=legs.filter(l=>l.type==='PLY'||l.type==='TD').sort((a,b)=>sc(b)-sc(a));
-  return [side,tot,...pl].filter(Boolean).slice(0,n);
+/* combined probability across DIFFERENT games assumes the games are independent.
+   A combined price is shown only when every leg has a real price and no two legs share a game. */
+function combine(legs){
+  const p=legs.reduce((a,l)=>a*l.p,1);
+  const games=new Set(legs.map(l=>l.game));
+  const priceable=games.size===legs.length&&legs.every(l=>l.price!=null);
+  const price=priceable?Odds.parlayPrice(legs.map(l=>l.price)):null;
+  return {p,price,fair:p>0&&p<1?Odds.decimalToAmerican(1/p):null,ev:price!=null?Odds.ev(price,p,0):null,
+    evShow:price!=null&&legs.every(l=>l.evShow),independent:true};
 }
-const api={topLegs,norm,propLegs,n,pair,impl,toAm,fmtAm,Phi,parseOdds,extract,season,league,project,gameLegs,playerLegs,parlays,combine};
+
+/* best bets for one game, with selectable ordering:
+   prob = highest estimated probability, ev = highest estimated EV (priced + validated only),
+   disagree = largest difference from the no-vig market, uncertainty = lowest projection uncertainty */
+const SORTS={
+  prob:(a,b)=>b.p-a.p,
+  ev:(a,b)=>((b.evShow?b.ev:-9)-(a.evShow?a.ev:-9))||(b.p-a.p),
+  disagree:(a,b)=>((b.edge==null?-1:Math.abs(b.edge))-(a.edge==null?-1:Math.abs(a.edge)))||(b.p-a.p),
+  uncertainty:(a,b)=>((a.sd??9e9)-(b.sd??9e9))||(b.p-a.p),
+};
+function topLegs(legs,n,mode){
+  n=n||8;const cmp=SORTS[mode||'prob']||SORTS.prob;
+  return legs.slice().sort(cmp).slice(0,n);
+}
+const api={SORTS,topLegs,norm,propLegs,n,pair,impl,toAm,fmtAm,Phi,parseOdds,extract,season,league,project,gameLegs,playerLegs,parlays,combine};
 if(typeof module!=='undefined'&&module.exports)module.exports=api; else root.Core=api;
 })(typeof window!=='undefined'?window:globalThis);

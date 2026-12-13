@@ -91,11 +91,14 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
   note(`${upcoming.length} upcoming games; parlay day ${parlayDay}`);
 
   // ---- real prop lines (optional, budget-aware: once per game per ~12h, only for the parlay day)
-  const key=process.env.ODDS_API_KEY;
+  // ESPN-only configuration: the optional Odds API integration stays in the code but is off unless ESPN_ONLY=0
+  const ESPN_ONLY=process.env.ESPN_ONLY!=='0';
+  const key=ESPN_ONLY?null:process.env.ODDS_API_KEY;
+  status.espnOnly=ESPN_ONLY;
   let oddsEvents=[];
   if(key){
     try{const r=await get(`${ODDS}/events?apiKey=${key}`);oddsEvents=r.json||[];note(`odds api: ${oddsEvents.length} events`)}catch(e){warn('odds api events: '+e.message)}
-  }else note('no ODDS_API_KEY: player legs use estimated milestones');
+  }else note(ESPN_ONLY?'ESPN-only mode: player legs are statistical milestones':'no ODDS_API_KEY: player legs are statistical milestones');
 
   const slate=await pool(upcoming,4,async ev=>{
     const c=ev.competitions[0];
@@ -130,10 +133,15 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
   // ---- parlays for the next game day
   let dayGames=slate.filter(g=>g&&etDay(g.date)===parlayDay);
   if(dayGames.length<3&&slate.length)dayGames=slate.filter(g=>g&&new Date(g.date)-new Date(slate[0].date)<36*3600e3);
-  const dayLegs=dayGames.flatMap(g=>g.legs);
-  const pls=Core.parlays(dayLegs,{fav:FAV,order:dayGames.map(g=>g.id),names:Object.fromEntries(dayGames.map(g=>[g.id,`${g.away} @ ${g.home}`]))});
   // matchup pages only need the best few legs per game
-  slate.forEach(g=>{if(!g)return;g.top=Core.topLegs(g.legs,8);delete g.legs});
+  // EV is shown only for markets whose probabilities have been validated by the backtest
+  const validated=new Set((()=>{try{return JSON.parse(fs.readFileSync(path.join(DIR,'validation.json'),'utf8')).validatedMarkets||[]}catch(e){return []}})());
+  const mkt=l=>l.type==='ML'?'moneyline':l.type==='SPR'?'spread':l.type==='TOT'?'total':l.type==='TD'?'touchdown':'player';
+  slate.forEach(g=>{if(!g)return;g.legs.forEach(l=>{l.evShow=l.kind==='market'&&l.ev!=null&&validated.has(mkt(l))});
+    g.top={};for(const m of Object.keys(Core.SORTS))g.top[m]=Core.topLegs(g.legs,8,m)});
+  const dayLegs=dayGames.flatMap(g=>g.legs);
+  const pls=Core.parlays(dayLegs,{fav:FAV});
+  slate.forEach(g=>{if(g)delete g.legs});
 
   // trim team payloads: drop helper fields added by season()
   const outTeams={};

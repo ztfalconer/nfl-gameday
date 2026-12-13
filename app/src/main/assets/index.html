@@ -317,6 +317,7 @@ body.home header .logo{visibility:hidden}
   <footer><div class="wrap" id="swrap"><div id="strip"></div></div></footer>
   <div id="err">Data feed not updating</div>
 </div>
+<script src="odds.js"></script>
 <script src="core.js"></script>
 <script>
 const API = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl';
@@ -624,6 +625,7 @@ addEventListener('keydown',e=>{
     if(focIdx<0)focIdx=Math.max(0,events.findIndex(x=>x.id===featId)+NSPECIAL);
     focIdx=(focIdx+(k==='ArrowRight'?1:L-1))%L;
     renderStrip();focusIdle();e.preventDefault();return}
+  if((k==='Enter'||k===' ')&&focIdx<0&&Screens.current()?.kind==='match'){Screens.cycleSort();e.preventDefault();return}
   if(k==='Enter'||k===' '){
     const it=focIdx>=0?items()[focIdx]:null;
     const sc=Screens.current();

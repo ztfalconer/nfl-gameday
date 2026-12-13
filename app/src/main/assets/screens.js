@@ -98,8 +98,8 @@ function renderTeam(T,hint){
 /* ---------- matchup & bets ---------- */
 function legRow(l){
   const est=Math.round(l.p*100);
-  const val=l.price!=null&&l.edge>0.015?'<span class="val">value</span>':'';
-  return `<div class="leg"><div class="lt"><b data-short="${e(l.short||l.label)}">${e(l.label)}</b><span class="px">${l.price!=null?am(l.price):'<i>alt line</i>'}</span></div><div class="lw"><span>${e(l.why)}</span><span class="pe">${est}% est.${val}</span></div></div>`;
+  const val=l.evShow&&l.ev>0?'<span class="val">value</span>':'';
+  return `<div class="leg"><div class="lt"><b data-short="${e(l.short||l.label)}">${e(l.label)}</b><span class="px">${l.price!=null?am(l.price):'<i>milestone</i>'}</span></div><div class="lw"><span>${e(l.why)}</span><span class="pe">${est}% est.${val}</span></div></div>`;
 }
 function renderMatch(id,hint){
   const ev=events.find(x=>x.id===id);
@@ -113,8 +113,9 @@ function renderMatch(id,hint){
   const A=C.season(TA.games),H=C.season(TH.games);
   const lg=C.league(Object.fromEntries(Object.entries(data.teams).map(([k,t])=>[k,C.season(t.games)])));
   const P=sl?.proj||C.project(A,H,lg);
-  let legs=sl?.top;
-  if(!legs){const gm={id,away:awayA,home:homeA,odds,proj:P};legs=C.topLegs(C.gameLegs(gm,A,H,lg),8)}
+  const SORT=window.__sort||'prob';
+  let legs=sl?.top&&!Array.isArray(sl.top)?sl.top[SORT]:null;
+  if(!legs){const gm={id,away:awayA,home:homeA,odds,proj:P};legs=C.topLegs(C.gameLegs(gm,A,H,lg),8,SORT)}
   const rk=k=>{const arr=Object.values(data.teams).map(t=>C.season(t.games).def[k]).sort((a,b)=>a-b);return v=>arr.filter(x=>x<v).length+1};
   const passRk=rk('pass'),rushRk=rk('rush'),ydsRk=rk('yds');
   const row=(l,a,b,fmt=f1,better='hi')=>{const ga=better==='hi'?a>b:a<b,gb=better==='hi'?b>a:b<a;return `<tr><td class="${ga?'gd':''}">${fmt(a)}</td><td class="m">${l}</td><td class="${gb?'gd':''}">${fmt(b)}</td></tr>`};
@@ -161,7 +162,7 @@ function renderMatch(id,hint){
   <div class="ml panel">
     <div class="ph"><span>Best bets this game</span><span class="hint">${e(hint||'')}</span></div>
     <div class="legs">${legs.length?legs.map(legRow).join(''):'<div class="none" style="font-size:22px">No lines posted yet</div>'}</div>
-    <div class="note" style="padding:8px 16px">${sl?.propsSource==='book'?'Player lines and prices from the sportsbook':'"Alt line" = stat milestone from the season; check your book’s line and price'}</div>
+    <div class="note" style="padding:8px 16px">Sorted ${({prob:'by probability',ev:'by estimated EV',disagree:'by gap vs market',uncertainty:'by certainty'})[SORT]} (OK to change) · "Milestone" = no sportsbook price · ESPN data</div>
   </div>`;
 }
 
@@ -173,7 +174,7 @@ function renderParlays(){
   const book=games.some(g=>g.propsSource==='book');
   const gen=new Date(data.generated).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'});
   const cards=d.parlays.map(p=>{
-    const better=p.price!=null&&p.fair!=null&&C.impl(p.price)<p.p;
+    const better=p.evShow&&p.ev>0;
     return `<div class="pcard panel"><div class="pn2">${e(p.name)}<span>${p.legs.length} legs</span></div><div class="pd">${e(p.desc)}</div>
       <div class="legs">${p.legs.map(legRow).join('')}</div>
       <div class="pf"><div><small>Est. chance</small><b>${(p.p*100).toFixed(p.p<0.1?1:0)}%</b></div>
@@ -183,7 +184,7 @@ function renderParlays(){
   el().innerHTML=`<div class="pk">
     <div class="ph pkh"><span>Suggested parlays · ${e(d.label==='today'?'today':'next 36 hours')} · ${games.length} games</span><span>${book?'Sportsbook player lines':'Player legs are stat milestones (check your book’s line)'} · updated ${e(gen)}</span></div>
     <div class="pgrid">${cards}</div>
-    <div class="note">Estimates blend each team's and player's season with the current odds. Legs in a same-game parlay move together, so treat that chance as rough. Not guarantees; bet what you can afford to lose.</div></div>`;
+    <div class="note">Estimates blend each team's and player's season with the current odds. Combined chances assume different games are independent; same-game combinations are not offered yet. Not guarantees; bet what you can afford to lose.</div></div>`;
 }
 
 /* ---------- open / close ---------- */
@@ -213,6 +214,7 @@ window.Screens={
   refresh(){if(cur)show(cur.kind,cur.arg,cur.hint)},
   teamName,
   data:()=>data,
+  cycleSort(){const o=['prob','ev','disagree','uncertainty'];window.__sort=o[(o.indexOf(window.__sort||'prob')+1)%o.length];if(cur&&cur.kind==='match')show(cur.kind,cur.arg,cur.hint)},
 };
 // keep the data fresh while a page is up
 setInterval(()=>{if(cur)loadData(true).then(()=>cur&&Screens.refresh())},15*60000);

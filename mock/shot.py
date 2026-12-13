@@ -143,6 +143,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: print('pageerror:', e))
     pg.goto(html.as_uri()); pg.wait_for_timeout(1500)
     mode=sys.argv[3] if len(sys.argv)>3 else ''
+    if mode: pg.evaluate('Home.close()')
     if mode=='season': pg.evaluate("Screens.show('team','DET')"); pg.wait_for_timeout(2000)
     elif mode.startswith('team:'): pg.evaluate(f"Screens.show('team','{mode[5:]}')"); pg.wait_for_timeout(2000)
     elif mode=='parlays': pg.evaluate("Screens.show('parlays')"); pg.wait_for_timeout(2000)
