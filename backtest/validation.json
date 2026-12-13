@@ -1,6 +1,36 @@
 {
- "generated": "2026-12-13T23:09:54.152Z",
+ "generated": "2026-12-13T23:13:55.153Z",
  "liveModel": "v1",
  "validatedMarkets": [],
- "rule": "holdout n>=300, ECE<=0.03, Brier <= no-vig market"
+ "rule": "holdout n>=300, ECE<=0.03, Brier <= no-vig market",
+ "activeModel": {
+  "margin": "v1",
+  "winner": "v1",
+  "spread": "v1",
+  "total": "v2",
+  "rushYds": "v2",
+  "recYds": "v2",
+  "rec": "v2",
+  "passYds": "v2",
+  "anytimeTD": "v2"
+ },
+ "activeRule": "V2 only where it beats V1 on tuning AND holdout",
+ "v2config": {
+  "teamHLweeks": 12,
+  "ridge": 6,
+  "seasonGap": 6,
+  "playerHL": {
+   "rush": 3,
+   "rec": 5,
+   "pass": 5
+  },
+  "effK": {
+   "rush": 60,
+   "rec": 40,
+   "pass": 120
+  },
+  "hfaFallback": 1.6,
+  "sdMargin": 13.5,
+  "sdTotal": 10.5
+ }
 }
