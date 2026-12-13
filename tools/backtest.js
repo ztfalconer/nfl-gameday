@@ -7,7 +7,7 @@
 const fs=require('fs'),path=require('path');
 const Core=require('../app/src/main/assets/core.js');
 const Odds=require('../app/src/main/assets/odds.js');
-let V2=null;try{V2=require('./lib/model-v2.js')}catch(e){}
+let V2=null,Sim=null;try{V2=require('./lib/model-v2.js');Sim=require('./lib/sim.js')}catch(e){}
 const DIR=process.argv[2]||'history-out';
 const MIN_WEEK=3; // the first weeks of a season have too little current-season data for V1
 
@@ -99,13 +99,49 @@ for(const season of seasons){
           const fo=Odds.devig(mk.overPx,mk.underPx);if(fo)addProb(get(P,'market','over'),fo.a,y)}}
       // V2
       if(v2){const g2=v2.game(away,home);
-        if(g2){if(season<HOLDOUT_FROM){v2res.margin.push(margin-g2.margin);v2res.total.push(total-g2.total)}
+        if(g2){if(season<HOLDOUT_FROM){v2res.margin.push(margin-g2.margin);v2res.total.push(total-g2.total);
+            // joint error set from one real game, used by the simulator to keep script/volume links realistic
+            const vh=g2.volume.home,va=g2.volume.away,ht=home.t||{},at=away.t||{};
+            if(ht.passAtt!=null&&at.passAtt!=null&&ht.rushAtt!=null&&at.rushAtt!=null)(v2res.tuples=v2res.tuples||[]).push([margin-g2.margin,total-g2.total,ht.passAtt-vh.passAtt,ht.rushAtt-vh.rushAtt,at.passAtt-va.passAtt,at.rushAtt-va.rushAtt])}
           addPoint(get(P,'v2','margin'),g2.margin,margin);addPoint(get(P,'v2','total'),g2.total,total);if(hw!==0.5)addProb(get(P,'v2','winner'),g2.pHome,hw);
           if(mk&&mk.line!=null){const res=Odds.settle(margin,'over',-mk.line);if(res!=='push')addProb(get(P,'v2','cover'),g2.pCover(mk.line),res==='win'?1:0)}
           if(mk&&mk.ou!=null){const res=Odds.settle(total,'over',mk.ou);if(res!=='push')addProb(get(P,'v2','over'),g2.pOver(mk.ou),res==='win'?1:0)}}}
     }
     // player milestones: players who appeared in this week's game and had >= 3 prior appearances this season
     if(opt.noPlayers)continue;
+    // joint simulation check (final holdout run only): marginals and same-game pairs vs. outcomes
+    if(v2&&Sim&&opt.resid&&opt.resid.tuples&&season>=HOLDOUT_FROM){
+      for(const home of games.filter(r=>r.home)){
+        const away=games.find(r=>r.gid===home.gid&&!r.home); if(!away)continue;
+        const params=(r,o)=>Object.keys(r.players||{}).map(pid=>v2.playerParams({abbr:r.abbr,opp:o.abbr,home:r.home,neutral:r.neutral},pid)).filter(p=>p&&(p.carS>0.03||p.tgtS>0.03||p.attS>0.5));
+        const sim=Sim.simulateGame({fit:v2,gameId:home.gid,home:home.abbr,away:away.abbr,neutral:home.neutral,players:{home:params(home,away),away:params(away,home)},tuples:opt.resid.tuples,n:2000});
+        if(!sim)continue;
+        const leg=(pid,stat,line,team)=>({pid,team,rule:{stat,kind:'atLeast',line}});
+        const pr=(l)=>Sim.joint(sim,[l],home.abbr)?.p;
+        for(const r of [home,away]){
+          const ps=Object.entries(r.players||{});
+          for(const [pid,p] of ps){
+            if(!sim.stats[pid])continue;
+            for(const [key,stat,cat,k,ts] of [['rushYds','rush.yds','rush','yds',[40,60,80]],['recYds','rec.yds','rec','yds',[40,60,80]],['rec','rec.rec','rec','rec',[3,5,7]],['passYds','pass.yds','pass','yds',[200,250,275]]]){
+              const a=p[cat]?.[k]; if(a==null)continue;
+              const an=v2.player({abbr:r.abbr,opp:r.opp,home:r.home,neutral:r.neutral},pid,cat,k); if(!an)continue; // same players as the analytic V2 check
+              for(const t of ts){const q=pr(leg(pid,stat,t,r.abbr));if(q!=null)addProb(get(P,'sim',key),q,a>=t?1:0)}
+            }
+          }
+          // same-game pairs: team QB passing 225+ with each receiver 50+; team wins with each runner 60+
+          const qb=ps.find(([pid,p])=>p.pass&&p.pass.a>=15&&sim.stats[pid]);
+          for(const [pid,p] of ps){
+            if(!sim.stats[pid])continue;
+            if(qb&&pid!==qb[0]&&p.rec&&p.rec.tgt>=3){const A=leg(qb[0],'pass.yds',225,r.abbr),B=leg(pid,'rec.yds',50,r.abbr);
+              const y=(qb[1].pass.yds>=225&&p.rec.yds>=50)?1:0, j=Sim.joint(sim,[A,B],home.abbr), pa=pr(A),pb=pr(B);
+              if(j&&pa!=null&&pb!=null){addProb(get(P,'sim','pair:qb+wr'),j.p,y);addProb(get(P,'independent','pair:qb+wr'),pa*pb,y)}}
+            if(p.rush&&p.rush.car>=8){const A={team:r.abbr,rule:{stat:'margin',kind:'over',line:0}},B=leg(pid,'rush.yds',60,r.abbr);
+              const y=((r.pf-r.pa)>0&&p.rush.yds>=60)?1:0, j=Sim.joint(sim,[A,B],home.abbr), pa=pr(A),pb=pr(B);
+              if(j&&pa!=null&&pb!=null){addProb(get(P,'sim','pair:win+rb'),j.p,y);addProb(get(P,'independent','pair:win+rb'),pa*pb,y)}}
+          }
+        }
+      }
+    }
     for(const r of games){
       const S1=seasonsV1[r.abbr], Opp=seasonsV1[r.opp]; if(!S1)continue;
       for(const [pid,p] of Object.entries(r.players||{})){
@@ -178,7 +214,7 @@ let md=`# Walk-forward backtest\n\nGenerated ${out.generated}. Seasons ${seasons
 for(const period of ['tuning','holdout']){const M=out.results[period];if(!M)continue;
   md+=`\n## ${period}\n\n| metric | model | n | MAE | RMSE | Brier | log loss | ECE |\n|---|---|---|---|---|---|---|---|\n`;
   const metrics=[...new Set(Object.values(M).flatMap(x=>Object.keys(x)))].sort();
-  for(const k of metrics)for(const m of ['baseline','v1','v2','market'])if(M[m]?.[k]){const r=M[m][k];md+=`| ${k} | ${m} | ${r.n} | ${f(r.mae,2)} | ${f(r.rmse,2)} | ${f(r.brier,4)} | ${f(r.logloss,4)} | ${f(r.ece,3)} |\n`}}
+  for(const k of metrics)for(const m of ['baseline','v1','v2','sim','independent','market'])if(M[m]?.[k]){const r=M[m][k];md+=`| ${k} | ${m} | ${r.n} | ${f(r.mae,2)} | ${f(r.rmse,2)} | ${f(r.brier,4)} | ${f(r.logloss,4)} | ${f(r.ece,3)} |\n`}}
 fs.writeFileSync(path.join(DIR,'backtest','summary.md'),md);
 /* a market is "validated" for EV display only if, on the holdout, the deployed model is at least as well calibrated
    as needed (ECE <= 0.03 with n >= 300) and its Brier score is no worse than the no-vig market's */

@@ -73,6 +73,15 @@ function fit(prior,ctx,cfg){
   const mom=(get)=>{let s=0,n=0,m1=0;for(const r of recent)for(const p of Object.values(r.players||{})){const o=get(p);if(o&&o[0]>0){s+=(o[1]-o[0]*o[2])**2/o[0];n++}}return n?Math.sqrt(s/n):8};
   const sig={rush:mom(p=>p.rush&&[p.rush.car,p.rush.yds,lg.ypc]),rec:mom(p=>p.rec&&p.rec.rec>0&&[p.rec.rec,p.rec.yds,lg.ypr]),pass:mom(p=>p.pass&&p.pass.c>0&&[p.pass.c,p.pass.yds,lg.ypcmp])};
   const disp={rush:6,rec:5,pass:25};
+  /* how much a player's share of team carries/targets swings from game to game beyond binomial noise,
+     estimated from recent player-games (method of moments) -> Dirichlet concentration for the simulator */
+  const concOf=(get,teamGet)=>{const by=new Map();
+    for(const r of recent){const T=teamGet(r);if(!(T>0))continue;for(const [pid,p] of Object.entries(r.players||{})){const x=get(p);if(x==null)continue;let L=by.get(pid);if(!L)by.set(pid,L=[]);L.push([x,T])}}
+    let num=0,den=0;
+    for(const L of by.values()){if(L.length<6)continue;const s=L.reduce((a,[x,T])=>a+x,0)/L.reduce((a,[x,T])=>a+T,0);if(s<0.05)continue;
+      for(const [x,T] of L){const ex=(x/T-s)**2-s*(1-s)/T;num+=s*(1-s);den+=ex}}
+    const c=den>0?num/den-1:60;return Math.max(3,Math.min(200,c))};
+  const conc={tgt:concOf(p=>p.rec?.tgt,r=>r.t?.passAtt),car:concOf(p=>p.rush?.car,r=>r.t?.rushAtt)};
   // opponent factors: recency-weighted yards per carry / per target allowed, shrunk to league
   const oppF={};
   const lgYpa=lg.ypcmp*lg.cmp;
@@ -160,7 +169,25 @@ function fit(prior,ctx,cfg){
     const lam=(vol.rushAtt*cs*rC+vol.passAtt*ts*rT)*Math.max(0.6,Math.min(1.5,teamPts/avg));
     return 1-Math.exp(-lam);
   }
-  return {cfg,hfa,game,player,playerTD,resid,lg,sig,teams};
+  /* parameters the joint simulator needs, computed exactly as in player()/playerTD() */
+  function playerParams(rec,pid){
+    const h=hist(pid,rec.abbr); if(!h)return null;
+    const S=h.same.filter(x=>x.p.rush||x.p.rec||x.p.pass); if(S.length<3)return null;
+    const A=h.all;
+    const carS=share_(S,cfg.playerHL.rush,x=>x.p.rush?.car||0,x=>x.r.t?.rushAtt)||0;
+    const tgtS=share_(S,cfg.playerHL.rec,x=>x.p.rec?.tgt||0,x=>x.r.t?.passAtt)||0;
+    const attS=share_(S,cfg.playerHL.pass,x=>x.p.pass?.a||0,x=>x.r.t?.passAtt)||0;
+    const hlE=k=>cfg.playerHL[k]*3;
+    const car=wsum(A,hlE('rush'),x=>x.p.rush?.car||0),ry=wsum(A,hlE('rush'),x=>x.p.rush?.yds||0),tdc=wsum(A,hlE('rush'),x=>x.p.rush?.td||0);
+    const tg=wsum(A,hlE('rec'),x=>x.p.rec?.tgt||0),rc=wsum(A,hlE('rec'),x=>x.p.rec?.rec||0),yd=wsum(A,hlE('rec'),x=>x.p.rec?.yds||0),tdt=wsum(A,hlE('rec'),x=>x.p.rec?.td||0);
+    const of=oppF[rec.opp]||{rush:1,pass:1};
+    return {pid,games:S.length,carS,tgtS,attS,
+      ypc:((ry+cfg.effK.rush*lg.ypc)/(car+cfg.effK.rush))*of.rush,
+      cr:Math.min(0.95,(rc+cfg.effK.rec*lg.cr)/(tg+cfg.effK.rec)),
+      ypr:((yd+cfg.effK.rec*lg.cr*lg.ypr)/(rc+cfg.effK.rec*lg.cr))*of.pass,
+      tdC:(tdc+60*lg.tdc)/(car+60),tdT:(tdt+40*lg.tdt)/(tg+40)};
+  }
+  return {cfg,hfa,game,player,playerTD,playerParams,resid,lg,sig,disp,conc,teams,teamAvgPts};
 }
 /* mixture over a count distribution of binomial(successes | trials, p) */
 function mixBinom(nPmf,p){
