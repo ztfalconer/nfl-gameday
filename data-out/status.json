@@ -1,8 +1,0 @@
-{
- "started": "2026-12-13T21:25:26.106Z",
- "notes": [
-  "no previous cache"
- ],
- "errors": [],
- "fatal": "TypeError: fetch failed\n    at node:internal/deps/undici/undici:15456:13\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async get (/home/claude/nfl-gameday/tools/build-data.js:19:17)\n    at async J (/home/claude/nfl-gameday/tools/build-data.js:27:19)\n    at async /home/claude/nfl-gameday/tools/build-data.js:38:13"
-}
