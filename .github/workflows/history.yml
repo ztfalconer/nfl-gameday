@@ -8,7 +8,7 @@ on:
     paths: ['tools/history.js', 'tools/lib/**', 'tools/backtest.js', 'tools/ledger.js', 'app/src/main/assets/core.js', 'app/src/main/assets/odds.js', '.github/workflows/history.yml']
 permissions:
   contents: write
-concurrency: { group: history, cancel-in-progress: false }
+concurrency: { group: store, cancel-in-progress: false }
 jobs:
   history:
     runs-on: ubuntu-latest
@@ -27,6 +27,24 @@ jobs:
           fi
       - name: Update the historical store
         run: node tools/history.js history-out
+      - name: Check out the ledger branch
+        run: |
+          if git ls-remote --exit-code --heads origin ledger >/dev/null; then
+            git clone -q --depth 1 --branch ledger "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ledger-out
+          else
+            mkdir ledger-out && cd ledger-out && git init -q -b ledger
+          fi
+      - name: Settle finished forecasts
+        run: node tools/ledger.js settle ledger-out history-out
+      - name: Save the ledger
+        if: always()
+        run: |
+          [ -d ledger-out ] || exit 0
+          cd ledger-out
+          git config user.name "nfl-gameday ledger" && git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -qm "ledger $(date -u +%FT%TZ)"
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:ledger
       - name: Walk-forward backtest
         run: node tools/backtest.js history-out
       - name: Save

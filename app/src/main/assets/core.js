@@ -150,7 +150,7 @@ function gameLegs(gm,A,H,lg,props){
     const f=dv(o.mlHome,o.mlAway);
     [[p.pHome,o.mlHome,f&&f.a,gm.home],[1-p.pHome,o.mlAway,f&&f.b,gm.away]].forEach(([pm,ml,fi,tm])=>{
       if(ml==null)return;
-      out.push({game:gm.id,type:'ML',team:tm,label:`${tm} moneyline`,price:ml,p:pm,fair:fi,push:0,
+      out.push({game:gm.id,type:'ML',team:tm,rule:{stat:'win',kind:'over',line:0},label:`${tm} moneyline`,price:ml,p:pm,fair:fi,push:0,
         why:`Model win ${Math.round(pm*100)}%`+(fi!=null?` vs ${Math.round(fi*100)}% no-vig market`:'; other side not posted')});
     });
   }
@@ -159,9 +159,9 @@ function gameLegs(gm,A,H,lg,props){
     const L=o.homeLine, pu=pushP(-p.margin,L,SD_MARGIN); // margin = -L is a push
     const pHomeCover=Phi((p.margin+L)/SD_MARGIN)-pu/2, pAwayCover=1-pHomeCover-pu;
     const f=dv(o.homeSpreadPx,o.awaySpreadPx);
-    if(o.homeSpreadPx!=null)out.push({game:gm.id,type:'SPR',team:gm.home,label:`${gm.home} ${sl(L)}`,price:o.homeSpreadPx,p:pHomeCover,push:pu,fair:f&&f.a,
+    if(o.homeSpreadPx!=null)out.push({game:gm.id,type:'SPR',team:gm.home,rule:{stat:'margin',kind:'over',line:-L},label:`${gm.home} ${sl(L)}`,price:o.homeSpreadPx,p:pHomeCover,push:pu,fair:f&&f.a,
       why:`Proj. ${gm.home} by ${p.margin.toFixed(1)}; ATS ${H.ats.join('-')}`});
-    if(o.awaySpreadPx!=null)out.push({game:gm.id,type:'SPR',team:gm.away,label:`${gm.away} ${sl(-L)}`,price:o.awaySpreadPx,p:pAwayCover,push:pu,fair:f&&f.b,
+    if(o.awaySpreadPx!=null)out.push({game:gm.id,type:'SPR',team:gm.away,rule:{stat:'margin',kind:'over',line:L},label:`${gm.away} ${sl(-L)}`,price:o.awaySpreadPx,p:pAwayCover,push:pu,fair:f&&f.b,
       why:`Proj. ${gm.away} ${p.margin<0?'by '+(-p.margin).toFixed(1):'within '+p.margin.toFixed(1)}; ATS ${A.ats.join('-')}`});
   }
   // total
@@ -169,9 +169,9 @@ function gameLegs(gm,A,H,lg,props){
     const pu=pushP(p.total,o.ou,SD_TOTAL);
     const po=1-Phi((o.ou-p.total)/SD_TOTAL)-pu/2, pun=1-po-pu;
     const f=dv(o.overPx,o.underPx);
-    if(o.overPx!=null)out.push({game:gm.id,type:'TOT',label:`${gm.away}/${gm.home} over ${o.ou}`,price:o.overPx,p:po,push:pu,fair:f&&f.a,
+    if(o.overPx!=null)out.push({game:gm.id,type:'TOT',rule:{stat:'total',kind:'over',line:o.ou},label:`${gm.away}/${gm.home} over ${o.ou}`,price:o.overPx,p:po,push:pu,fair:f&&f.a,
       why:`Proj. total ${p.total.toFixed(1)}; O/U ${A.ou[0]}-${A.ou[1]} & ${H.ou[0]}-${H.ou[1]}`});
-    if(o.underPx!=null)out.push({game:gm.id,type:'TOT',label:`${gm.away}/${gm.home} under ${o.ou}`,price:o.underPx,p:pun,push:pu,fair:f&&f.b,
+    if(o.underPx!=null)out.push({game:gm.id,type:'TOT',rule:{stat:'total',kind:'under',line:o.ou},label:`${gm.away}/${gm.home} under ${o.ou}`,price:o.underPx,p:pun,push:pu,fair:f&&f.b,
       why:`Proj. total ${p.total.toFixed(1)}; avg game ${((A.tot+H.tot)/2).toFixed(1)}`});
   }
   // player milestones for both teams
@@ -225,14 +225,14 @@ function playerLegs(S,abbr,Opp,lg,gid){
       }
       if(!best)continue;
       const pe=Math.max(0.4,Math.min(0.92,(0.6*best.hit+0.4*best.hit5)*(1+oppF(M.opp))));
-      out.push({game:gid,type:'PLY',team:abbr,player:q.name,pfull:pname(q),label:`${pname(q)} ${best.t}+ ${M.unit}`,price:null,p:pe,
+      out.push({game:gid,type:'PLY',team:abbr,player:q.name,pid:q.id,rule:{stat:M.cat+'.'+M.k,kind:'atLeast',line:best.t},pfull:pname(q),label:`${pname(q)} ${best.t}+ ${M.unit}`,price:null,p:pe,
         why:`Hit ${best.h} of ${vals.length} games, ${Math.round(best.hit5*100)}% last ${l5.length}`+(Opp?`; opp allows ${Math.round(Opp.def[M.opp])} ${M.opp} yds/g`:'')});
     }
     // anytime TD
     const tg=S.tdGames(q), rate=tg/pl, l5g=q.log.slice(-5).filter(Boolean), l5r=l5g.length?l5g.filter(x=>((x.rush?.td||0)+(x.rec?.td||0))>0).length/l5g.length:0;
     if(rate>=0.5&&pl>=5){
       const pe=Math.min(0.8,0.6*rate+0.4*l5r);
-      out.push({game:gid,type:'TD',team:abbr,player:q.name,pfull:pname(q),label:`${pname(q)} anytime TD`,price:null,p:pe,
+      out.push({game:gid,type:'TD',team:abbr,player:q.name,pid:q.id,rule:{stat:'td',kind:'atLeast',line:1},pfull:pname(q),label:`${pname(q)} anytime TD`,price:null,p:pe,
         why:`Scored in ${tg} of ${pl} games, ${Math.round(l5r*100)}% last ${l5g.length}`});
     }
   }
@@ -255,7 +255,7 @@ function propLegs(S,abbr,Opp,lg,gid,props){
       const pl=S.played(q); if(pl<4||pr.yes==null)continue;
       const l5g=q.log.slice(-5).filter(Boolean),l5r=l5g.length?l5g.filter(x=>((x.rush?.td||0)+(x.rec?.td||0))>0).length/l5g.length:0;
       const pe=Math.min(0.85,0.6*S.tdGames(q)/pl+0.4*l5r);
-      out.push({game:gid,type:'TD',team:abbr,player:q.name,pfull:pname(q),label:`${pname(q)} anytime TD`,price:pr.yes,p:pe,fair:null,
+      out.push({game:gid,type:'TD',team:abbr,player:q.name,pid:q.id,rule:{stat:'td',kind:'atLeast',line:1},pfull:pname(q),label:`${pname(q)} anytime TD`,price:pr.yes,p:pe,fair:null,
         why:`Scored in ${S.tdGames(q)} of ${pl} games, ${Math.round(l5r*100)}% last ${l5g.length} · ${pr.book}`});
       continue;
     }
@@ -270,7 +270,7 @@ function propLegs(S,abbr,Opp,lg,gid,props){
     const f=Odds.devig(pr.over,pr.under); if(!f)continue;
     const over=po-f.a>=(1-po-pu)-f.b;
     const pe=over?po:1-po-pu;
-    out.push({game:gid,type:'PLY',team:abbr,player:q.name,pfull:pname(q),label:`${pname(q)} ${over?'over':'under'} ${pr.point} ${M[2]}`,price:over?pr.over:pr.under,p:pe,push:pu,fair:over?f.a:f.b,
+    out.push({game:gid,type:'PLY',team:abbr,player:q.name,pid:q.id,rule:{stat:M[0]+'.'+M[1],kind:over?'over':'under',line:pr.point},pfull:pname(q),label:`${pname(q)} ${over?'over':'under'} ${pr.point} ${M[2]}`,price:over?pr.over:pr.under,p:pe,push:pu,fair:over?f.a:f.b,
       why:`${over?'Over':'Under'} in ${over?ho:vals.length-ho} of ${vals.length} games (avg ${st.per(M[1]).toFixed(1)}) · ${pr.book}`});
   }
   return out;

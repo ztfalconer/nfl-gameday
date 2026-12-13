@@ -140,6 +140,7 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
   slate.forEach(g=>{if(!g)return;g.legs.forEach(l=>{l.evShow=l.kind==='market'&&l.ev!=null&&validated.has(mkt(l))});
     g.top={};for(const m of Object.keys(Core.SORTS))g.top[m]=Core.topLegs(g.legs,8,m)});
   const dayLegs=dayGames.flatMap(g=>g.legs);
+  if(process.env.LEDGER_OUT)fs.writeFileSync(process.env.LEDGER_OUT,JSON.stringify({model:'v1',season:year,legs:slate.filter(Boolean).flatMap(g=>g.legs),kickoff:Object.fromEntries(slate.filter(Boolean).map(g=>[g.id,g.date]))}));
   const pls=Core.parlays(dayLegs,{fav:FAV});
   slate.forEach(g=>{if(g)delete g.legs});
 
