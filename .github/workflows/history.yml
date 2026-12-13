@@ -1,0 +1,39 @@
+name: Historical store + backtest
+on:
+  schedule:
+    - cron: '45 9 * * *'     # daily
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/history.js', 'tools/lib/**', 'tools/backtest.js', 'tools/ledger.js', 'app/src/main/assets/core.js', 'app/src/main/assets/odds.js', '.github/workflows/history.yml']
+permissions:
+  contents: write
+concurrency: { group: history, cancel-in-progress: false }
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: '20' }
+      - run: node --test tests/*.test.js
+      - name: Check out the history branch
+        run: |
+          if git ls-remote --exit-code --heads origin history >/dev/null; then
+            git clone -q --depth 1 --branch history "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" history-out
+          else
+            mkdir history-out && cd history-out && git init -q -b history
+          fi
+      - name: Update the historical store
+        run: node tools/history.js history-out
+      - name: Walk-forward backtest
+        run: node tools/backtest.js history-out
+      - name: Save
+        if: always()
+        run: |
+          cd history-out
+          git config user.name "nfl-gameday history" && git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -qm "history $(date -u +%FT%TZ)"
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:history
