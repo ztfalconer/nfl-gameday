@@ -506,12 +506,12 @@ function wpHTML(a,h,ac,hc){
 /* ---------- score strip ---------- */
 let focIdx=-1, focT=0, pageT=0, pageOff=0;
 const PER=9; // chips that fit across
-function items(){return [{parlays:true},{season:'DET'},...events]}
+function items(){return [{_chip:'parlays'},{_chip:'team',team:'DET'},...events]}
 const NSPECIAL=2;
 function chipHTML(ev,k){
   const scr=Screens.current();
-  if(ev.parlays)return `<div class="ch sea pz ${scr?.kind==='parlays'?'on':''} ${k===focIdx?'foc':''}"><div class="l1"><span>PARLAYS</span></div><div class="l2"><span class="t">Suggested bets</span></div></div>`;
-  if(ev.season)return `<div class="ch sea ${scr?.kind==='team'&&scr.arg===ev.season&&!scr.fromGame?'on':''} ${k===focIdx?'foc':''}"><div class="l1"><span>LIONS SEASON</span></div><div class="l2"><span class="t">Averages &amp; trends</span></div></div>`;
+  if(ev._chip==='parlays')return `<div class="ch sea pz ${scr?.kind==='parlays'?'on':''} ${k===focIdx?'foc':''}"><div class="l1"><span>PARLAYS</span></div><div class="l2"><span class="t">Suggested bets</span></div></div>`;
+  if(ev._chip==='team')return `<div class="ch sea ${scr?.kind==='team'&&scr.arg===ev.team&&!scr.fromGame?'on':''} ${k===focIdx?'foc':''}"><div class="l1"><span>LIONS SEASON</span></div><div class="l2"><span class="t">Averages &amp; trends</span></div></div>`;
   const {c,a,h}=teams(ev),s=state(ev),sit=c.situation||{};
   const lose=t=>s==='post'&&!t.winner?'lose':'';
   const sc=t=>s==='pre'?'':' '+esc(t.score);
@@ -568,8 +568,8 @@ addEventListener('keydown',e=>{
   if(k==='Enter'||k===' '){
     const it=focIdx>=0?items()[focIdx]:null;
     const sc=Screens.current();
-    if(it&&it.parlays){sc?.kind==='parlays'?closeAll():Screens.show('parlays')}
-    else if(it&&it.season){sc?.kind==='team'&&!sc.fromGame?closeAll():Screens.show('team',it.season,'Back to return')}
+    if(it&&it._chip==='parlays'){sc?.kind==='parlays'?closeAll():Screens.show('parlays')}
+    else if(it&&it._chip==='team'){sc?.kind==='team'&&!sc.fromGame?closeAll():Screens.show('team',it.team,'Back to return')}
     else if(it&&(it.id!==featId||Screens.isOpen())){pinned=true;feature(it.id);view=0;applyView()}
     else{pinned=!pinned;renderFeat()}
     focIdx=-1;renderStrip();e.preventDefault();

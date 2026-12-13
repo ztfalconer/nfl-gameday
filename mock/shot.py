@@ -29,7 +29,7 @@ def ev(eid, away, home, st, detail, a_s=0, h_s=0, sit=None, date='2026-12-06T18:
     c = {'competitors':[comp(away,'away',a_s,w if w is None else w), comp(home,'home',h_s,None if w is None else not w)],
          'broadcasts':[{'names':[net]}],'venue':{'fullName':'Ford Field'},'situation':sit or {},
          'odds':[{'details':'DET -6.5','overUnder':47.5}]}
-    return {'id':eid,'date':date,'status':{'type':{'state':st,'shortDetail':detail}},'competitions':[c]}
+    return {'id':eid,'date':date,'season':{'year':2026,'type':2,'slug':'regular-season'},'status':{'type':{'state':st,'shortDetail':detail}},'competitions':[c]}
 
 events = [
  ev('1','CHI','DET','in','3rd 6:42',17,24,{'possession':'8','possessionText':'CHI 38','downDistanceText':'2nd & 7 at CHI 38','shortDownDistanceText':'2nd & 7','distance':7,'isRedZone':False,'lastPlay':{'text':'J.Goff pass short right to A.St. Brown for 9 yards'}}),
