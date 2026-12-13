@@ -1,6 +1,6 @@
 # Walk-forward backtest
 
-Generated 2026-12-13T23:13:55.153Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; tuning < 2025 <= holdout. Weeks 3+ of the regular season. Lower is better for every column.
+Generated 2026-12-13T23:25:31.101Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; tuning < 2025 <= holdout. Weeks 3+ of the regular season. Lower is better for every column.
 
 ## tuning
 
@@ -65,24 +65,32 @@ Generated 2026-12-13T23:13:55.153Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; 
 | over | v1 | 264 | – | – | 0.2838 | 0.7683 | 0.164 |
 | over | v2 | 264 | – | – | 0.2660 | 0.7264 | 0.123 |
 | over | market | 264 | – | – | 0.2498 | 0.6928 | 0.048 |
+| pair:qb+wr | sim | 3250 | – | – | 0.1751 | 0.6797 | 0.062 |
+| pair:qb+wr | independent | 3250 | – | – | 0.1816 | 0.7088 | 0.106 |
+| pair:win+rb | sim | 1049 | – | – | 0.2086 | 0.6482 | 0.090 |
+| pair:win+rb | independent | 1049 | – | – | 0.2140 | 0.6773 | 0.121 |
 | passYds | baseline | 2067 | – | – | 0.2195 | 0.6322 | 0.041 |
 | passYds | v1 | 2067 | – | – | 0.2318 | 0.6578 | 0.101 |
 | passYds | v2 | 2016 | – | – | 0.2182 | 0.6310 | 0.073 |
+| passYds | sim | 2388 | – | – | 0.2121 | 0.7723 | 0.063 |
 | passYds:value | baseline | 689 | 65.68 | 83.52 | – | – | – |
 | passYds:value | v2 | 672 | 63.86 | 80.58 | – | – | – |
 | rec | baseline | 14745 | – | – | 0.1361 | 0.4341 | 0.069 |
 | rec | v1 | 14745 | – | – | 0.2033 | 0.5987 | 0.234 |
 | rec | v2 | 14745 | – | – | 0.1238 | 0.3863 | 0.015 |
+| rec | sim | 17586 | – | – | 0.1168 | 0.3680 | 0.014 |
 | rec:value | baseline | 4915 | 1.43 | 1.90 | – | – | – |
 | rec:value | v2 | 4915 | 1.39 | 1.85 | – | – | – |
 | recYds | baseline | 14745 | – | – | 0.1288 | 0.4169 | 0.079 |
 | recYds | v1 | 14745 | – | – | 0.2042 | 0.6013 | 0.266 |
 | recYds | v2 | 14745 | – | – | 0.1145 | 0.3643 | 0.010 |
+| recYds | sim | 17586 | – | – | 0.1072 | 0.3436 | 0.014 |
 | recYds:value | baseline | 4915 | 20.17 | 27.66 | – | – | – |
 | recYds:value | v2 | 4915 | 19.25 | 26.68 | – | – | – |
 | rushYds | baseline | 6804 | – | – | 0.1282 | 0.4144 | 0.064 |
 | rushYds | v1 | 6804 | – | – | 0.2018 | 0.5956 | 0.247 |
 | rushYds | v2 | 6804 | – | – | 0.1156 | 0.3658 | 0.019 |
+| rushYds | sim | 8952 | – | – | 0.0981 | 0.3124 | 0.016 |
 | rushYds:value | baseline | 2268 | 19.47 | 28.14 | – | – | – |
 | rushYds:value | v2 | 2268 | 19.21 | 27.50 | – | – | – |
 | total | baseline | 411 | 11.08 | 13.85 | – | – | – |
