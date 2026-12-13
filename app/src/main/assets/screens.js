@@ -177,14 +177,14 @@ function renderParlays(){
     const better=p.evShow&&p.ev>0;
     return `<div class="pcard panel"><div class="pn2">${e(p.name)}<span>${p.legs.length} legs</span></div><div class="pd">${e(p.desc)}</div>
       <div class="legs">${p.legs.map(legRow).join('')}</div>
-      <div class="pf"><div><small>Est. chance</small><b>${(p.p*100).toFixed(p.p<0.1?1:0)}%</b></div>
+      <div class="pf"><div><small>Est. chance</small><b>${(p.p*100).toFixed(p.p<0.1?1:0)}%${p.se?`<span style="font-size:16px;color:var(--dim);font-weight:400"> ±${(1.96*p.se*100).toFixed(1)}</span>`:''}</b></div>
         <div><small>Book odds</small><b>${p.price!=null?am(p.price):'–'}</b></div>
         <div><small>Fair odds</small><b>${am(p.fair)}</b></div>
         ${better?'<div class="val big">Book pays more than fair</div>':''}</div></div>`}).join('');
   el().innerHTML=`<div class="pk">
     <div class="ph pkh"><span>Suggested parlays · ${e(d.label==='today'?'today':'next 36 hours')} · ${games.length} games</span><span>${book?'Sportsbook player lines':'Player legs are stat milestones (check your book’s line)'} · updated ${e(gen)}</span></div>
     <div class="pgrid">${cards}</div>
-    <div class="note">Estimates blend each team's and player's season with the current odds. Combined chances assume different games are independent; same-game combinations are not offered yet. Not guarantees; bet what you can afford to lose.</div></div>`;
+    <div class="note">Estimates blend each team's and player's season with the current odds. Combined chances across different games assume those games are independent; same-game chances come from a joint simulation of the game. Not guarantees; bet what you can afford to lose.</div></div>`;
 }
 
 /* ---------- open / close ---------- */

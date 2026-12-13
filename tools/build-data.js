@@ -6,6 +6,8 @@
 const fs=require('fs'), path=require('path');
 const Core=require('../app/src/main/assets/core.js');
 const Live=require('./lib/v2-live.js');
+const Sim=require('./lib/sim.js');
+const SIM_N=Math.max(5000,Math.min(50000,+(process.env.SIM_N||25000)));
 const ESPN='https://site.api.espn.com/apis/site/v2/sports/football/nfl';
 const ODDS='https://api.the-odds-api.com/v4/sports/americanfootball_nfl';
 const DIR=process.argv[2]||'data-out';
@@ -141,6 +143,17 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
         if(active.total==='v2'){const g2=Live.applyTotals(V2fit,gm,gm.legs);if(g2){gm.proj.total=g2.total;gm.proj.home=(g2.total+gm.proj.margin)/2;gm.proj.away=(g2.total-gm.proj.margin)/2;gm.proj.totalModel='v2'}}
         const v2p=[...Live.playerLegs(V2fit,HIST,gm,gm.away,gm.home,false,injuries[gm.away],active),...Live.playerLegs(V2fit,HIST,gm,gm.home,gm.away,true,injuries[gm.home],active)];
         if(v2p.length){gm.legs=[...gm.legs.filter(l=>l.type!=='PLY'&&l.type!=='TD'),...v2p];gm.playerModel='v2'}
+        // joint simulation for same-game combinations (cached until inputs change)
+        if(HIST.resid?.tuples?.length&&v2p.length){
+          const params=(team,opp,isHome)=>[...new Set(v2p.filter(l=>l.team===team).map(l=>l.pid))].map(pid=>V2fit.playerParams({abbr:team,opp,home:isHome,neutral:gm.neutral},pid)).filter(Boolean);
+          const players={home:params(gm.home,gm.away,true),away:params(gm.away,gm.home,false)};
+          const key=JSON.stringify([SIM_N,HIST.validation?.generated,players,gm.odds?.homeLine,gm.odds?.ou]).length+':'+require('crypto').createHash('sha1').update(JSON.stringify([SIM_N,HIST.validation?.generated,players])).digest('hex').slice(0,12);
+          cache.sims=cache.sims||{};
+          let sg=cache.sims[gm.id]&&cache.sims[gm.id].key===key?cache.sims[gm.id].sg:undefined;
+          if(sg===undefined){const t0=Date.now();const sim=Sim.simulateGame({fit:V2fit,gameId:gm.id,home:gm.home,away:gm.away,neutral:gm.neutral,players,tuples:HIST.resid.tuples,n:SIM_N});
+            sg=sim?Live.sameGame(Sim,sim,gm,gm.legs,{fav:FAV}):null;cache.sims[gm.id]={key,sg,at:Date.now()};note(`sim ${gm.away}@${gm.home}: ${SIM_N} games in ${Date.now()-t0} ms`)}
+          gm.sameGame=sg||null;
+        }
       }catch(e){warn('V2 legs '+gm.away+'@'+gm.home+': '+e.message)}
     }
     return gm;
@@ -158,6 +171,9 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
   const dayLegs=dayGames.flatMap(g=>g.legs);
   if(process.env.LEDGER_OUT)fs.writeFileSync(process.env.LEDGER_OUT,JSON.stringify({model:'v1',season:year,legs:slate.filter(Boolean).flatMap(g=>[...g.legs,...(g.v1legs||[]).filter(l=>!g.legs.includes(l))]),kickoff:Object.fromEntries(slate.filter(Boolean).map(g=>[g.id,g.date]))}));
   const pls=Core.parlays(dayLegs,{fav:FAV});
+  // same-game combination: the Lions game if it is in the window, otherwise the first game with one
+  const sgGame=dayGames.find(g=>g.sameGame&&(g.home===FAV||g.away===FAV))||dayGames.find(g=>g.sameGame);
+  if(sgGame)pls.push(sgGame.sameGame);
   slate.forEach(g=>{if(g){delete g.legs;delete g.v1legs}});
 
   // trim team payloads: drop helper fields added by season()

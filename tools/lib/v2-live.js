@@ -75,4 +75,33 @@ function applyTotals(fit,gm,legs){
   }
   return g;
 }
-module.exports={load,fitLive,playerLegs,applyTotals};
+/* same-game combination from the joint simulation: best side (team to win, simulated) plus the player legs that
+   maximize the simulated chance that everything hits. Offered only when that chance is >= minP (calibration is
+   weak below ~20% in the backtest). Never priced: books quote same-game parlays themselves. */
+function sameGame(Sim,sim,gm,legs,{maxLegs=4,minP=0.2,fav}={}){
+  const pl=legs.filter(l=>l.v==='v2'&&(l.type==='PLY'||l.type==='TD')&&l.pid&&sim.stats[l.pid]).sort((a,b)=>b.p-a.p).slice(0,10);
+  if(pl.length<2)return null;
+  const winP=Sim.joint(sim,[{team:gm.home,rule:{stat:'margin',kind:'over',line:0}}],gm.home).p;
+  const favTeam=winP>=0.5?gm.home:gm.away;
+  const side={game:gm.id,type:'ML',team:favTeam,rule:{stat:'win',kind:'over',line:0},label:`${favTeam} to win`,price:null,kind:'milestone',v:'v2',
+    p:winP>=0.5?winP:1-winP,why:`Simulated win chance ${Math.round((winP>=0.5?winP:1-winP)*100)}%`};
+  const pref=fav&&[gm.home,gm.away].includes(fav)?fav:null;
+  let best=null;
+  const cand=pref?pl.filter(l=>l.team===pref).concat(pl.filter(l=>l.team!==pref)):pl;
+  for(let i=0;i<cand.length;i++)for(let j=i+1;j<cand.length;j++){
+    if(cand[i].pid===cand[j].pid)continue;
+    for(const withSide of [true,false])for(let k=j+1;k<=cand.length;k++){
+      const set=[...(withSide?[side]:[]),cand[i],cand[j],...(k<cand.length&&cand[k].pid!==cand[i].pid&&cand[k].pid!==cand[j].pid?[cand[k]]:[])];
+      if(set.length<3||set.length>maxLegs)continue;
+      if(pref&&set.filter(l=>l.team===pref).length<2)continue;
+      const jt=Sim.joint(sim,set,gm.home); if(!jt||jt.p<minP)continue;
+      const score=jt.p*Math.log(set.length+1); // prefer more legs at similar chance
+      if(!best||score>best.score)best={score,set,jt};
+    }
+  }
+  if(!best)return null;
+  const indep=best.set.reduce((a,l)=>a*l.p,1);
+  return {name:`${pref==='DET'?'Lions':gm.away+' @ '+gm.home} same-game`,desc:`Statistical combination from ${best.jt.n.toLocaleString()} simulated games (not a sportsbook quote). Treated as independent it would be ${Math.round(indep*100)}%.`,
+    legs:best.set,p:best.jt.p,se:best.jt.se,price:null,fair:null,ev:null,evShow:false,sameGame:true,independentP:indep};
+}
+module.exports={load,fitLive,playerLegs,applyTotals,sameGame};
