@@ -269,40 +269,46 @@ function combine(legs){
   return {p,price:priced?decToAm(dec):null,fair:toAm(p)};
 }
 function pick(cands,n,opt){
-  opt=opt||{};
-  const used=new Set(), chosen=[];
+  opt=opt||{}; const per=opt.perGame||1;
+  const cnt={}, chosen=[];
   for(const l of cands){
     if(chosen.length>=n)break;
-    const key=opt.sameGame?l.label:l.game;
-    if(!opt.sameGame&&used.has(l.game))continue;
-    if(opt.sameGame&&chosen.some(c=>c.player&&c.player===l.player))continue;
-    if(chosen.some(c=>c.type===l.type&&c.game===l.game&&(c.type==='ML'||c.type==='SPR'||c.type==='TOT')))continue;
-    chosen.push(l);used.add(l.game);void key;
+    if(!opt.sameGame&&(cnt[l.game]||0)>=per)continue;
+    if(l.player&&chosen.some(c=>c.player===l.player))continue;
+    if((l.type==='ML'||l.type==='SPR'||l.type==='TOT')&&chosen.some(c=>c.game===l.game&&(c.type===l.type||(c.type!=='TOT'&&l.type!=='TOT'&&c.type!=='PLY'&&c.type!=='TD'))))continue;
+    chosen.push(l);cnt[l.game]=(cnt[l.game]||0)+1;
   }
   return chosen.length===n?chosen:null;
 }
 function parlays(allLegs,opts){
   opts=opts||{};
-  const fav=opts.fav||'DET';
-  const out=[];
-  const bySafe=allLegs.slice().sort((a,b)=>b.p-a.p);
-  const gameMk=allLegs.filter(l=>l.type!=='PLY'&&l.type!=='TD');
+  const fav=opts.fav||'DET', names=opts.names||{};
+  const out=[], G=new Set(allLegs.map(l=>l.game)).size;
+  if(!G)return out;
+  const bySafe=allLegs.filter(l=>l.type!=='TD').sort((a,b)=>b.p-a.p);
+  const gameMk=allLegs.filter(l=>l.type==='ML'||l.type==='SPR'||l.type==='TOT');
   const byEdge=gameMk.filter(l=>l.edge>0.01&&l.p>=0.45).sort((a,b)=>b.edge-a.edge);
   const props=allLegs.filter(l=>l.type==='PLY'&&(l.price==null||l.edge>0)).sort((a,b)=>(b.p+b.edge)-(a.p+a.edge));
   const add=(name,desc,legs)=>{if(legs){const c=combine(legs);out.push({name,desc,legs,...c})}};
-  add('Safest 3-leg','The three highest-probability legs, one per game',pick(bySafe.filter(l=>l.type!=='TD'),3));
-  add('Model value 3-leg','Game lines where the model differs most from the odds',pick(byEdge,3));
-  add('Player milestones 4-leg','Most consistent player stat lines, one per game',pick(props,4));
-  const favLegs=allLegs.filter(l=>l.team===fav||(l.type==='TOT'&&l.label.includes(fav)));
-  if(favLegs.length){
-    const g=favLegs[0].game;
-    const side=allLegs.filter(l=>l.game===g&&(l.type==='ML'||l.type==='SPR')).sort((a,b)=>(b.edge+b.p*0.2)-(a.edge+a.p*0.2))[0];
-    const pp=allLegs.filter(l=>l.game===g&&l.team===fav&&(l.type==='PLY'||l.type==='TD')).sort((a,b)=>(b.p+b.edge)-(a.p+a.edge));
-    const legs=[side,...pp].filter(Boolean);
-    const sg=pick(legs,Math.min(4,legs.length),{sameGame:true});
-    if(sg&&sg.length>=3)add('Lions same-game','Lions game: the side the model likes plus the most reliable Lions player lines. Same-game legs move together, so the real chance differs from the estimate.',sg);
-  }
-  add('Longshot 6-leg','Mix of the strongest value and consistency legs across six games',pick(bySafe.filter(l=>l.p>=0.55).sort((a,b)=>(b.p+2*b.edge)-(a.p+2*a.edge)),6));
+  const per=G>=3?1:2; // with only one or two games left, allow two legs per game
+  const n3=Math.min(3,G*per);
+  if(n3>=2)add(`Safest ${n3}-leg`,per===1?'The highest-probability legs, one per game':'The highest-probability legs from the games left',pick(bySafe,n3,{perGame:per}));
+  const nv=Math.min(3,G*(G>=3?1:2));
+  if(nv>=2)add(`Model value ${nv}-leg`,'Game lines where the model differs most from the odds',pick(byEdge,nv,{perGame:G>=3?1:2}));
+  const np=Math.min(4,G*(G>=4?1:2));
+  if(np>=2)add(`Player lines ${np}-leg`,G>=4?'Most consistent player stat lines, one per game':'Most consistent player stat lines from the games left',pick(props,np,{perGame:G>=4?1:2}));
+  // same-game: the Lions if they play, otherwise the next game up
+  const favLegs=allLegs.filter(l=>l.team===fav);
+  const g=favLegs.length?favLegs[0].game:(opts.order&&opts.order[0])||allLegs[0].game;
+  const lions=!!favLegs.length;
+  const side=allLegs.filter(l=>l.game===g&&(l.type==='ML'||l.type==='SPR')).sort((a,b)=>(b.edge+b.p*0.2)-(a.edge+a.p*0.2))[0];
+  const tot=allLegs.filter(l=>l.game===g&&l.type==='TOT').sort((a,b)=>b.edge-a.edge)[0];
+  const pp=allLegs.filter(l=>l.game===g&&(l.type==='PLY'||l.type==='TD')&&(!lions||l.team===fav)).sort((a,b)=>(b.p+b.edge)-(a.p+a.edge));
+  const sgLegs=[side,...pp.slice(0,3)].filter(Boolean);
+  if(sgLegs.length<4&&tot)sgLegs.push(tot);
+  const sg=pick(sgLegs,Math.min(4,sgLegs.length),{sameGame:true});
+  if(sg&&sg.length>=3)add(lions?'Lions same-game':`${names[g]||'Next game'} same-game`,(lions?'Lions game: the side the model likes plus the most reliable Lions player lines.':'The side the model likes plus the most reliable player lines.')+' Same-game legs move together, so the real chance differs from the estimate.',sg);
+  if(G>=6)add('Longshot 6-leg','Mix of the strongest value and consistency legs across six games',pick(bySafe.filter(l=>l.p>=0.55).sort((a,b)=>(b.p+2*b.edge)-(a.p+2*a.edge)),6));
   return out;
 }
 

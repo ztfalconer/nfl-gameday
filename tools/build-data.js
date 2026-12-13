@@ -131,7 +131,7 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
   let dayGames=slate.filter(g=>g&&etDay(g.date)===parlayDay);
   if(dayGames.length<3&&slate.length)dayGames=slate.filter(g=>g&&new Date(g.date)-new Date(slate[0].date)<36*3600e3);
   const dayLegs=dayGames.flatMap(g=>g.legs);
-  const pls=Core.parlays(dayLegs,{fav:FAV});
+  const pls=Core.parlays(dayLegs,{fav:FAV,order:dayGames.map(g=>g.id),names:Object.fromEntries(dayGames.map(g=>[g.id,`${g.away} @ ${g.home}`]))});
   // matchup pages only need the best few legs per game
   slate.forEach(g=>{if(!g)return;g.top=Core.topLegs(g.legs,8);delete g.legs});
 
