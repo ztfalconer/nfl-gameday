@@ -4,7 +4,7 @@ android {
     namespace 'com.zac.nflgameday'
     compileSdk 34
     defaultConfig {
-        applicationId 'com.zac.falconsnest.tv'
+        applicationId 'com.zac.falconsnest.app'
         minSdk 22
         targetSdk 34
         versionCode = Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
