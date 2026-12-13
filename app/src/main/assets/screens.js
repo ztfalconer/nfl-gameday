@@ -11,7 +11,7 @@ const f1=x=>(Math.round(x*10)/10).toFixed(1);
 const pct=x=>Math.round(x*100)+'%';
 const am=x=>x==null?'':(x>0?'+':'')+x;
 window.fitName=(full,short,max=17)=>full&&full.length<=max?full:(short||full||'');
-const nmOf=q=>fitName(q.full,q.name,16);
+const nmOf=q=>q.full||q.name;
 const logoOf=abbr=>data?.teams?.[abbr]?.logo||`https://a.espncdn.com/i/teamlogos/nfl/500/${String(abbr).toLowerCase()}.png`;
 const teamName=abbr=>data?.teams?.[abbr]?.name||abbr;
 
@@ -50,7 +50,8 @@ function logCells(s,k,avgv,n=8){
 }
 function weeksHead(D,n=8){const gs=D.games.slice(-n);return '<th class="lg"></th>'.repeat(n-gs.length)+gs.map(g=>`<th class="lg">${e(g.opp)}</th>`).join('')}
 function tbl(title,cols,rows,D,logTitle){return `<table class="st"><caption>${title}<span>${logTitle} (oldest → latest)</span></caption><tr><th></th>${cols.map(c=>`<th>${c}</th>`).join('')}${weeksHead(D)}</tr>${rows.join('')}</table>`}
-const nmCell=q=>`<td class="pn"><span class="jn">${e(q.jersey)}</span>${e(nmOf(q))}</td>`;
+const shortOf=q=>{if(q.name&&q.name!==q.full)return q.name;const w=String(q.full||q.name||'').split(' ');return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):q.full||q.name};
+const nmCell=q=>`<td class="pn"><span class="jn">${e(q.jersey)}</span><span class="nm" data-short="${e(shortOf(q))}">${e(q.full||q.name)}</span></td>`;
 
 function renderTeam(T,hint){
   const D=C.season(T.games), abbr=T.abbr, name=T.name||abbr;
@@ -98,7 +99,7 @@ function renderTeam(T,hint){
 function legRow(l){
   const est=Math.round(l.p*100);
   const val=l.price!=null&&l.edge>0.015?'<span class="val">value</span>':'';
-  return `<div class="leg"><div class="lt"><b>${e(l.label)}</b><span class="px">${l.price!=null?am(l.price):'<i>alt line</i>'}</span></div><div class="lw"><span>${e(l.why)}</span><span class="pe">${est}% est.${val}</span></div></div>`;
+  return `<div class="leg"><div class="lt"><b data-short="${e(l.short||l.label)}">${e(l.label)}</b><span class="px">${l.price!=null?am(l.price):'<i>alt line</i>'}</span></div><div class="lw"><span>${e(l.why)}</span><span class="pe">${est}% est.${val}</span></div></div>`;
 }
 function renderMatch(id,hint){
   const ev=events.find(x=>x.id===id);
@@ -202,6 +203,7 @@ async function show(kind,arg,hint){
     if(kind==='match')renderMatch(arg,hint);
     if(kind==='parlays')renderParlays();
   }catch(err){console.warn(err);el().innerHTML='<div class="none">Couldn’t build this page</div>'}
+  window.fitNames&&fitNames(el());
 }
 window.Screens={
   show,

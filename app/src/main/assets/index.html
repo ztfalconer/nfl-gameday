@@ -79,7 +79,8 @@ main{display:grid;grid-template-columns:1150px 1fr;gap:20px;min-height:0}
 .ld:last-child{border-bottom:none}
 .ld .cat{font-size:18px;color:var(--dim);letter-spacing:2px;text-transform:uppercase}
 .ld .who{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.ld .p{font-size:24px;font-weight:700;min-width:0}
+.ld .p{font-size:24px;font-weight:700;min-width:0;overflow:hidden}
+.ld .p .nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ld .p small{display:block;font-size:19px;font-weight:400;color:var(--dim);margin-top:4px;line-height:1.25}
 
 /* games grid */
@@ -143,7 +144,7 @@ body.bx .srow{height:58px;font-size:27px}
 .bt th{font-size:16px;color:var(--mute);font-weight:700;text-align:right;padding:2px 4px;letter-spacing:1px;border-bottom:1px solid var(--line)}
 .bt th:first-child{text-align:left}
 .bt td{text-align:right;padding:6px 5px;font-variant-numeric:tabular-nums;border-bottom:1px solid #151d2b;white-space:nowrap}
-.bt td:first-child{text-align:left;font-weight:700;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.bt td:first-child{text-align:left;font-weight:700;max-width:205px;overflow:hidden;text-overflow:ellipsis}
 .bt td.td{color:var(--gold);font-weight:800}
 .bt td .jn{color:var(--mute);font-weight:400;font-size:16px;margin-right:6px}
 .bt tr.tot td{color:var(--dim);font-weight:700;border-bottom:none}
@@ -295,6 +296,20 @@ function fit(){const W=document.documentElement.clientWidth||innerWidth,H=docume
 addEventListener('resize',fit);fit();addEventListener('load',fit);setTimeout(fit,500);setTimeout(fit,2500);
 
 /* ---------- helpers ---------- */
+// Names: show the full name, and switch to first initial + last name only where it doesn't fit
+const shortOf=(full,short)=>{if(short&&short!==full)return short;const w=String(full||'').split(' ');return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):full};
+const nameHTML=(full,short)=>`<span class="nm" data-short="${esc(shortOf(full,short))}">${esc(full||short)}</span>`;
+window.fitNames=(root)=>requestAnimationFrame(()=>{
+  // shortening one name can narrow a column and cut off another, so check again until nothing changes
+  for(let pass=0;pass<4;pass++){
+    let changed=false;
+    (root||document).querySelectorAll('[data-short]').forEach(el=>{
+      const box=el.clientWidth?el:el.closest('td,.p,.lt,b')||el.parentElement;
+      if(box&&box.scrollWidth>box.clientWidth+1&&el.textContent!==el.dataset.short){el.textContent=el.dataset.short;changed=true}
+    });
+    if(!changed)break;
+  }
+});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const lum=h=>{h=(h||'').replace('#','');if(h.length!==6)return 0;const [r,g,b]=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255);return .2126*r+.7152*g+.0722*b};
@@ -402,7 +417,7 @@ function boxTable(cat){
   if(!cat||!cat.athletes?.length)return '';
   const want=PICK[cat.name]||cat.labels; const idx=want.map(l=>cat.labels.indexOf(l)).filter(i=>i>=0);
   const tdCol=cat.labels.indexOf('TD');
-  const rows=cat.athletes.slice(0,MAXR[cat.name]||8).map(x=>`<tr><td>${x.athlete?.jersey?`<span class="jn">${esc(x.athlete.jersey)}</span>`:''}${esc(fitName(x.athlete?.displayName,x.athlete?.shortName,16))}</td>${idx.map(i=>`<td class="${i===tdCol&&+x.stats[i]>0?'td':''}">${esc(x.stats[i])}</td>`).join('')}</tr>`).join('');
+  const rows=cat.athletes.slice(0,MAXR[cat.name]||8).map(x=>`<tr><td>${x.athlete?.jersey?`<span class="jn">${esc(x.athlete.jersey)}</span>`:''}${nameHTML(x.athlete?.displayName,x.athlete?.shortName)}</td>${idx.map(i=>`<td class="${i===tdCol&&+x.stats[i]>0?'td':''}">${esc(x.stats[i])}</td>`).join('')}</tr>`).join('');
   const tot=cat.totals&&cat.athletes.length>1&&['passing','rushing','receiving'].includes(cat.name)?`<tr class="tot"><td>Team</td>${idx.map(i=>`<td>${esc(cat.totals[i]??'')}</td>`).join('')}</tr>`:'';
   return `<table class="bt"><caption>${TITLE[cat.name]||cat.name}</caption><tr><th></th>${idx.map(i=>`<th>${esc(cat.labels[i])}</th>`).join('')}</tr>${rows}${tot}</table>`;
 }
@@ -413,6 +428,7 @@ function renderBox(t){
   const c=n=>p.statistics.find(x=>x.name===n);
   $('lbc').innerHTML=`<div class="bxcol">${boxTable(c('passing'))}${boxTable(c('rushing'))}${boxTable(c('kicking'))}${boxTable(c('punting'))}</div>
     <div class="bxcol">${boxTable(c('receiving'))}${boxTable(c('defensive'))}${boxTable(c('interceptions'))}</div>`;
+  fitNames($('lbc'));
 }
 function renderGrid(){
   const cells=events.slice(0,16).map(ev=>{
@@ -485,7 +501,7 @@ function renderFeat(){
   // leaders
   const L=summary?.leaders||[];
   const findL=(tid,cat)=>{const g=L.find(x=>x.team?.id===tid);const ct=g?.leaders?.find(x=>x.name===cat);return ct?.leaders?.[0]};
-  const pl=(x)=>x?`<div class="p">${esc(fitName(x.athlete?.displayName,x.athlete?.shortName,16))}<small>${esc(x.displayValue)}</small></div>`:'<div class="p">–</div>';
+  const pl=(x)=>x?`<div class="p">${nameHTML(x.athlete?.displayName,x.athlete?.shortName)}<small>${esc(x.displayValue)}</small></div>`:'<div class="p">–</div>';
   const cats=[['passingYards','Passing'],['rushingYards','Rushing'],['receivingYards','Receiving']];
   const leaders=cats.map(([k,l])=>`<div class="ld"><div class="cat">${l}</div><div class="who">${pl(findL(a.id,k))}${pl(findL(h.id,k))}</div></div>`).join('');
 
@@ -496,6 +512,7 @@ function renderFeat(){
     ${sitHTML}
     <div class="box"><div class="stats"><div class="ph" style="padding:0 0 8px;border:none"><span>Team stats</span></div>${stats}</div>
       <div class="leaders"><div class="ph" style="padding:0 0 8px;border:none"><span>Leaders</span><span>${esc(a.team.abbreviation)} · ${esc(h.team.abbreviation)}</span></div>${leaders}</div></div>`;
+  fitNames($('feat'));
 }
 function wpHTML(a,h,ac,hc){
   const wp=summary?.winprobability; if(!wp||!wp.length)return '';

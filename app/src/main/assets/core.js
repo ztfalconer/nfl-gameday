@@ -177,6 +177,7 @@ function gameLegs(gm,A,H,lg,props){
    blended with the sportsbook's own (no-vig) probability where one exists. */
 const W_GAME=0.35, W_PROP=0.45;
 function calibrate(l){
+  if(l.pfull&&l.player&&l.pfull!==l.player)l.short=l.label.replace(l.pfull,l.player);
   l.model=l.p;
   if(l.fair!=null){const w=(l.type==='PLY'||l.type==='TD')?W_PROP:W_GAME;l.p=w*l.p+(1-w)*l.fair;l.edge=l.p-l.fair}
   else{l.p=0.8*l.p+0.2*0.5;l.edge=0}
@@ -212,14 +213,14 @@ function playerLegs(S,abbr,Opp,lg,gid){
       }
       if(!best)continue;
       const pe=Math.max(0.4,Math.min(0.92,(0.6*best.hit+0.4*best.hit5)*(1+oppF(M.opp))));
-      out.push({game:gid,type:'PLY',team:abbr,player:q.name,label:`${pname(q)} ${best.t}+ ${M.unit}`,price:null,p:pe,
+      out.push({game:gid,type:'PLY',team:abbr,player:q.name,pfull:pname(q),label:`${pname(q)} ${best.t}+ ${M.unit}`,price:null,p:pe,
         why:`Hit ${best.h} of ${vals.length} games, ${Math.round(best.hit5*100)}% last ${l5.length}`+(Opp?`; opp allows ${Math.round(Opp.def[M.opp])} ${M.opp} yds/g`:'')});
     }
     // anytime TD
     const tg=S.tdGames(q), rate=tg/pl, l5g=q.log.slice(-5).filter(Boolean), l5r=l5g.length?l5g.filter(x=>((x.rush?.td||0)+(x.rec?.td||0))>0).length/l5g.length:0;
     if(rate>=0.5&&pl>=5){
       const pe=Math.min(0.8,0.6*rate+0.4*l5r);
-      out.push({game:gid,type:'TD',team:abbr,player:q.name,label:`${pname(q)} anytime TD`,price:null,p:pe,
+      out.push({game:gid,type:'TD',team:abbr,player:q.name,pfull:pname(q),label:`${pname(q)} anytime TD`,price:null,p:pe,
         why:`Scored in ${tg} of ${pl} games, ${Math.round(l5r*100)}% last ${l5g.length}`});
     }
   }
@@ -227,7 +228,7 @@ function playerLegs(S,abbr,Opp,lg,gid){
 }
 
 /* ---------- player legs from real sportsbook prop lines ---------- */
-const pname=q=>q.full&&q.full.length<=16?q.full:q.name;
+const pname=q=>q.full||q.name;
 const norm=s=>String(s||'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv|v)\b\.?/g,'').replace(/[^a-z]/g,'');
 const PROPMAP={player_pass_yds:['pass','yds','pass yds','pass'],player_rush_yds:['rush','yds','rush yds','rush'],
   player_reception_yds:['rec','yds','rec yds','pass'],player_receptions:['rec','rec','receptions','pass'],player_pass_tds:['pass','td','pass TD','pass']};
@@ -242,7 +243,7 @@ function propLegs(S,abbr,Opp,lg,gid,props){
       const pl=S.played(q); if(pl<4||pr.yes==null)continue;
       const l5g=q.log.slice(-5).filter(Boolean),l5r=l5g.length?l5g.filter(x=>((x.rush?.td||0)+(x.rec?.td||0))>0).length/l5g.length:0;
       const pe=Math.min(0.85,0.6*S.tdGames(q)/pl+0.4*l5r);
-      out.push({game:gid,type:'TD',team:abbr,player:q.name,label:`${pname(q)} anytime TD`,price:pr.yes,p:pe,fair:impl(pr.yes)*0.93,
+      out.push({game:gid,type:'TD',team:abbr,player:q.name,pfull:pname(q),label:`${pname(q)} anytime TD`,price:pr.yes,p:pe,fair:impl(pr.yes)*0.93,
         why:`Scored in ${S.tdGames(q)} of ${pl} games, ${Math.round(l5r*100)}% last ${l5g.length} · ${pr.book}`});
       continue;
     }
@@ -255,7 +256,7 @@ function propLegs(S,abbr,Opp,lg,gid,props){
     const fo=io/(io+iu);
     const over=po-fo>=(1-po)-(1-fo);
     const pe=over?po:1-po;
-    out.push({game:gid,type:'PLY',team:abbr,player:q.name,label:`${pname(q)} ${over?'over':'under'} ${pr.point} ${M[2]}`,price:over?pr.over:pr.under,p:pe,fair:over?fo:1-fo,
+    out.push({game:gid,type:'PLY',team:abbr,player:q.name,pfull:pname(q),label:`${pname(q)} ${over?'over':'under'} ${pr.point} ${M[2]}`,price:over?pr.over:pr.under,p:pe,fair:over?fo:1-fo,
       why:`${over?'Over':'Under'} in ${over?ho:vals.length-ho} of ${vals.length} games (avg ${st.per(M[1]).toFixed(1)}) · ${pr.book}`});
   }
   return out;

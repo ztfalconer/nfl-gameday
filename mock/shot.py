@@ -67,7 +67,8 @@ summary={'boxscore':{'teams':[
 
 
 def cat(name,labels,rows,totals=None):
-    return {'name':name,'labels':labels,'totals':totals,'athletes':[{'athlete':{'shortName':n,'jersey':j},'stats':st} for n,j,st in rows]}
+    FULL={'A. St. Brown':'Amon-Ra St. Brown','J. Goff':'Jared Goff','J. Gibbs':'Jahmyr Gibbs','D. Montgomery':'David Montgomery','S. LaPorta':'Sam LaPorta','J. Williams':'Jameson Williams','K. Raymond':'Kalif Raymond','J. Campbell':'Jack Campbell','A. Hutchinson':'Aidan Hutchinson','B. Branch':'Brian Branch','K. Joseph':'Kerby Joseph','A. Anzalone':'Alex Anzalone','J. Bates':'Jake Bates'}
+    return {'name':name,'labels':labels,'totals':totals,'athletes':[{'athlete':{'shortName':n,'displayName':FULL.get(n,n),'jersey':j},'stats':st} for n,j,st in rows]}
 det_players={'team':{'id':'8'},'statistics':[
  cat('passing',["C/ATT","YDS","AVG","TD","INT","SACKS","QBR","RTG"],[('J. Goff','16',["19/26","241","9.3","2","0","1-6","78.4","128.7"])],["19/26","241","9.3","2","0","1-6","",""]),
  cat('rushing',["CAR","YDS","AVG","TD","LONG"],[('J. Gibbs','26',["15","77","5.1","1","22"]),('D. Montgomery','5',["9","31","3.4","0","8"]),('J. Goff','16',["2","3","1.5","0","3"])],["26","111","4.3","1","22"]),
