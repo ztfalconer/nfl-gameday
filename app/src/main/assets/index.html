@@ -21,7 +21,7 @@ header{position:relative;display:flex;align-items:center;gap:22px;border-bottom:
 .brand{font-size:40px;font-weight:800;letter-spacing:2px}
 .brand b{color:var(--gold)}
 .week{font-size:26px;color:var(--dim);font-weight:600;letter-spacing:1px;text-transform:uppercase}
-.counts{margin-left:auto;display:flex;gap:26px;font-size:24px;color:var(--dim);font-weight:600}
+.counts{margin-left:auto;display:flex;gap:20px;font-size:24px;color:var(--dim);font-weight:600}
 .counts span b{color:var(--txt);font-size:28px;margin-right:6px}
 .counts .lv b{color:var(--live)}
 .clock{font-size:34px;font-weight:700;min-width:170px;text-align:right}
@@ -161,7 +161,12 @@ footer{padding:8px 0 10px}
 .ch.feat{background:#1a2438;border-color:#2f3d58}
 .ch.foc{outline:3px solid var(--gold);outline-offset:-2px;background:#232f47}
 .ch .rz{color:var(--red);font-weight:700}
-header .bld{position:absolute;right:0;bottom:-24px;font-size:13px;color:var(--mute);letter-spacing:1px}
+.week,.counts span,.clock{white-space:nowrap;flex:none}
+.counts{flex:none!important}
+.upd{flex:1;min-width:0;overflow:hidden;margin-left:6px;padding-left:22px;border-left:2px solid var(--line);line-height:1.25;white-space:nowrap}
+.upd .cur{font-size:18px;color:var(--mute);letter-spacing:1px}
+.upd.new .t{font-size:18px;color:var(--gold);font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.upd.new .u{font-size:19px;color:var(--txt);font-weight:700;letter-spacing:.3px}
 header .logo{height:64px;width:384px;image-rendering:pixelated;flex:none}
 
 /* season screen */
@@ -212,9 +217,9 @@ body.season main{grid-template-columns:1fr}
   <header>
     <img class="logo" src="falcons-nest.png" alt="The Falcons Nest Sportsbook">
     <div class="week" id="week"></div>
+    <div class="upd" id="appver"><span class="cur">App build __BUILD__</span></div>
     <div class="counts" id="counts"></div>
     <div class="clock num" id="clock"></div>
-    <div class="bld">b__BUILD__</div>
   </header>
   <main>
     <section class="panel" id="feat"><div class="none">Loading…</div></section>
@@ -291,7 +296,7 @@ function rotate(){
 /* ---------- render: header ---------- */
 function renderHeader(){
   const w=board.week?.number, lbl=board.season?.type===3?'Postseason':(board.season?.type===1?'Preseason':'Week '+w);
-  $('week').textContent='NFL · '+lbl+' · '+(board.season?.year||'');
+  $('week').textContent=lbl;
   const n={in:0,pre:0,post:0};events.forEach(e=>n[state(e)]++);
   $('counts').innerHTML=`<span class="lv"><b>${n.in}</b>${n.in?'<i class="dot"></i>':''}Live</span><span><b>${n.post}</b>Final</span><span><b>${n.pre}</b>Upcoming</span>`;
   $('upd').textContent='Updated '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
@@ -454,6 +459,21 @@ function autoPage(){ // when idle, page through the chips so every score comes a
 }
 function focusIdle(){clearTimeout(focT);focT=setTimeout(()=>{focIdx=-1;renderStrip()},10000)}
 function feature(id){closeSeason();featId=id;view=0;summary=null;renderGrid();renderStrip();loadSummary()}
+
+/* ---------- app updates: show the download link for a newer build ---------- */
+const BUILD=parseInt('__BUILD__')||0;
+async function checkUpdate(){
+  try{
+    const r=await getJSON('https://api.github.com/repos/ztfalconer/nfl-gameday/releases/latest');
+    const m=/build\s+(\d+)/i.exec(r.name||''); const latest=m?+m[1]:0;
+    const el=$('appver');
+    if(BUILD&&latest>BUILD){
+      el.className='upd new';
+      el.innerHTML=`<div class="t">Update ready · build ${latest} <span style="color:var(--mute);font-weight:400">(you have ${BUILD})</span></div><div class="u">github.com/ztfalconer/nfl-gameday/releases/download/b${latest}/nfl-gameday.apk</div>`;
+    }else{el.className='upd';el.innerHTML=`<span class="cur">App build ${BUILD||'dev'} · up to date</span>`}
+  }catch(err){}
+}
+checkUpdate();setInterval(checkUpdate,30*60000);
 
 /* ---------- remote control ---------- */
 // called by the app for the remote's Back button; true = handled here

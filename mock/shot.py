@@ -127,6 +127,7 @@ with sync_playwright() as p:
     def route(r):
         u = r.request.url
         if 'scoreboard' in u: return r.fulfill(json=scoreboard)
+        if 'api.github.com' in u: return r.fulfill(json={'name':'NFL Gameday (build 8)'})
         if '/teams/8/schedule' in u: return r.fulfill(json=sched)
         m2=re.search(r'summary\?event=(s\d+)',u)
         if m2: return r.fulfill(json=season_sum[m2.group(1)])
