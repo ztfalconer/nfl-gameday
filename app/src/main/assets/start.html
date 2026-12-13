@@ -28,6 +28,7 @@ body{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color
   </div>
   <div class="foot" id="foot"></div>
 </div>
+<script src="web.js"></script>
 <script>
 const BUILD=parseInt('__BUILD__')||0;
 function fit(){const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,s=Math.min(W/1920,H/1080),st=document.getElementById('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}

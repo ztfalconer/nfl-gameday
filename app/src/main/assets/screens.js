@@ -321,6 +321,7 @@ async function show(kind,arg,hint){
   window.fitNames&&fitNames(el());
 }
 window.Screens={
+  pickLeg(i){if(cur?.kind!=='match'||!cur.legs?.[i])return;const back={...cur,sel:i};show('detail',cur.legs[i],'');cur.back=back},
   data:()=>data,
   show,
   close(){cur=null;document.body.classList.remove('season');delete document.body.dataset.screen},

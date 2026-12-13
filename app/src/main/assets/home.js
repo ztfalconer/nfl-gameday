@@ -94,6 +94,7 @@ function backFromApp(){
   if(returnTo&&Screens.isOpen()){const r=returnTo;returnTo=null;Screens.close();level=r;open();return true}
   returnTo=null;Screens.close();level='menu';open();return true;
 }
-window.Home={open,close,isOpen,key,back,backFromApp,render,clearReturn:()=>{returnTo=null},hasReturn:()=>!!returnTo};
+function pick(i){if(i>=0&&i<count()){foc[level]=i;choose()}}
+window.Home={pick,open,close,isOpen,key,back,backFromApp,render,clearReturn:()=>{returnTo=null},hasReturn:()=>!!returnTo};
 setInterval(()=>{if(isOpen())render()},30000);
 })();

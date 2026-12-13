@@ -14,7 +14,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with: { gradle-version: '8.9' }
       - name: Stamp build number
-        run: sed -i "s/__BUILD__/${{ github.run_number }}/g" app/src/main/assets/index.html app/src/main/assets/start.html
+        run: sed -i "s/__BUILD__/${{ github.run_number }}/g" app/src/main/assets/index.html app/src/main/assets/start.html app/src/main/assets/cbb.html
       - name: Build
         run: |
           set -o pipefail
@@ -44,7 +44,9 @@ jobs:
           mkdir -p site && cp nfl-gameday.apk site/fn.apk
           echo "${{ github.run_number }}" > site/version.txt
           touch site/.nojekyll
-          printf '<!doctype html><meta charset="utf-8"><title>Falcons Nest Sportsbook</title><p style="font:24px sans-serif">Build ${{ github.run_number }} &middot; <a href="fn.apk">Download fn.apk</a></p>' > site/index.html
+          # web version for PC and phone: the same pages the app uses, served at /app/
+          mkdir -p site/app && cp -r app/src/main/assets/. site/app/
+          printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=app/start.html"><title>Falcons Nest Sportsbook</title><body style="background:#05070c;color:#e9eef6;font:20px sans-serif"><p><a style="color:#ffc93c" href="app/start.html">Open Falcons Nest Sportsbook</a> &middot; <a style="color:#8794a8" href="fn.apk">Fire TV app (build ${{ github.run_number }})</a></p>' > site/index.html
           cd site && git init -q -b site
           git config user.name "nfl-gameday build" && git config user.email "actions@users.noreply.github.com"
           git add -A && git commit -qm "build ${{ github.run_number }}"

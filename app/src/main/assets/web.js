@@ -1,0 +1,53 @@
+/* Browser (PC / phone) controls. Inactive inside the Fire TV app, which loads pages from file://.
+   Taps and clicks drive the same controls as the remote, so every screen behaves the same way. */
+(function(){
+if(!/^https?:$/.test(location.protocol))return;
+const H=document.documentElement; H.classList.add('web');
+const key=k=>dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));
+const page=/cbb\.html/.test(location.pathname)?'cbb':/start\.html|\/app\/?$/.test(location.pathname)?'start':'nfl';
+const idx=el=>[...el.parentElement.children].indexOf(el);
+
+/* toolbar: Back · ▲ · ▼ · Home (sits in the empty middle of the header) */
+const css=document.createElement('style');
+css.textContent=`html.web .upd,html.web #upd.upd{visibility:hidden}
+#webbar{position:absolute;top:20px;left:${page==='start'?1480:page==='cbb'?1050:600}px;display:flex;gap:10px;z-index:50}
+#webbar button{font-family:inherit;font-size:20px;font-weight:700;line-height:1;color:#e9eef6;background:#111826;border:1px solid #1d2636;border-radius:10px;padding:9px 13px;cursor:pointer;letter-spacing:1px}
+#webbar button:hover{border-color:#ffc93c;color:#ffc93c}
+html.web .ch,html.web .ht,html.web .tt,html.web .gt,html.web .t,html.web .leg{cursor:pointer}
+#webrot{display:none;position:fixed;left:0;right:0;bottom:0;padding:14px;text-align:center;font:600 15px sans-serif;color:#8794a8;background:#05070c}
+@media (orientation:portrait) and (max-width:900px){#webrot{display:block}}`;
+document.head.appendChild(css);
+addEventListener('DOMContentLoaded',()=>{
+  const st=document.getElementById('stage')||document.body;
+  const bar=document.createElement('div');bar.id='webbar';
+  const B=(t,f,title)=>{const b=document.createElement('button');b.textContent=t;b.title=title;b.onclick=e=>{e.stopPropagation();f()};bar.appendChild(b)};
+  if(page!=='start'){
+    B('◀ Back',()=>key('Escape'),'Back (Esc)');
+    if(page==='nfl')B('▲',()=>key('ArrowUp'),'Previous view (↑)');
+    B('▼',()=>key('ArrowDown'),'Next view (↓)');
+    if(page==='nfl')B('☰ Menu',()=>window.toggleSeason&&toggleSeason(),'Menu');
+    B('Sports',()=>{location.href='start.html'},'Pick a sport');
+  }
+  st.appendChild(bar);
+  const rot=document.createElement('div');rot.id='webrot';rot.textContent='Turn your phone sideways for the full board · pinch to zoom';document.body.appendChild(rot);
+});
+
+/* direct taps */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('.ch,.ht,.tt,.gt,.t,.leg');if(!t)return;
+  if(page==='start'&&t.classList.contains('t')){key(idx(t)===0?'ArrowLeft':'ArrowRight');key('Enter');return}
+  if(t.classList.contains('ch')&&t.closest('#strip')){focIdx=idx(t);key('Enter');return}
+  if(page==='nfl'&&window.Home&&Home.isOpen()&&/\b(ht|tt|gt)\b/.test(t.className)){Home.pick(idx(t));return}
+  if(page==='nfl'&&t.classList.contains('leg')&&Screens.current()?.kind==='match'&&t.closest('.legs')){Screens.pickLeg(idx(t));return}
+});
+
+/* swipes on phones: up/down = next/previous view, right = back */
+let sx=0,sy=0,st0=0;
+addEventListener('touchstart',e=>{const p=e.touches[0];sx=p.clientX;sy=p.clientY;st0=Date.now()},{passive:true});
+addEventListener('touchend',e=>{
+  if(e.touches.length||Date.now()-st0>600)return;
+  const p=e.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy;
+  if(Math.abs(dy)>60&&Math.abs(dy)>2*Math.abs(dx)&&page!=='start')key(dy<0?'ArrowDown':'ArrowUp');
+  else if(dx>90&&Math.abs(dx)>2*Math.abs(dy))key('Escape');
+},{passive:true});
+})();

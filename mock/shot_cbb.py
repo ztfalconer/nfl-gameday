@@ -11,7 +11,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1920,'height':1080})
     def route(r):
         u=r.request.url
-        if u.startswith('file:'): return r.continue_()
+        if u.startswith('file:') or u.startswith('http://127.0.0.1'): return r.continue_()
         if 'mens-college-basketball/scoreboard' in u: return r.fulfill(body=(P/'sb-all.json').read_text(),content_type='application/json')
         m=re.search(r'summary\?event=(\d+)',u)
         if m: return r.fulfill(body=sums.get(states.get(m.group(1),'post'),'{}'),content_type='application/json')
@@ -23,7 +23,7 @@ with sync_playwright() as p:
     pg.route('**/*',route)
     pg.on('pageerror',lambda e:print('pageerror:',e))
     pg.on('console',lambda m:print('console:',m.text) if m.type=='error' else None)
-    pg.goto((A/page).as_uri()); pg.wait_for_timeout(1800)
+    pg.goto(('http://127.0.0.1:8765/'+page) if __import__('os').environ.get('WEB') else (A/page).as_uri()); pg.wait_for_timeout(1800)
     for k in keys: pg.keyboard.press(k); pg.wait_for_timeout(500)
     pg.screenshot(path=out); b.close()
 print(out)
