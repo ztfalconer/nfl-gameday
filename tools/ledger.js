@@ -17,10 +17,10 @@ function newPredictions(existingIds,legs,{now,kickoff,model,season}){
   for(const l of legs){
     if(!l.rule)continue;
     const ko=kickoff[l.game]; if(!ko||now>=+new Date(ko))continue;  // never after kickoff
-    const key=keyOf(l,model), id=idOf(key);
+    const mv=l.v||model, key=keyOf(l,mv), id=idOf(key);
     if(existingIds.has(id))continue;                                 // first forecast is kept; later ones are not written
     existingIds.add(id);
-    out.push({id,key,model,config:CONFIG_VERSION,ts:new Date(now).toISOString(),season,gid:l.game,kickoff:ko,
+    out.push({id,key,model:mv,config:CONFIG_VERSION,ts:new Date(now).toISOString(),season,gid:l.game,kickoff:ko,
       market:l.type,team:l.team||null,pid:l.pid||null,player:l.pfull||l.player||null,stat:l.rule.stat,kind:l.rule.kind,line:l.rule.line,
       p:l.p,pRaw:l.model??l.p,pPush:l.push||0,fairMarket:l.fair??null,price:l.price??null,ev:l.ev??null,evShown:!!l.evShow,
       legKind:l.kind,mean:l.mean??null,median:l.median??null,sd:l.sd??null,quality:l.quality||null,label:l.label});

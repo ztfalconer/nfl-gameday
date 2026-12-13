@@ -187,5 +187,11 @@ for(const [mk,key] of [['spread','cover'],['total','over'],['moneyline','winner'
   const a=H[live]?.[key], b=H.market?.[key];
   if(a&&a.n>=300&&a.ece<=0.03&&b&&b.n>=300&&a.brier<=b.brier)validated.push(mk);
 }
-fs.writeFileSync(path.join(DIR,'backtest','validation.json'),JSON.stringify({generated:out.generated,liveModel:live,validatedMarkets:validated,rule:'holdout n>=300, ECE<=0.03, Brier <= no-vig market'},null,1));
-console.log(md);console.log('validated markets:',validated);
+/* per-market model choice: V2 is used for a market only if it beats V1 on BOTH the tuning seasons and the untouched holdout */
+const T=out.results.tuning||{};
+const better=(k,lowerKey)=>{const h2=H.v2?.[k],h1=H.v1?.[k]||H.baseline?.[k],t2=T.v2?.[k],t1=T.v1?.[k]||T.baseline?.[k];
+  return !!(h2&&h1&&t2&&t1&&h2[lowerKey]<h1[lowerKey]&&t2[lowerKey]<t1[lowerKey])};
+const activeModel={margin:better('margin','mae')?'v2':'v1',winner:better('winner','brier')?'v2':'v1',spread:better('cover','brier')?'v2':'v1',total:better('total','mae')&&better('over','brier')?'v2':'v1',
+  rushYds:better('rushYds','brier')?'v2':'v1',recYds:better('recYds','brier')?'v2':'v1',rec:better('rec','brier')?'v2':'v1',passYds:better('passYds','brier')?'v2':'v1',anytimeTD:better('anytimeTD','brier')?'v2':'v1'};
+fs.writeFileSync(path.join(DIR,'backtest','validation.json'),JSON.stringify({generated:out.generated,liveModel:live,validatedMarkets:validated,rule:'holdout n>=300, ECE<=0.03, Brier <= no-vig market',activeModel,activeRule:'V2 only where it beats V1 on tuning AND holdout',v2config:chosen},null,1));
+console.log(md);console.log('validated markets:',validated,'active models:',JSON.stringify(activeModel));

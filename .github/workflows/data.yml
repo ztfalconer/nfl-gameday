@@ -25,9 +25,13 @@ jobs:
           if git fetch -q --depth=1 origin data; then
             for f in cache.json data.json; do git show FETCH_HEAD:$f > data-out/$f 2>/dev/null || rm -f data-out/$f; done
           fi
+      - name: Stored history for Model V2 (games + backtest only)
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse --branch history "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" history-out && cd history-out && git sparse-checkout set games backtest || echo "no history yet"
       - name: Build data.json
         env:
           LEDGER_OUT: ${{ github.workspace }}/ledger-in.json
+          HISTORY_DIR: ${{ github.workspace }}/history-out
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: node tools/build-data.js data-out
       - name: Check out the ledger branch

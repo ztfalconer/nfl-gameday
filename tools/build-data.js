@@ -5,6 +5,7 @@
    Optional env ODDS_API_KEY: pulls real player prop lines (The Odds API) once per game day. */
 const fs=require('fs'), path=require('path');
 const Core=require('../app/src/main/assets/core.js');
+const Live=require('./lib/v2-live.js');
 const ESPN='https://site.api.espn.com/apis/site/v2/sports/football/nfl';
 const ODDS='https://api.the-odds-api.com/v4/sports/americanfootball_nfl';
 const DIR=process.argv[2]||'data-out';
@@ -78,6 +79,10 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
   for(const g of Object.values(cache.games))for(const [tid,r] of Object.entries(g.recs))if(byId[tid])byId[tid].games.push(r);
   Object.values(teams).forEach(t=>t.games.sort((a,b)=>new Date(a.date)-new Date(b.date)));
   const seasons={};Object.values(teams).forEach(t=>seasons[t.abbr]=Core.season(t.games));
+  // Model V2: fitted on the stored 2021-present history; used only for markets the backtest promoted
+  let V2fit=null,HIST=null,active={};
+  try{HIST=Live.load(process.env.HISTORY_DIR);if(HIST&&HIST.recs.length){V2fit=Live.fitLive(HIST,year,week);active=HIST.validation?.activeModel||{}}}catch(e){warn('V2 unavailable: '+e.message)}
+  status.v2={loaded:!!V2fit,active,historyGames:HIST?HIST.recs.length/2:0};note(V2fit?`V2 fitted on ${HIST.recs.length/2} games; active: ${JSON.stringify(active)}`:'V2 not loaded (no history); V1 only');
   const lg=Core.league(seasons);
 
   // ---- slate: games not started yet in the next 7 days
@@ -104,7 +109,9 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
     const c=ev.competitions[0];
     const H=c.competitors.find(x=>x.homeAway==='home').team, A=c.competitors.find(x=>x.homeAway==='away').team;
     let odds=null;
-    try{const s=await J(`${ESPN}/summary?event=${ev.id}`);const pc=(s.pickcenter||[]).find(p=>p.details)||s.pickcenter?.[0];odds=Core.parseOdds(pc,H.abbreviation,A.abbreviation)}catch(e){}
+    let injuries={};
+    try{const s=await J(`${ESPN}/summary?event=${ev.id}`);const pc=(s.pickcenter||[]).find(p=>p.details)||s.pickcenter?.[0];odds=Core.parseOdds(pc,H.abbreviation,A.abbreviation);
+      for(const t of s.injuries||[])injuries[t.team?.abbreviation]=(t.injuries||[]).map(i=>({id:i.athlete?.id,status:i.status}))}catch(e){}
     if(!odds||odds.homeLine==null)odds=Core.parseOdds(c.odds?.[0],H.abbreviation,A.abbreviation)||odds;
     const gm={id:ev.id,date:ev.date,away:A.abbreviation,home:H.abbreviation,net:c.broadcasts?.[0]?.names?.[0]||'',odds};
     const SA=seasons[gm.away],SH=seasons[gm.home];
@@ -127,6 +134,15 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
     }
     gm.propsSource=props&&props.length?'book':'estimate';
     gm.legs=gm.proj?Core.gameLegs(gm,SA,SH,lg,props):[];
+    gm.v1legs=gm.legs.slice();
+    if(V2fit&&gm.proj){
+      try{
+        gm.neutral=!!c.neutralSite;
+        if(active.total==='v2'){const g2=Live.applyTotals(V2fit,gm,gm.legs);if(g2){gm.proj.total=g2.total;gm.proj.home=(g2.total+gm.proj.margin)/2;gm.proj.away=(g2.total-gm.proj.margin)/2;gm.proj.totalModel='v2'}}
+        const v2p=[...Live.playerLegs(V2fit,HIST,gm,gm.away,gm.home,false,injuries[gm.away],active),...Live.playerLegs(V2fit,HIST,gm,gm.home,gm.away,true,injuries[gm.home],active)];
+        if(v2p.length){gm.legs=[...gm.legs.filter(l=>l.type!=='PLY'&&l.type!=='TD'),...v2p];gm.playerModel='v2'}
+      }catch(e){warn('V2 legs '+gm.away+'@'+gm.home+': '+e.message)}
+    }
     return gm;
   });
 
@@ -140,9 +156,9 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
   slate.forEach(g=>{if(!g)return;g.legs.forEach(l=>{l.evShow=l.kind==='market'&&l.ev!=null&&validated.has(mkt(l))});
     g.top={};for(const m of Object.keys(Core.SORTS))g.top[m]=Core.topLegs(g.legs,8,m)});
   const dayLegs=dayGames.flatMap(g=>g.legs);
-  if(process.env.LEDGER_OUT)fs.writeFileSync(process.env.LEDGER_OUT,JSON.stringify({model:'v1',season:year,legs:slate.filter(Boolean).flatMap(g=>g.legs),kickoff:Object.fromEntries(slate.filter(Boolean).map(g=>[g.id,g.date]))}));
+  if(process.env.LEDGER_OUT)fs.writeFileSync(process.env.LEDGER_OUT,JSON.stringify({model:'v1',season:year,legs:slate.filter(Boolean).flatMap(g=>[...g.legs,...(g.v1legs||[]).filter(l=>!g.legs.includes(l))]),kickoff:Object.fromEntries(slate.filter(Boolean).map(g=>[g.id,g.date]))}));
   const pls=Core.parlays(dayLegs,{fav:FAV});
-  slate.forEach(g=>{if(g)delete g.legs});
+  slate.forEach(g=>{if(g){delete g.legs;delete g.v1legs}});
 
   // trim team payloads: drop helper fields added by season()
   const outTeams={};
