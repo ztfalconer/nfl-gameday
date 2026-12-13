@@ -39,3 +39,13 @@ jobs:
           name: NFL Gameday (build ${{ github.run_number }})
           files: nfl-gameday.apk
           make_latest: true
+      - name: Publish the short link (GitHub Pages, branch "site")
+        run: |
+          mkdir -p site && cp nfl-gameday.apk site/fn.apk
+          echo "${{ github.run_number }}" > site/version.txt
+          touch site/.nojekyll
+          printf '<!doctype html><meta charset="utf-8"><title>Falcons Nest Sportsbook</title><p style="font:24px sans-serif">Build ${{ github.run_number }} &middot; <a href="fn.apk">Download fn.apk</a></p>' > site/index.html
+          cd site && git init -q -b site
+          git config user.name "nfl-gameday build" && git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -qm "build ${{ github.run_number }}"
+          git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" site

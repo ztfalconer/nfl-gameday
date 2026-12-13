@@ -561,7 +561,7 @@ async function checkUpdate(){
     const el=$('appver');
     if(BUILD&&latest>BUILD){
       el.className='upd new';
-      el.innerHTML=`<div class="t">Update ready · build ${latest} <span style="color:var(--mute);font-weight:400">(you have ${BUILD})</span></div><div class="u">github.com/ztfalconer/nfl-gameday/releases/download/b${latest}/nfl-gameday.apk</div>`;
+      el.innerHTML=`<div class="t">Update ready · build ${latest} <span style="color:var(--mute);font-weight:400">(you have ${BUILD})</span></div><div class="u">ztfalconer.github.io/nfl-gameday/fn.apk</div>`;
     }else{el.className='upd';el.innerHTML=`<span class="cur">App build ${BUILD||'dev'} · up to date</span>`}
   }catch(err){}
 }
