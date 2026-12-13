@@ -16,10 +16,15 @@ Rollback point: git tag `model-v1-checkpoint` (state before any V2 work).
 | 1 | Remove "Safest" label; no multiplied same-game prices | Done; same-game combinations removed until Phase 4 |
 | 1 | EV shown only for validated markets | Done (`validation.json` -> `validatedMarkets`; empty until backtests validate a market) |
 | 1 | Automated tests | Done: `tests/odds.test.js`, `tests/core-v1.test.js` (26 passing); run on every push and before every data run |
-| 2 | Historical store (current + 5 prior seasons) | Not started |
-| 2 | Immutable forecast ledger + settlement | Not started |
-| 2 | Walk-forward backtest (V1 / baseline / V2) | Not started |
-| 3 | V2 team ratings, player opportunity model, recency weights, distributions, calibration | Not started |
+| 2 | Historical store 2021-2026 (raw trimmed summaries + derived records, correction log) | Done: `tools/history.js`, `history` branch, every 6 h; 1,698 games |
+| 2 | Immutable forecast ledger + settlement | Done: `tools/ledger.js`, `ledger` branch; snapshot before kickoff (both models), settlement every 6 h with correction audit; tested |
+| 2 | Walk-forward backtest (baseline / V1 / V2 / market) | Done: `tools/backtest.js`; tuning 2021-24, untouched holdout 2025-26; results in `history:backtest/` |
+| 3 | V2 team ratings (opponent-adjusted weighted ridge: points, plays, pass share w/ game script; HFA estimated) | Done; HFA estimate ~1.3 pts |
+| 3 | V2 player opportunity model (share x efficiency, NB counts, binomial catches/completions, compound yards, Poisson TD) | Done |
+| 3 | Recency half-lives tuned (3/5/8/12) on tuning seasons only | Done: rush 3, rec 5, pass 5; team 12 weeks, ridge 6 |
+| 3 | Empirical residual distributions for margin/total | Done (from tuning seasons) |
+| 3 | Per-market promotion (V2 only where it beats V1 on tuning AND holdout) | Done: V2 live for totals + all player markets; V1 kept for margin/winner/spread |
+| 3 | Isotonic/logistic calibration | Not started (V2 player ECE already 0.010-0.019 except pass yds 0.073) |
 | 4 | Joint simulation, same-game probabilities, uncertainty | Not started |
 | 5 | Scenario stress test, Why-this-projection, live reforecast, performance dashboard | Not started |
 
@@ -69,5 +74,25 @@ Seasons sampled: 2021, 2023, 2025, 2026 (week 5 completed games) + one upcoming 
 | EPA, snap %, routes, pressure rate | Unavailable (not calculated) | - |
 | ESPN FPI predictor | Upcoming games only (`predictor`) | summary |
 
+## Backtest results (holdout 2025-26, weeks 3+, lower is better)
+| Market | baseline | V1 | V2 | market (no-vig, where recorded) |
+|---|---|---|---|---|
+| Rush-yd milestones Brier (n 6,804) | 0.128 | 0.202 | **0.116** (ECE 0.019) | n/a |
+| Rec-yd milestones Brier (n 14,745) | 0.129 | 0.204 | **0.115** (ECE 0.010) | n/a |
+| Receptions Brier (n 14,745) | 0.136 | 0.203 | **0.124** (ECE 0.015) | n/a |
+| Pass-yd milestones Brier (n ~2,050) | 0.220 | 0.232 | **0.218** (ECE 0.073) | n/a |
+| Anytime TD Brier (n ~6,900) | 0.163 | 0.162 | **0.152** (ECE 0.013) | n/a |
+| Game total MAE (n 411) | 11.08 | 11.10 | **10.63** | 10.41 (n 264) |
+| Game margin MAE (n 411) | 10.22 | **9.98** | 10.08 | 9.35 (n 263) |
+| Winner Brier | 0.227 | **0.220** | 0.225 | 0.212 |
+| Spread cover Brier (n 259) | - | 0.257 | 0.267 | **0.250** |
+| Over/under Brier (n 264) | - | 0.284 | 0.266 | **0.250** |
+Neither model beats the no-vig market on spreads/totals, so no market is "validated" and EV/value tags stay hidden.
+No betting ROI is reported: historical prices are intermittent and their timing is not verified.
+
 ## Known issues / next steps
-- Phase 2 next: ingest 2021-2026 into a `history` branch (raw summaries trimmed + derived records separate), forecast ledger, settlement, walk-forward backtest.
+- Phase 4: joint game simulation (shared pace/script/volume draws) to restore same-game combinations with joint probabilities and simulation error bars; percentiles per projection come from the analytic distributions today.
+- Phase 5: detail screens (Why this projection, Scenario stress test, Live probability tracker, Model performance, Methodology) in the existing style, reached from the matchup page; live in-game reforecast.
+- Pass-yard calibration (ECE 0.073) and V2 margin need work before promotion; try isotonic calibration on tuning seasons.
+- Historical player positions unavailable (usage-based groups only); red-zone/goal-line player shares need play-text parsing (not done).
+- Revert to V1: set every key in `activeModel` to v1 (or delete `history:backtest/validation.json`); app code for V1 is unchanged. Full rollback: tag `model-v1-checkpoint`.

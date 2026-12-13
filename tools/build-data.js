@@ -1,4 +1,4 @@
-/* Builds data.json for the TV app: every team's season (from ESPN box scores),
+/* Builds data.json for the TV app (V1 + V2 per backtest promotion): every team's season (from ESPN box scores),
    the upcoming slate with odds and projections, and suggested parlays.
    Usage: node tools/build-data.js <data-dir>
    <data-dir> holds the previous run's cache.json; data.json, cache.json and status.json are written there.
