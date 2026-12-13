@@ -60,11 +60,24 @@ public class MainActivity extends Activity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         // Remote OK / center button -> Enter for the page (pin/unpin the featured game)
+        // Menu (≡) button -> Lions season screen
+        if (e.getKeyCode() == KeyEvent.KEYCODE_MENU) {
+            if (e.getAction() == KeyEvent.ACTION_UP) web.evaluateJavascript("window.toggleSeason&&toggleSeason()", null);
+            return true;
+        }
         if (e.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER) {
             web.dispatchKeyEvent(new KeyEvent(e.getAction(), KeyEvent.KEYCODE_ENTER));
             return true;
         }
         return super.dispatchKeyEvent(e);
+    }
+
+    @Override
+    public void onBackPressed() {
+        // Let the page close the season screen or clear the highlight first
+        web.evaluateJavascript("window.handleBack?handleBack():false", r -> {
+            if (!"true".equals(r)) MainActivity.super.onBackPressed();
+        });
     }
 
     @Override

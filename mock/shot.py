@@ -78,6 +78,43 @@ det_players={'team':{'id':'8'},'statistics':[
 ]}
 summary['boxscore']['players']=[det_players]
 
+
+import random
+random.seed(7)
+OPPS=['GB','CHI','MIN','TB','KC','BAL','DAL','SEA','LAR','PHI','NO','HOU','CHI']
+sched={'events':[]}; season_sum={}
+DET_P=[('J. Goff','16','QB'),('J. Gibbs','26','RB'),('D. Montgomery','5','RB'),('A. St. Brown','14','WR'),('J. Williams','9','WR'),('S. LaPorta','87','TE'),('K. Raymond','4','WR'),('B. Wright','89','TE')]
+for i,o in enumerate(OPPS):
+    eid=f's{i+1}'; home=i%2==0
+    pf=random.choice([17,20,24,27,30,31,34,38,42,13]); pa=random.choice([10,14,17,20,21,24,27,28])
+    sched['events'].append({'id':eid,'date':f'2026-09-{7+i:02d}T17:00Z','week':{'number':i+1},'seasonType':{'type':2},
+      'competitions':[{'status':{'type':{'completed':True}},'competitors':[{'id':'8','team':{'id':'8'}},{'id':'99','team':{'id':'99'}}]}]})
+    def r(a,b): return random.randint(a,b)
+    goff=[f"{r(18,28)}/{r(28,38)}",str(r(190,340)),"0",str(r(0,3)),str(r(0,2))]
+    rec_rows=[]
+    for n,j,_ in DET_P[3:]:
+        base={'A. St. Brown':(6,90),'J. Williams':(4,65),'S. LaPorta':(4,50),'K. Raymond':(2,20),'B. Wright':(1,10)}[n]
+        if random.random()<.08 and n!='A. St. Brown': continue
+        rc=max(0,base[0]+r(-3,3)); y=max(0,base[1]+r(-40,50)); td=1 if random.random()<(.45 if n=='A. St. Brown' else .25) else 0
+        rec_rows.append({'athlete':{'id':n,'shortName':n,'jersey':j},'stats':[str(rc),str(y),"",str(td),str(r(8,45)),str(rc+r(0,4))]})
+    rush_rows=[]
+    for n,j,b in [('J. Gibbs','26',(15,85)),('D. Montgomery','5',(11,48)),('J. Goff','16',(2,4))]:
+        c=max(1,b[0]+r(-4,4)); y=max(0,b[1]+r(-35,45)); td=1 if random.random()<(.5 if n=='J. Gibbs' else .35 if n=='D. Montgomery' else .03) else 0
+        rush_rows.append({'athlete':{'id':n,'shortName':n,'jersey':j},'stats':[str(c),str(y),"",str(td),str(r(4,40))]})
+    dets=[{'athlete':{'id':n,'shortName':n,'jersey':j},'stats':[str(r(2,9)),str(r(1,6)),str(random.choice([0,0,0.5,1,1,2])) ,"0","0","0","0"]} for n,j in [('A. Hutchinson','97'),('J. Campbell','46'),('B. Branch','32'),('A. Anzalone','34'),('D. Reader','98')]]
+    tstats=lambda: [{'name':'totalYards','displayValue':str(r(280,460))},{'name':'netPassingYards','displayValue':str(r(180,320))},{'name':'rushingYards','displayValue':str(r(70,170))},{'name':'firstDowns','displayValue':str(r(16,28))},{'name':'thirdDownEff','displayValue':f"{r(3,8)}-{r(10,14)}"},{'name':'turnovers','displayValue':str(r(0,3))},{'name':'sacksYardsLost','displayValue':f"{r(0,4)}-{r(0,25)}"},{'name':'totalPenaltiesYards','displayValue':f"{r(3,9)}-{r(20,80)}"},{'name':'possessionTime','displayValue':f"{r(25,35)}:{r(10,59)}"}]
+    line=random.choice([-7.5,-6.5,-3,-2.5,-1,1.5,3])
+    season_sum[eid]={'header':{'competitions':[{'competitors':[{'id':'8','homeAway':'home' if home else 'away','score':str(pf),'team':{'abbreviation':'DET'}},{'id':'99','homeAway':'away' if home else 'home','score':str(pa),'team':{'abbreviation':o}}]}]},
+      'pickcenter':[{'details':f"DET {line}" if line<0 else f"{o} {-line}",'overUnder':random.choice([44.5,46.5,48.5,50.5,52.5])}],
+      'boxscore':{'teams':[{'team':{'id':'8'},'statistics':tstats()},{'team':{'id':'99'},'statistics':tstats()}],
+        'players':[{'team':{'id':'8'},'statistics':[
+          {'name':'passing','labels':["C/ATT","YDS","AVG","TD","INT","SACKS","QBR","RTG"],'athletes':[{'athlete':{'id':'J. Goff','shortName':'J. Goff','jersey':'16'},'stats':[goff[0],goff[1],"",goff[3],goff[4],"1-6","",""]}]},
+          {'name':'rushing','labels':["CAR","YDS","AVG","TD","LONG"],'athletes':rush_rows},
+          {'name':'receiving','labels':["REC","YDS","AVG","TD","LONG","TGTS"],'athletes':rec_rows},
+          {'name':'defensive','labels':["TOT","SOLO","SACKS","TFL","PD","QB HTS","TD"],'athletes':dets},
+          {'name':'interceptions','labels':["INT","YDS","TD"],'athletes':[{'athlete':{'id':'B. Branch','shortName':'B. Branch','jersey':'32'},'stats':["1","12","0"]}] if random.random()<.3 else []},
+          {'name':'kicking','labels':["FG","PCT","LONG","XP","PTS"],'athletes':[{'athlete':{'id':'J. Bates','shortName':'J. Bates','jersey':'39'},'stats':[f"{r(1,3)}/3","",str(r(30,55)),"3/3",str(r(6,12))]}]}]}]}}
+
 def logo_svg(abbr):
     c = T.get(abbr.upper(),('','', '444',''))[2]
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#{c}" stroke="#fff" stroke-width="4"/><text x="50" y="62" font-family="Arial" font-weight="bold" font-size="30" fill="#fff" text-anchor="middle">{abbr.upper()}</text></svg>'
@@ -90,6 +127,9 @@ with sync_playwright() as p:
     def route(r):
         u = r.request.url
         if 'scoreboard' in u: return r.fulfill(json=scoreboard)
+        if '/teams/8/schedule' in u: return r.fulfill(json=sched)
+        m2=re.search(r'summary\?event=(s\d+)',u)
+        if m2: return r.fulfill(json=season_sum[m2.group(1)])
         if 'summary' in u: return r.fulfill(json=summary)
         m = re.search(r'/nfl/500/(\w+)\.png', u)
         if m: return r.fulfill(body=logo_svg(m.group(1)), content_type='image/svg+xml')
@@ -99,5 +139,6 @@ with sync_playwright() as p:
     pg.on('console', lambda m: print('console:', m.text) if m.type in ('error','warning') else None)
     pg.on('pageerror', lambda e: print('pageerror:', e))
     pg.goto(html.as_uri()); pg.wait_for_timeout(1500)
+    if len(sys.argv)>3 and sys.argv[3]=='season': pg.evaluate('openSeason()'); pg.wait_for_timeout(2500)
     pg.screenshot(path=out); b.close()
 print(out)
