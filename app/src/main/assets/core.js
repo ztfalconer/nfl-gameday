@@ -204,7 +204,9 @@ function playerLegs(S,abbr,Opp,lg,gid){
       const vals=st.last.map(x=>x?(x[M.k]||0):null).filter(x=>x!==null);
       const l5=vals.slice(-5);
       let best=null;
+      const avgv=vals.reduce((x,y)=>x+y,0)/vals.length;
       for(const t of M.steps){
+        if(t<0.6*avgv)continue; // skip trivially low lines
         const hit=vals.filter(v=>v>=t).length/vals.length, hit5=l5.filter(v=>v>=t).length/l5.length;
         if(hit>=0.7&&hit5>=0.6)best={t,hit,hit5,h:vals.filter(v=>v>=t).length};
       }
