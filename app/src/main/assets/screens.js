@@ -123,6 +123,7 @@ function renderMatch(id,hint){
   const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
   const pc=odds?.homeLine!=null?C.Phi((P.margin+odds.homeLine)/13.5):null, po=odds?.ou!=null?C.Phi((P.total-odds.ou)/10.5):null;
   const favTxt=P.margin>=0?`${homeA} by ${f1(P.margin)}`:`${awayA} by ${f1(-P.margin)}`;
+  if(cur){cur.legs=legs;if(cur.sel!=null)cur.sel=Math.min(cur.sel,legs.length-1)}
   el().innerHTML=`
   <div class="mx panel">
     <div class="mh"><div class="mt"><img src="${logoOf(awayA)}" alt=""><b>${e(teamName(awayA))}</b><small>${A.W}-${A.L}${A.T?'-'+A.T:''} · away ${A.away.w}-${A.away.l}</small></div>
@@ -161,8 +162,8 @@ function renderMatch(id,hint){
   </div>
   <div class="ml panel">
     <div class="ph"><span>Best bets this game</span><span class="hint">${e(hint||'')}</span></div>
-    <div class="legs">${legs.length?legs.map(legRow).join(''):'<div class="none" style="font-size:22px">No lines posted yet</div>'}</div>
-    <div class="note" style="padding:8px 16px">Sorted ${({prob:'by probability',ev:'by estimated EV',disagree:'by gap vs market',uncertainty:'by certainty'})[SORT]} (OK to change) · "Milestone" = no sportsbook price · ESPN data</div>
+    <div class="legs">${legs.length?legs.map((l,i)=>legRow(l).replace('<div class="leg"',`<div class="leg${cur&&cur.sel===i?' sel':''}"`)).join(''):'<div class="none" style="font-size:22px">No lines posted yet</div>'}</div>
+    <div class="note" style="padding:8px 16px">Sorted ${({prob:'by probability',ev:'by estimated EV',disagree:'by gap vs market',uncertainty:'by certainty'})[SORT]} · ${cur&&cur.sel!=null?'▲▼ choose · OK details · ◀▶ sort':'OK to choose a bet'} · "Milestone" = no sportsbook price · ESPN data</div>
   </div>`;
 }
 
@@ -182,14 +183,123 @@ function renderParlays(){
         <div><small>Fair odds</small><b>${am(p.fair)}</b></div>
         ${better?'<div class="val big">Book pays more than fair</div>':''}</div></div>`}).join('');
   el().innerHTML=`<div class="pk">
-    <div class="ph pkh"><span>Suggested parlays · ${e(d.label==='today'?'today':'next 36 hours')} · ${games.length} games</span><span>${book?'Sportsbook player lines':'Player legs are stat milestones (check your book’s line)'} · updated ${e(gen)}</span></div>
+    <div class="ph pkh"><span>Suggested parlays · ${e(d.label==='today'?'today':'next 36 hours')} · ${games.length} games</span><span>${book?'Sportsbook player lines':'Player legs are stat milestones (check your book’s line)'} · updated ${e(gen)}${cur&&!cur.fromGame?' · ▼ performance':''}</span></div>
     <div class="pgrid">${cards}</div>
     <div class="note">Estimates blend each team's and player's season with the current odds. Combined chances across different games assume those games are independent; same-game chances come from a joint simulation of the game. Not guarantees; bet what you can afford to lose.</div></div>`;
 }
 
+/* ---------- bet detail: why this projection + scenario stress test ---------- */
+const pc=x=>x==null?'–':Math.round(x*100)+'%';
+const fmtV=(x,stat)=>x==null?'–':(stat==='rec.rec'?(Math.round(x*10)/10).toFixed(1):Math.round(x));
+function renderDetail(leg){
+  const D=leg.detail, st=leg.rule?.stat;
+  const head=`<div class="ph"><span>${e(leg.label)}</span><span>${leg.price!=null?'Price '+am(leg.price):'Milestone · no price'} · ${e((leg.v||'v1').toUpperCase())}</span></div>`;
+  if(!D){el().innerHTML=`<div class="dl panel">${head}<div class="dbig"><div><small>Estimated chance</small><b>${pc(leg.p)}</b></div></div><div class="note" style="padding:14px 18px">${e(leg.why||'')}</div><div class="note" style="padding:0 18px">Detailed projections and scenarios are available for yardage and reception milestones from Model V2.</div></div><div class="dr panel"></div>`;return}
+  const b=D.base, lo=b.p10, hi=b.p90, span=Math.max(1,hi-lo);
+  const pos=x=>Math.max(0,Math.min(100,(x-lo)/span*100));
+  const h=leg.hist||{};
+  const why=D.why.length?D.why.map(w=>`<div class="wy"><span class="${w.delta>0?'gd':w.delta<0?'bd':''}">${w.delta?((w.delta>0?'+':'')+fmtV(w.delta,st)):'·'}</span>${e(w.text)}</div>`).join(''):'<div class="note">No single factor stands out.</div>';
+  const rows=D.scen.map(x=>{const w=Math.min(50,Math.abs(x.dp)*100);return `<tr class="${x.name===D.mostInfluential?'mi':''}"><td>${e(x.name)}</td><td>${fmtV(x.mean,st)}</td><td>${pc(x.p)}</td><td class="${x.dp>0.005?'gd':x.dp<-0.005?'bd':''}">${(x.dp>0?'+':'')+(x.dp*100).toFixed(0)}</td><td class="bar"><i style="${x.dp>=0?'left:50%':'right:50%'};width:${w}%" class="${x.dp>=0?'up':'dn'}"></i></td></tr>`}).join('');
+  el().innerHTML=`
+  <div class="dl panel">${head}
+    <div class="dbig"><div><small>Chance of ${e(String(leg.rule.line))}+</small><b>${pc(b.p)}</b></div><div><small>Projection (mean)</small><b>${fmtV(b.mean,st)}</b></div><div><small>Median</small><b>${fmtV(b.median,st)}</b></div></div>
+    <div class="rng"><small>Likely range (10th–90th percentile)</small><div class="rb"><div class="iq" style="left:${pos(b.p25)}%;width:${pos(b.p75)-pos(b.p25)}%"></div><div class="ln" style="left:${pos(leg.rule.line)}%"></div><div class="md" style="left:${pos(b.median)}%"></div></div>
+      <div class="rl"><span>${fmtV(lo,st)}</span><span>line ${e(String(leg.rule.line))}</span><span>${fmtV(hi,st)}</span></div></div>
+    <table class="sc dh"><tr><th>History</th><th></th></tr>
+      <tr><td>This season</td><td>${h.n?`${h.hit} of ${h.n} games (${pc(h.hit/h.n)})`:'–'}</td></tr>
+      <tr><td>Last ${h.n5||5}</td><td>${h.n5?`${h.hit5} of ${h.n5}`:'–'}</td></tr>
+      <tr><td>Sample size</td><td>${leg.n||'–'} games</td></tr>
+      <tr><td>Uncertainty (sd)</td><td>${fmtV(b.sd,st)}</td></tr>
+      ${leg.quality?`<tr><td>Flags</td><td class="bd">${e(leg.quality.join(', '))}</td></tr>`:''}</table>
+    <div class="ph" style="border-top:1px solid var(--line)"><span>Why this projection?</span><span>change to the projection</span></div>
+    <div class="why">${why}</div>
+  </div>
+  <div class="dr panel">
+    <div class="ph"><span>Scenario stress test</span><span>hypothetical · Back to return</span></div>
+    <table class="sc"><tr><th>Scenario</th><th>Proj.</th><th>Chance</th><th>Pts</th><th></th></tr>
+      <tr class="bs"><td>Baseline</td><td>${fmtV(b.mean,st)}</td><td>${pc(b.p)}</td><td>–</td><td></td></tr>${rows}</table>
+    <div class="dsum"><div><small>Most influential</small><b>${e(D.mostInfluential||'–')}</b></div>
+      <div><small>Workload sensitivity</small><b>${D.sensWorkload!=null?(D.sensWorkload*100).toFixed(1)+' pts per 1%':'–'}</b></div>
+      <div><small>Game-script swing</small><b>${D.sensScript!=null?(D.sensScript>0?'+':'')+(D.sensScript*100).toFixed(0)+' pts':'–'}</b></div></div>
+    <div class="note" style="padding:6px 18px">${e(D.scriptNote)} Workload and pace rows rerun the model with that change. No injuries or lineup changes are assumed.</div>
+  </div>`;
+}
+
+/* ---------- live tracker: pregame forecast vs. current game ---------- */
+function liveNow(ev){
+  const st=ev?.status||ev?.competitions?.[0]?.status||{}, per=st.period||0, m=/(\d+):(\d+)/.exec(st.displayClock||'');const clk=m?(+m[1])+(+m[2])/60:0;
+  const S=typeof state==='function'?state(ev):st.type?.state;
+  if(S!=='in')return S==='post'?0:1;
+  if(/half/i.test(st.type?.shortDetail||st.type?.detail||''))return 0.5;
+  if(per>4)return Math.max(0,clk/60);
+  return Math.max(0,Math.min(1,(60-((per-1)*15+(15-clk)))/60));
+}
+function curStat(pid,stat){
+  const ps=(typeof summary!=='undefined'&&summary)?summary.boxscore?.players||[]:[];
+  const map={'rush.yds':['rushing','YDS'],'rec.yds':['receiving','YDS'],'rec.rec':['receiving','REC'],'pass.yds':['passing','YDS']};
+  let found=false,total=0;
+  for(const t of ps)for(const c of t.statistics||[]){const a=(c.athletes||[]).find(x=>x.athlete?.id===pid);if(!a)continue;found=true;
+    if(stat==='td'){if(c.name==='rushing'||c.name==='receiving')total+=+(a.stats[c.labels.indexOf('TD')])||0}
+    else if(map[stat]&&c.name===map[stat][0])total=+(a.stats[c.labels.indexOf(map[stat][1])])||0}
+  return found?total:0;
+}
+function renderLive(id){
+  const ev=events.find(x=>x.id===id); const pre=data?.pregame?.[id]||data?.slate?.find(x=>x.id===id)?.legs;
+  const legs=(pre||[]).filter(l=>l.v==='v2'&&(l.type==='PLY'||l.type==='TD')&&l.pid&&l.rule).sort((x,y)=>y.p-x.p).slice(0,10);
+  if(!legs.length){el().innerHTML='<div class="none">No pregame V2 forecasts saved for this game</div>';return}
+  const rem=liveNow(ev), {a,h}=teams(ev), upd=typeof lastSummaryAt!=='undefined'?lastSummaryAt:0, stale=Date.now()-upd>90000;
+  const rows=legs.map(l=>{
+    const x=curStat(l.pid,l.rule.stat), t=l.rule.line, b=l.detail?.base;
+    let pNow,proj;
+    if(l.type==='TD'){const lam=-Math.log(Math.max(1e-6,1-l.p));pNow=x>=1?1:1-Math.exp(-lam*rem);proj=x}
+    else if(b){
+      const done=b.mean*(1-rem), k=Math.max(1,b.mean*0.15), r=(x+k)/(done+k), w=(1-rem)*0.6;
+      const teamMargin=(l.team===h.team.abbreviation?1:-1)*((+h.score||0)-(+a.score||0));
+      const sc=l.detail.scen||[], pick=nm=>sc.find(z=>z.name===nm);
+      const s=teamMargin>=14?pick(`${l.team} wins by 14+`):teamMargin>=7?pick(`${l.team} wins by 7+`):teamMargin<=-14?pick(`${l.team} loses by 14+`):teamMargin<=-7?pick(`${l.team} loses by 7+`):null;
+      const script=s&&b.mean>0?s.mean/b.mean:1;
+      const remMean=b.mean*rem*Math.pow(r,w)*script, remSd=Math.max(1,b.sd*Math.sqrt(rem));
+      proj=x+remMean; pNow=x>=t?1:rem<=0?0:1-C.Phi((t-0.5-x-remMean)/remSd);
+    }else return '';
+    const d=pNow-l.p;
+    return `<tr><td>${e(l.label)}</td><td>${pc(l.p)}</td><td>${fmtV(x,l.rule.stat)}</td><td>${l.type==='TD'?'–':fmtV(proj,l.rule.stat)}</td><td><b>${pc(pNow)}</b></td><td class="${d>0.005?'gd':d<-0.005?'bd':''}">${(d>0?'+':'')+(d*100).toFixed(0)}</td></tr>`}).join('');
+  el().innerHTML=`<div class="lv2 panel"><div class="ph"><span>Live tracker · ${e(a.team.abbreviation)} ${e(a.score)} – ${e(h.team.abbreviation)} ${e(h.score)} · ${e(ev.status.type.shortDetail)}</span><span class="${stale?'bd':''}">${stale?'STALE · ':''}updated ${upd?new Date(upd).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'}):'–'} · ${e(cur?.hint||'')}</span></div>
+    <table class="sc lt2"><tr><th>Pregame forecast</th><th>Pregame</th><th>Now</th><th>Proj. final</th><th>Updated</th><th>Pts</th></tr>${rows}</table>
+    <div class="note" style="padding:8px 18px">Updated chances blend the pregame projection for the time left with the workload seen so far and the current score (game-script effects from the simulation). Live estimate, not validated. ESPN data can lag the broadcast.</div></div>`;
+}
+
+/* ---------- model performance + methodology ---------- */
+const f3=x=>x==null?'–':x.toFixed(3), f1n=x=>x==null?'–':x.toFixed(1);
+function renderPerf(){
+  const P=data?.perf; if(!P){el().innerHTML='<div class="none">Performance data not available yet</div>';return}
+  const L=P.ledger, B=P.backtest;
+  const lrows=(L?.rows||[]).map(r=>`<tr><td>${e(r.market)}</td><td>${e(r.model.toUpperCase())}</td><td class="b">${r.n}</td><td>${pc(r.hitRate)}${r.hitCI?` <i>(${pc(r.hitCI[0])}–${pc(r.hitCI[1])})</i>`:''}</td><td>${pc(r.avgPredicted)}</td><td>${f3(r.brier)}</td><td>${f1n(r.mae)}</td><td>${r.priced?`${r.priced} · ${(r.roi*100).toFixed(1)}%`:'–'}</td></tr>`).join('');
+  const cell=x=>x?(x.brier!=null?f3(x.brier):f1n(x.mae)):'–';
+  const brows=(B?.rows||[]).map(r=>{const vals=['baseline','v1','v2','sim','market'].map(m=>r[m]?(r[m].brier??r[m].mae):null);const best=Math.min(...vals.filter(v=>v!=null));
+    return `<tr><td>${e(r.label)}</td>${['baseline','v1','v2','sim','market'].map((m,i)=>`<td class="${vals[i]!=null&&vals[i]===best?'gd':''}">${cell(r[m])}${r[m]?`<i> ${r[m].n}</i>`:''}</td>`).join('')}</tr>`}).join('');
+  el().innerHTML=`<div class="pf2 panel"><div class="ph"><span>Model performance · live forecasts</span><span>${L?`${L.settled} settled of ${L.forecasts} recorded`:'no ledger yet'} · ▼ methodology</span></div>
+    ${lrows?`<table class="sc"><tr><th>Market</th><th>Model</th><th>n</th><th>Hit rate (95%)</th><th>Avg forecast</th><th>Brier</th><th>MAE</th><th>Priced · ROI*</th></tr>${lrows}</table>`:'<div class="none" style="height:140px;font-size:24px">Forecasts settle after games finish; results appear here.</div>'}
+    <div class="note" style="padding:4px 18px">*ROI = 1 unit on every forecast that had a real recorded price (a description of the model, not bets placed). Closing-line value: ${e(L?.clv||'not available')}. Small samples are noisy; check n.</div>
+    <div class="ph" style="border-top:1px solid var(--line)"><span>Backtest · untouched ${B?B.holdoutFrom+'–'+Math.max(...B.seasons):''} seasons</span><span>Brier for chances, average miss for points · lower is better · small number = sample size</span></div>
+    ${brows?`<table class="sc"><tr><th>Market</th><th>Season avg</th><th>V1</th><th>V2</th><th>Simulation</th><th>Market</th></tr>${brows}</table>`:'<div class="none">Backtest not available</div>'}
+  </div>`;
+}
+function renderMethod(){
+  const P=data?.perf||{}, act=P.active||{};
+  const live=Object.entries(act).map(([k,v])=>`${k} ${v.toUpperCase()}`).join(' · ');
+  el().innerHTML=`<div class="mt2 panel"><div class="ph"><span>Methodology</span><span>ESPN data only · ▼ back to parlays</span></div><div class="mcol">
+    <div><h3>Data</h3><p>ESPN box scores, scores, schedules, injury designations and the DraftKings lines ESPN shows. 2021–present history, refreshed every 6 hours. No other data provider is used.</p>
+    <h3>Team model (V2)</h3><p>Weighted ridge regression of points, plays and pass share on offense and defense team effects, home field (estimated from data) and recency weights across seasons. Pass share responds to the expected score.</p>
+    <h3>Player model (V2)</h3><p>Projected team attempts × the player's recency-weighted share × his efficiency (shrunk toward league average) × the opponent's allowed efficiency. Counts follow negative-binomial and binomial distributions; yards add up per opportunity. Players appear only in games they actually played.</p></div>
+    <div><h3>Simulation</h3><p>25,000 simulated games per matchup share one game script resampled from real games, so related outcomes move together. Same-game chances = share of simulated games where every leg hits.</p>
+    <h3>Betting math</h3><p>Real prices only. Vig removed only when both sides are posted. EV = win × (decimal − 1) − loss, with pushes. Value tags appear only for markets that beat the no-vig market in the backtest${(P.validated||[]).length?': '+e(P.validated.join(', ')):' (none currently)'}.</p>
+    <h3>Validation</h3><p>Week-by-week backtest using only earlier games; settings tuned on earlier seasons, scored on untouched recent seasons. V2 is used only where it beat V1 on both. Live: ${e(live||'–')}.</p>
+    <h3>Limits</h3><p>No injuries beyond ESPN designations, no weather, no snap counts or routes. Historical player positions and red-zone touches aren't available. Estimates, not guarantees.</p></div></div></div>`;
+}
+
 /* ---------- open / close ---------- */
 async function show(kind,arg,hint){
-  cur={kind,arg,hint};
+  cur=(cur&&cur.kind===kind&&cur.arg===arg)?{...cur,hint}:{kind,arg,hint};
   document.body.classList.add('season');
   document.body.dataset.screen=kind;
   if(!data)el().innerHTML='<div class="none">Loading stats…</div>';
@@ -203,10 +313,15 @@ async function show(kind,arg,hint){
     }
     if(kind==='match')renderMatch(arg,hint);
     if(kind==='parlays')renderParlays();
+    if(kind==='detail')renderDetail(arg);
+    if(kind==='live')renderLive(arg);
+    if(kind==='perf')renderPerf();
+    if(kind==='method')renderMethod();
   }catch(err){console.warn(err);el().innerHTML='<div class="none">Couldn’t build this page</div>'}
   window.fitNames&&fitNames(el());
 }
 window.Screens={
+  data:()=>data,
   show,
   close(){cur=null;document.body.classList.remove('season');delete document.body.dataset.screen},
   isOpen:()=>!!cur,
@@ -214,6 +329,25 @@ window.Screens={
   refresh(){if(cur)show(cur.kind,cur.arg,cur.hint)},
   teamName,
   data:()=>data,
+  key(k){
+    if(!cur)return false;
+    if(cur.kind==='match'){
+      if(k==='Enter'||k===' '){if(cur.sel==null){cur.sel=0;show('match',cur.arg,cur.hint)}else{const l=cur.legs?.[cur.sel];if(l){const back={...cur};show('detail',l,'');cur.back=back}}return true}
+      if(cur.sel!=null&&(k==='ArrowDown'||k==='ArrowUp')){cur.sel=Math.max(0,Math.min((cur.legs?.length||1)-1,cur.sel+(k==='ArrowDown'?1:-1)));show('match',cur.arg,cur.hint);return true}
+      if(cur.sel!=null&&(k==='ArrowLeft'||k==='ArrowRight')){this.cycleSort();return true}
+      return false;
+    }
+    if(cur.kind==='detail')return k==='Enter'||k===' '||k==='ArrowDown'||k==='ArrowUp';
+    if(!cur.fromGame&&['parlays','perf','method'].includes(cur.kind)&&(k==='ArrowDown'||k==='ArrowUp')){const o=['parlays','perf','method'];show(o[(o.indexOf(cur.kind)+(k==='ArrowDown'?1:2))%3]);return true}
+    return false;
+  },
+  back(){
+    if(!cur)return false;
+    if(cur.kind==='match'&&cur.sel!=null){cur.sel=null;show('match',cur.arg,cur.hint);return true}
+    if(cur.kind==='detail'&&cur.back){const b=cur.back;cur={...b};show(b.kind,b.arg,b.hint);return true}
+    if(cur.kind==='perf'||cur.kind==='method'){const fg=cur.fromGame;show('parlays');cur.fromGame=fg;return true}
+    return false;
+  },
   cycleSort(){const o=['prob','ev','disagree','uncertainty'];window.__sort=o[(o.indexOf(window.__sort||'prob')+1)%o.length];if(cur&&cur.kind==='match')show(cur.kind,cur.arg,cur.hint)},
 };
 // keep the data fresh while a page is up

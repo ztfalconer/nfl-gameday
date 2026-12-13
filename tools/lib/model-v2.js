@@ -121,34 +121,36 @@ function fit(prior,ctx,cfg){
   function share_(S,hl,num,den){const d=wsum(S.filter(x=>isFinite(den(x))&&den(x)>0),hl,den);if(d<=0)return null;const v=wsum(S.filter(x=>isFinite(den(x))&&den(x)>0),hl,num)/d;return v>=0&&v<=1?v:null}
   const okVol=v=>v&&isFinite(v.passAtt)&&isFinite(v.rushAtt)&&v.passAtt>0&&v.rushAtt>0;
 
-  function player(rec,pid,cat,k){
+  function player(rec,pid,cat,k,ov){
+    ov=ov||{};
     const h=hist(pid,rec.abbr); if(!h)return null;
     const S=h.same.filter(x=>x.p[cat]||cat!=='pass'&&(x.p.rush||x.p.rec)); if(S.length<3)return null;
     const g=game(rec.home?{abbr:rec.opp,neutral:rec.neutral}:{abbr:rec.abbr,neutral:rec.neutral},rec.home?{abbr:rec.abbr,neutral:rec.neutral}:{abbr:rec.opp,neutral:rec.neutral});
     if(!g)return null;
-    const vol=rec.home?g.volume.home:g.volume.away, hl=cfg.playerHL[cat], hlE=hl*3;
+    const vol0=rec.home?g.volume.home:g.volume.away, vm=ov.volMult||1, vol={...vol0,passAtt:(ov.vol?.passAtt??vol0.passAtt)*vm,rushAtt:(ov.vol?.rushAtt??vol0.rushAtt)*vm}, hl=cfg.playerHL[cat], hlE=hl*3;
+    const OF=k2=>ov.oppNeutral?1:(oppF[rec.opp]?.[k2]||1), SM=x=>x==null?x:Math.min(1,x*(ov.shareMult||1));
     const quality=[];if(S.length<6)quality.push('small sample');if(h.changedTeam)quality.push('new team');
     if(cat==='rush'){
-      const share=share_(S,hl,x=>x.p.rush?.car||0,x=>x.r.t?.rushAtt); if(share==null||!okVol(vol))return null;
+      const share=SM(ov.share??share_(S,hl,x=>x.p.rush?.car||0,x=>x.r.t?.rushAtt)); if(share==null||!okVol(vol))return null;
       const A=h.all.filter(x=>x.p.rush);const car=wsum(A,hlE,x=>x.p.rush.car||0),yds=wsum(A,hlE,x=>x.p.rush.yds||0);
-      const ypc=((yds+cfg.effK.rush*lg.ypc)/(car+cfg.effK.rush))*(oppF[rec.opp]?.rush||1);
+      const ypc=(ov.effLeague?lg.ypc:(yds+cfg.effK.rush*lg.ypc)/(car+cfg.effK.rush))*OF('rush');
       const mC=vol.rushAtt*share;
       if(k==='car')return countDist(mC,disp.rush,quality);
       return yardsDist(nbPmf(mC,disp.rush,Math.max(40,Math.ceil(mC*4))),ypc,sig.rush,quality,true);
     }
     if(cat==='rec'){
-      const share=share_(S,hl,x=>x.p.rec?.tgt||0,x=>x.r.t?.passAtt); if(share==null||!okVol(vol))return null;
+      const share=SM(ov.share??share_(S,hl,x=>x.p.rec?.tgt||0,x=>x.r.t?.passAtt)); if(share==null||!okVol(vol))return null;
       const A=h.all.filter(x=>x.p.rec);const tg=wsum(A,hlE,x=>x.p.rec.tgt||0),rc=wsum(A,hlE,x=>x.p.rec.rec||0),yd=wsum(A,hlE,x=>x.p.rec.yds||0);
-      const cr=Math.min(0.95,(rc+cfg.effK.rec*lg.cr)/(tg+cfg.effK.rec)), ypr=((yd+cfg.effK.rec*lg.cr*lg.ypr)/(rc+cfg.effK.rec*lg.cr))*(oppF[rec.opp]?.pass||1);
+      const cr=ov.effLeague?lg.cr:Math.min(0.95,(rc+cfg.effK.rec*lg.cr)/(tg+cfg.effK.rec)), ypr=(ov.effLeague?lg.ypr:(yd+cfg.effK.rec*lg.cr*lg.ypr)/(rc+cfg.effK.rec*lg.cr))*OF('pass');
       const mT=vol.passAtt*share, tPmf=nbPmf(mT,disp.rec,Math.max(30,Math.ceil(mT*4)));
       const rPmf=mixBinom(tPmf,cr);
       if(k==='rec')return countFromPmf(rPmf,quality);
       return yardsDist(rPmf,ypr,sig.rec,quality,false);
     }
     if(cat==='pass'){
-      const share=share_(S,hl,x=>x.p.pass?.a||0,x=>x.r.t?.passAtt); if(share==null||share<0.5||!okVol(vol))return null;
+      const share=SM(ov.share??share_(S,hl,x=>x.p.pass?.a||0,x=>x.r.t?.passAtt)); if(share==null||share<0.5||!okVol(vol))return null;
       const A=h.all.filter(x=>x.p.pass);const at=wsum(A,hlE,x=>x.p.pass.a||0),cm=wsum(A,hlE,x=>x.p.pass.c||0),yd=wsum(A,hlE,x=>x.p.pass.yds||0);
-      const cr=(cm+cfg.effK.pass*lg.cmp)/(at+cfg.effK.pass), ypc=((yd+cfg.effK.pass*lg.cmp*lg.ypcmp)/(cm+cfg.effK.pass*lg.cmp))*(oppF[rec.opp]?.pass||1);
+      const cr=ov.effLeague?lg.cmp:(cm+cfg.effK.pass*lg.cmp)/(at+cfg.effK.pass), ypc=(ov.effLeague?lg.ypcmp:(yd+cfg.effK.pass*lg.cmp*lg.ypcmp)/(cm+cfg.effK.pass*lg.cmp))*OF('pass');
       const aPmf=nbPmf(vol.passAtt*share,disp.pass,90), cPmf=mixBinom(aPmf,cr);
       return yardsDist(cPmf,ypc,sig.pass,quality,false);
     }
@@ -187,7 +189,20 @@ function fit(prior,ctx,cfg){
       ypr:((yd+cfg.effK.rec*lg.cr*lg.ypr)/(rc+cfg.effK.rec*lg.cr))*of.pass,
       tdC:(tdc+60*lg.tdc)/(car+60),tdT:(tdt+40*lg.tdt)/(tg+40)};
   }
-  return {cfg,hfa,game,player,playerTD,playerParams,resid,lg,sig,disp,conc,teams,teamAvgPts};
+  /* plain numbers behind a projection, for the "Why this projection?" screen */
+  function context(rec,pid,cat){
+    const h=hist(pid,rec.abbr); if(!h)return null;
+    const den=cat==='rush'?'rushAtt':'passAtt', num=x=>cat==='rush'?x.p.rush?.car:cat==='rec'?x.p.rec?.tgt:x.p.pass?.a;
+    const S=h.same.filter(x=>x.r.t?.[den]>0&&num(x)!=null&&x.r.season===ctx.season);
+    if(!S.length)return null;
+    const seasonShare=S.reduce((a,x)=>a+num(x),0)/S.reduce((a,x)=>a+x.r.t[den],0);
+    const recentShare=share_(h.same.filter(x=>x.r.t?.[den]>0),cfg.playerHL[cat],x=>num(x)||0,x=>x.r.t[den]);
+    const opps=S.map(num), m=opps.reduce((a,b)=>a+b,0)/opps.length, cv=m>0?Math.sqrt(opps.reduce((a,b)=>a+(b-m)**2,0)/opps.length)/m:0;
+    const teamGames=reg.filter(r=>r.abbr===rec.abbr&&r.season===ctx.season&&r.t?.[den]!=null);
+    const teamAvg=teamGames.length?teamGames.reduce((a,r)=>a+r.t[den],0)/teamGames.length:null;
+    return {seasonShare,recentShare,games:S.length,cv,teamAvg,oppFactor:oppF[rec.opp]?.[cat==='rush'?'rush':'pass']||1};
+  }
+  return {cfg,hfa,game,player,playerTD,playerParams,context,resid,lg,sig,disp,conc,teams,teamAvgPts};
 }
 /* mixture over a count distribution of binomial(successes | trials, p) */
 function mixBinom(nPmf,p){

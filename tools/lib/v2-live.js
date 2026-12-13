@@ -104,4 +104,55 @@ function sameGame(Sim,sim,gm,legs,{maxLegs=4,minP=0.2,fav}={}){
   return {name:`${pref==='DET'?'Lions':gm.away+' @ '+gm.home} same-game`,desc:`Statistical combination from ${best.jt.n.toLocaleString()} simulated games (not a sportsbook quote). Treated as independent it would be ${Math.round(indep*100)}%.`,
     legs:best.set,p:best.jt.p,se:best.jt.se,price:null,fair:null,ev:null,evShow:false,sameGame:true,independentP:indep};
 }
-module.exports={load,fitLive,playerLegs,applyTotals,sameGame};
+/* "Why this projection?" + scenario stress test for one V2 player milestone leg.
+   Factor contributions = change in the projected mean when that factor is set to a neutral value
+   (season-average share, team's season-average volume, league-average opponent, league-average efficiency). */
+const CAT={'rush.yds':['rush','yds'],'rec.yds':['rec','yds'],'rec.rec':['rec','rec'],'pass.yds':['pass','yds']};
+const NOUN={rush:['carries','rushing attempts','yards per carry'],rec:['targets','pass attempts','yards per catch'],pass:['attempts','pass attempts','yards per completion']};
+function detail(fit,sim,gm,leg){
+  const c=CAT[leg.rule.stat]; if(!c||leg.type!=='PLY')return null;
+  const [cat,k]=c, isHome=leg.team===gm.home, rec={abbr:leg.team,opp:isHome?gm.away:gm.home,home:isHome,neutral:!!gm.neutral};
+  const base=fit.player(rec,leg.pid,cat,k); if(!base)return null;
+  const t=leg.rule.line, pB=base.pAtLeast(t), mB=base.mean, cx=fit.context(rec,leg.pid,cat), lg=fit.lg;
+  const run=ov=>{const d=fit.player(rec,leg.pid,cat,k,ov);return d?{mean:d.mean,p:d.pAtLeast(t)}:null};
+  const why=[];
+  const add=(text,alt,stat)=>{if(!alt)return;const d=mB-alt.mean;if(Math.abs(d)<(k==='rec'?0.1:1))return;why.push({text,delta:d,stat})};
+  const N=NOUN[cat];
+  if(cx){
+    add(`Recent share of team ${N[0]}: ${Math.round(cx.recentShare*100)}% (season ${Math.round(cx.seasonShare*100)}%)`,run({share:cx.seasonShare}),'share');
+    const g=fit.game({abbr:gm.away,neutral:gm.neutral},{abbr:gm.home,neutral:gm.neutral}), vol=isHome?g.volume.home:g.volume.away;
+    const key=cat==='rush'?'rushAtt':'passAtt';
+    if(cx.teamAvg)add(`Projected team ${N[1]}: ${vol[key].toFixed(1)} (season avg ${cx.teamAvg.toFixed(1)})`,run({vol:{[key]:cx.teamAvg}}),'volume');
+    const pct=Math.round((cx.oppFactor-1)*100);
+    add(`${rec.opp} allows ${Math.abs(pct)}% ${pct>=0?'more':'fewer'} ${cat==='rush'?'yards per carry':'passing yards per attempt'} than average`,run({oppNeutral:true}),'opponent');
+    if(cx.games<6)why.push({text:`Limited sample: ${cx.games} games with ${leg.team} this season widens the range`,delta:0,stat:'sample'});
+    if(cx.cv>0.45)why.push({text:`Workload has been inconsistent (game-to-game variation ${Math.round(cx.cv*100)}%)`,delta:0,stat:'volatility'});
+  }
+  add(`Efficiency vs league average (${N[2]})`,run({effLeague:true}),'efficiency');
+  why.sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta));
+  // scenarios
+  const scen=[];
+  const sc=(name,r,kind)=>{if(r&&isFinite(r.p))scen.push({name,mean:r.mean,p:r.p,dp:r.p-pB,kind})};
+  if(sim&&sim.stats[leg.pid]){
+    const arr={'rush.yds':sim.stats[leg.pid].rushYds,'rec.yds':sim.stats[leg.pid].recYds,'rec.rec':sim.stats[leg.pid].rec,'pass.yds':sim.stats[leg.pid].passYds}[leg.rule.stat];
+    // script effects are measured inside the simulation and applied as a change to the validated baseline
+    const all=(()=>{let h=0,s=0;for(let i=0;i<sim.n;i++){s+=arr[i];if(arr[i]>=t)h++}return {p:h/sim.n,mean:s/sim.n}})();
+    const cond=f=>{let n=0,h=0,s=0;for(let i=0;i<sim.n;i++){const m=isHome?sim.margin[i]:-sim.margin[i];if(f(m)){n++;s+=arr[i];if(arr[i]>=t)h++}}
+      return n>=300?{p:Math.min(1,Math.max(0,pB+(h/n-all.p))),mean:mB+(s/n-all.mean),n}:null};
+    sc(`${leg.team} wins by 14+`,cond(m=>m>=14),'script');sc(`${leg.team} wins by 7+`,cond(m=>m>=7),'script');
+    sc(`${leg.team} loses by 7+`,cond(m=>m<=-7),'script');sc(`${leg.team} loses by 14+`,cond(m=>m<=-14),'script');
+  }
+  sc('Workload -20%',run({shareMult:0.8}),'workload');sc('Workload -10%',run({shareMult:0.9}),'workload');sc('Workload +10%',run({shareMult:1.1}),'workload');
+  sc('Faster pace (+8% plays)',run({volMult:1.08}),'pace');sc('Slower pace (-8% plays)',run({volMult:0.92}),'pace');
+  const step=k==='rec'?1:10;
+  scen.push({name:`Line ${t-step}+`,mean:mB,p:base.pAtLeast(t-step),dp:base.pAtLeast(t-step)-pB,kind:'threshold'});
+  scen.push({name:`Line ${t+step}+`,mean:mB,p:base.pAtLeast(t+step),dp:base.pAtLeast(t+step)-pB,kind:'threshold'});
+  const nonT=scen.filter(x=>x.kind!=='threshold'), top=nonT.slice().sort((a,b)=>Math.abs(b.dp)-Math.abs(a.dp))[0];
+  const w=(n)=>scen.find(x=>x.name===n);
+  return {base:{mean:mB,median:base.median,p10:base.p10,p25:base.p25,p75:base.p75,p90:base.p90,sd:base.sd,p:pB},
+    why,scen,mostInfluential:top?top.name:null,
+    sensWorkload:w('Workload +10%')&&w('Workload -10%')?(w('Workload +10%').p-w('Workload -10%').p)/20:null,  // probability points per 1% workload
+    sensScript:w(`${leg.team} wins by 14+`)&&w(`${leg.team} loses by 14+`)?w(`${leg.team} wins by 14+`).p-w(`${leg.team} loses by 14+`).p:null,
+    scriptNote:'Game-script rows condition on the final margin in the simulation (halftime is not simulated).'};
+}
+module.exports={load,fitLive,playerLegs,applyTotals,sameGame,detail};

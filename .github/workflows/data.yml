@@ -28,12 +28,6 @@ jobs:
       - name: Stored history for Model V2 (games + backtest only)
         run: |
           git clone -q --depth 1 --filter=blob:none --sparse --branch history "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" history-out && cd history-out && git sparse-checkout set games backtest || echo "no history yet"
-      - name: Build data.json
-        env:
-          LEDGER_OUT: ${{ github.workspace }}/ledger-in.json
-          HISTORY_DIR: ${{ github.workspace }}/history-out
-          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-        run: node tools/build-data.js data-out
       - name: Check out the ledger branch
         run: |
           if git ls-remote --exit-code --heads origin ledger >/dev/null; then
@@ -41,6 +35,13 @@ jobs:
           else
             mkdir ledger-out && cd ledger-out && git init -q -b ledger
           fi
+      - name: Build data.json
+        env:
+          LEDGER_OUT: ${{ github.workspace }}/ledger-in.json
+          HISTORY_DIR: ${{ github.workspace }}/history-out
+          LEDGER_DIR: ${{ github.workspace }}/ledger-out
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: node tools/build-data.js data-out
       - name: Record forecasts before kickoff
         run: '[ -f ledger-in.json ] && node tools/ledger.js snapshot ledger-out ledger-in.json || true'
       - name: Save the ledger

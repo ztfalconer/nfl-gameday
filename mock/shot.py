@@ -47,6 +47,7 @@ events = [
  ev('13','KC','BUF','pre','Sun 8:20 PM',date='2026-12-07T01:20Z',net='NBC'),
 ]
 events[11]['status']={'type':{'state':'post','shortDetail':'Final'}}
+events[0]['status'].update({'period':3,'displayClock':'6:42'})
 events[11]['competitions'][0]['competitors'][0].update(score='20',winner=True); events[11]['competitions'][0]['competitors'][1].update(score='17',winner=False)
 scoreboard={'season':{'year':2026,'type':2},'week':{'number':14},'events':events}
 
@@ -128,7 +129,7 @@ with sync_playwright() as p:
     def route(r):
         u = r.request.url
         if 'scoreboard' in u: return r.fulfill(json=scoreboard)
-        if 'raw.githubusercontent.com' in u: return r.fulfill(body=open(Path(__file__).parent/'data.json').read(),content_type='application/json')
+        if 'raw.githubusercontent.com' in u: return r.fulfill(body=open(__import__('os').environ.get('MOCKDATA',str(Path(__file__).parent/'data.json'))).read(),content_type='application/json')
         if 'api.github.com' in u: return r.fulfill(json={'name':'NFL Gameday (build 8)'})
         if '/teams/8/schedule' in u: return r.fulfill(json=sched)
         m2=re.search(r'summary\?event=(s\d+)',u)
@@ -148,5 +149,11 @@ with sync_playwright() as p:
     elif mode.startswith('team:'): pg.evaluate(f"Screens.show('team','{mode[5:]}')"); pg.wait_for_timeout(2000)
     elif mode=='parlays': pg.evaluate("Screens.show('parlays')"); pg.wait_for_timeout(2000)
     elif mode=='match': pg.evaluate("view=viewList().indexOf('match');applyView()"); pg.wait_for_timeout(2000)
+    elif mode=='detail': pg.evaluate("view=viewList().indexOf('match');applyView()"); pg.wait_for_timeout(2000); pg.keyboard.press('Enter'); pg.wait_for_timeout(300); pg.keyboard.press('ArrowDown'); pg.wait_for_timeout(300)
+    elif mode=='detail2': pg.evaluate("view=viewList().indexOf('match');applyView()"); pg.wait_for_timeout(2000); pg.keyboard.press('Enter'); pg.keyboard.press('ArrowDown'); pg.keyboard.press('Enter'); pg.wait_for_timeout(800)
+    elif mode=='detailback': pg.evaluate("view=viewList().indexOf('match');applyView()"); pg.wait_for_timeout(2000); print('pre:', pg.evaluate("[Screens.current()?.kind, focIdx]")); pg.keyboard.press('Enter'); print('sel:', pg.evaluate("[Screens.current()?.kind,Screens.current()?.sel]")); pg.keyboard.press('ArrowDown'); pg.keyboard.press('Enter'); pg.wait_for_timeout(500); pg.keyboard.press('Escape'); pg.wait_for_timeout(500); print('after back:', pg.evaluate("[Screens.current()?.kind,Screens.current()?.sel,Screens.current()?.fromGame]"))
+    elif mode=='live': pg.evaluate("Screens.show('parlays')"); pg.wait_for_timeout(1500); print('dbg:', pg.evaluate("[featId, !!Screens.data()?.pregame, viewList()]")); pg.evaluate("Screens.close();view=viewList().indexOf('live');applyView()"); pg.wait_for_timeout(1500)
+    elif mode in('perf','method'): pg.evaluate("Screens.show('parlays')"); pg.wait_for_timeout(1500); pg.keyboard.press('ArrowDown'); pg.wait_for_timeout(300)
+    if mode=='method': pg.keyboard.press('ArrowDown'); pg.wait_for_timeout(300)
     pg.screenshot(path=out); b.close()
 print(out)

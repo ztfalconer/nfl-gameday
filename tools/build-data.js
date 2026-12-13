@@ -150,8 +150,12 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
           const key=JSON.stringify([SIM_N,HIST.validation?.generated,players,gm.odds?.homeLine,gm.odds?.ou]).length+':'+require('crypto').createHash('sha1').update(JSON.stringify([SIM_N,HIST.validation?.generated,players])).digest('hex').slice(0,12);
           cache.sims=cache.sims||{};
           let sg=cache.sims[gm.id]&&cache.sims[gm.id].key===key?cache.sims[gm.id].sg:undefined;
-          if(sg===undefined){const t0=Date.now();const sim=Sim.simulateGame({fit:V2fit,gameId:gm.id,home:gm.home,away:gm.away,neutral:gm.neutral,players,tuples:HIST.resid.tuples,n:SIM_N});
-            sg=sim?Live.sameGame(Sim,sim,gm,gm.legs,{fav:FAV}):null;cache.sims[gm.id]={key,sg,at:Date.now()};note(`sim ${gm.away}@${gm.home}: ${SIM_N} games in ${Date.now()-t0} ms`)}
+          if(sg===undefined||!cache.sims[gm.id].details){const t0=Date.now();const sim=Sim.simulateGame({fit:V2fit,gameId:gm.id,home:gm.home,away:gm.away,neutral:gm.neutral,players,tuples:HIST.resid.tuples,n:SIM_N});
+            sg=sim?Live.sameGame(Sim,sim,gm,gm.legs,{fav:FAV}):null;
+            // detail (why + scenarios) for every V2 yardage/reception leg of this game
+            const details={};if(sim)for(const l of gm.legs.filter(l=>l.v==='v2'&&l.type==='PLY')){try{const d=Live.detail(V2fit,sim,gm,l);if(d)details[l.pid+'|'+l.rule.stat+'|'+l.rule.line]=d}catch(e){}}
+            cache.sims[gm.id]={key,sg,details,at:Date.now()};note(`sim ${gm.away}@${gm.home}: ${SIM_N} games in ${Date.now()-t0} ms`)}
+          const D=cache.sims[gm.id].details||{};for(const l of gm.legs)if(l.v==='v2'&&l.type==='PLY'){const d=D[l.pid+'|'+l.rule.stat+'|'+l.rule.line];if(d)l.detail=d}
           gm.sameGame=sg||null;
         }
       }catch(e){warn('V2 legs '+gm.away+'@'+gm.home+': '+e.message)}
@@ -169,6 +173,10 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
   slate.forEach(g=>{if(!g)return;g.legs.forEach(l=>{l.evShow=l.kind==='market'&&l.ev!=null&&validated.has(mkt(l))});
     g.top={};for(const m of Object.keys(Core.SORTS))g.top[m]=Core.topLegs(g.legs,8,m)});
   const dayLegs=dayGames.flatMap(g=>g.legs);
+  // keep each game's last pregame V2 forecasts for the live tracker (games drop off the slate at kickoff)
+  cache.pregame=cache.pregame||{};
+  for(const g of slate.filter(Boolean))if(new Date(g.date)>Date.now())cache.pregame[g.id]={date:g.date,legs:(g.legs||[]).filter(l=>l.v==='v2'&&l.pid&&(l.type==='PLY'||l.type==='TD')).sort((x,y)=>y.p-x.p).slice(0,12)};
+  for(const id of Object.keys(cache.pregame))if(Date.now()-new Date(cache.pregame[id].date)>30*3600e3)delete cache.pregame[id];
   if(process.env.LEDGER_OUT)fs.writeFileSync(process.env.LEDGER_OUT,JSON.stringify({model:'v1',season:year,legs:slate.filter(Boolean).flatMap(g=>[...g.legs,...(g.v1legs||[]).filter(l=>!g.legs.includes(l))]),kickoff:Object.fromEntries(slate.filter(Boolean).map(g=>[g.id,g.date]))}));
   const pls=Core.parlays(dayLegs,{fav:FAV});
   // same-game combination: the Lions game if it is in the window, otherwise the first game with one
@@ -180,8 +188,9 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
   const outTeams={};
   for(const t of Object.values(teams))outTeams[t.abbr]={...t,games:t.games.map(g=>{const {ats,ouRes,...rest}=g;return rest})};
 
+  let perf=null;try{const Perf=require('./lib/perf.js');perf={ledger:Perf.ledgerPerf(process.env.LEDGER_DIR),backtest:Perf.backtestSummary(process.env.HISTORY_DIR),active:HIST?.validation?.activeModel||null,validated:HIST?.validation?.validatedMarkets||[],espnOnly:ESPN_ONLY}}catch(e){warn('perf: '+e.message)}
   const data={generated:new Date().toISOString(),season:year,week,seasonType:stype,teams:outTeams,
-    slate:slate.filter(Boolean),day:{date:parlayDay,label:dayGames.length&&etDay(dayGames[dayGames.length-1].date)!==parlayDay?'next 36 hours':'today',games:dayGames.map(g=>g.id),parlays:pls}};
+    perf,pregame:Object.fromEntries(Object.entries(cache.pregame).map(([k,v])=>[k,v.legs])),slate:slate.filter(Boolean),day:{date:parlayDay,label:dayGames.length&&etDay(dayGames[dayGames.length-1].date)!==parlayDay?'next 36 hours':'today',games:dayGames.map(g=>g.id),parlays:pls}};
   fs.writeFileSync(path.join(DIR,'data.json'),JSON.stringify(data));
   // drop props for games long gone
   for(const [id,v] of Object.entries(cache.props))if(now-v.at>5*864e5)delete cache.props[id];

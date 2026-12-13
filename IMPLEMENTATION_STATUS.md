@@ -28,7 +28,7 @@ Rollback point: git tag `model-v1-checkpoint` (state before any V2 work).
 | 4 | Joint game simulation (`tools/lib/sim.js`): shared script via resampled real-game V2 error sets (margin, total, pass/rush attempts per team); Dirichlet workload splits with concentration estimated from game-to-game share swings; receptions <= targets; player carries/targets <= team attempts; QB pass yds = team receiving yds; TDs allocated from simulated points | Done, tested (49 tests) |
 | 4 | Same-game combinations from joint simulation (count of sims where all legs hit / N, with SE) | Done: offered only at >= 20% (calibration weak below), never priced; cached per game until inputs change; 25k sims default (SIM_N 5k-50k), ~0.8 s per game on the GitHub runner |
 | 4 | Simulator validation on holdout | Done: same-game pairs, sim vs independence: QB 225+ & receiver 50+ Brier 0.175 vs 0.182 (ECE 0.062 vs 0.106, n 3,250); team win & RB 60+ Brier 0.209 vs 0.214 (ECE 0.090 vs 0.121, n 1,049). Both under-forecast the <10% bucket (pred 4%, actual 13-19%). Simulated marginals ECE 0.014-0.063 |
-| 5 | Scenario stress test, Why-this-projection, live reforecast, performance dashboard | Not started |
+| 5 | Scenario stress test, Why-this-projection, live reforecast, performance dashboard | Done (live tracker unvalidated by design) |
 
 ## Architecture
 - TV app: Android WebView shell + bundled HTML/JS (`app/src/main/assets`). Reads ESPN live endpoints directly and `data.json` from the `data` branch.
@@ -95,7 +95,11 @@ No betting ROI is reported: historical prices are intermittent and their timing 
 ## Known issues / next steps
 - Displayed leg percentages use the analytic V2 (validated); the same-game chance uses the simulator's own marginals (also validated). They can differ by a few points.
 - Low-probability joint events are under-forecast; a calibration step for joint probabilities is a candidate improvement.
-- Phase 5: detail screens (Why this projection, Scenario stress test, Live probability tracker, Model performance, Methodology) in the existing style, reached from the matchup page; live in-game reforecast.
+- Phase 5 screens (all new, existing screens unchanged):
+  - Bet detail: matchup page → OK to choose a bet (gold focus ring) → ▲▼ move, ◀▶ sort, OK opens it, Back returns to the same bet. Shows projection, 10th–90th range, history, why-factors (change to the mean from each input) and the scenario table (game script from the joint simulation; workload ±10/20%, pace ±8% and line ±1 rerun the model). V2 yardage/reception legs only; others show their summary.
+  - Live tracker: ▼ view for a live game with saved pregame V2 forecasts (`data.pregame`, kept 30h). Remaining-time projection × observed workload (shrunk) × score-script factor from the simulation. Labeled unvalidated; stale flag after 90s without an ESPN update.
+  - Model performance (Parlays page ▼): ledger settlements by market and model (n, hit rate with 95% interval, Brier, MAE; ROI only on forecasts with real recorded prices; CLV not available) plus the holdout backtest table with sample sizes. Methodology is the next ▼.
+- Live tracker could be backtested on play-by-play once stored quarter splits exist; until then it stays labeled as an estimate.
 - Pass-yard calibration (ECE 0.073) and V2 margin need work before promotion; try isotonic calibration on tuning seasons.
 - Historical player positions unavailable (usage-based groups only); red-zone/goal-line player shares need play-text parsing (not done).
 - Revert to V1: set every key in `activeModel` to v1 (or delete `history:backtest/validation.json`); app code for V1 is unchanged. Full rollback: tag `model-v1-checkpoint`.

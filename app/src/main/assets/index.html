@@ -284,6 +284,37 @@ body.home header .logo{visibility:hidden}
 .lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.lgrid img{width:72px;height:72px}
 .vs{display:flex;align-items:center;gap:12px;font-size:26px;color:var(--mute)}.vs img{width:96px;height:96px}
 .hm-teams{display:grid;grid-template-columns:repeat(8,1fr);gap:12px;flex:1;min-height:0}
+/* bet detail, live tracker, performance, methodology (new optional screens; existing screens untouched) */
+.leg.sel{outline:3px solid var(--gold);outline-offset:-1px}
+body[data-screen=detail] #season{grid-template-columns:900px 1fr}
+body[data-screen=live] #season,body[data-screen=perf] #season,body[data-screen=method] #season{grid-template-columns:1fr}
+.dl,.dr,.lv2,.pf2,.mt2{display:flex;flex-direction:column;min-height:0}
+.dbig{display:flex;justify-content:space-around;padding:14px 10px 6px;text-align:center}
+.dbig b{display:block;font-size:46px;font-weight:800;font-variant-numeric:tabular-nums}.dbig div:first-child b{color:var(--gold)}
+.dbig small,.rng small,.dsum small{font-size:15px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase}
+.rng{padding:8px 24px 4px}
+.rb{position:relative;height:22px;margin-top:8px;background:var(--line);border-radius:11px}
+.rb .iq{position:absolute;top:0;bottom:0;background:#2a3a58;border-radius:11px}
+.rb .md{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:var(--txt);border-radius:2px}
+.rb .ln{position:absolute;top:-8px;bottom:-8px;width:4px;margin-left:-2px;background:var(--gold);border-radius:2px}
+.rl{display:flex;justify-content:space-between;font-size:17px;color:var(--dim);margin-top:6px}.rl span:nth-child(2){color:var(--gold)}
+.sc{width:calc(100% - 36px);margin:8px 18px;border-collapse:collapse;font-size:22px;font-variant-numeric:tabular-nums}
+.sc th{font-size:15px;color:var(--mute);letter-spacing:1.5px;text-transform:uppercase;text-align:right;padding:4px 6px;border-bottom:1px solid var(--line)}
+.sc th:first-child,.sc td:first-child{text-align:left}.sc td:first-child{color:var(--dim)}
+.sc td{text-align:right;padding:5px 6px;border-bottom:1px solid #151d2b;white-space:nowrap}
+.sc td i{font-style:normal;font-size:14px;color:var(--mute)}
+.sc tr.bs td{color:var(--txt);font-weight:700}.sc tr.mi td:first-child{color:var(--gold)}
+.sc td.bar{position:relative;width:160px}.sc td.bar i{position:absolute;top:9px;bottom:9px;border-radius:3px}
+.sc td.bar i.up{background:var(--green)}.sc td.bar i.dn{background:var(--red)}
+.dh td:last-child{color:var(--txt)}
+.why{padding:6px 18px;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
+.wy{font-size:19px;color:var(--dim);display:flex;gap:12px;line-height:1.25}.wy span{flex:none;width:70px;text-align:right;font-weight:800;color:var(--txt)}
+.dsum{display:flex;justify-content:space-around;padding:10px;text-align:center;border-top:1px solid var(--line)}
+.dsum b{display:block;font-size:24px;font-weight:800;margin-top:4px}
+.lt2 td{font-size:24px}
+.mcol{display:grid;grid-template-columns:1fr 1fr;gap:30px;padding:10px 26px}
+.mcol h3{font-size:18px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin:14px 0 4px}
+.mcol p{font-size:20px;color:var(--dim);line-height:1.35;margin:0}
 .tt{background:var(--panel);border:2px solid var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px}
 .tt img{width:84px;height:84px;object-fit:contain}.tt b{font-size:24px}.tt small{font-size:16px;color:var(--dim)}
 .tt.foc,.gt.foc{border-color:var(--gold);background:#1a2438}
@@ -379,9 +410,10 @@ function pickFeatured(){
   const next=events.find(e=>state(e)==='pre');if(next)return next.id;
   return events[events.length-1]?.id||null;
 }
+let lastSummaryAt=0;
 async function loadSummary(){
   if(!featId){renderFeat();return}
-  try{summary=await getJSON(API+'/summary?event='+featId)}catch(e){summary=null}
+  try{summary=await getJSON(API+'/summary?event='+featId);lastSummaryAt=Date.now()}catch(e){summary=null}
   renderFeat();applyView();
 }
 function rotate(){
@@ -416,20 +448,22 @@ function viewList(){ // what ▼ steps through for the featured game
   const ev=featEv(); if(!ev)return ['grid'];
   const {a,h}=teams(ev);
   const base=state(ev)==='pre'?['grid']:['boxF','boxO','grid'];
-  return [...base,'match','team:'+a.team.abbreviation,'team:'+h.team.abbreviation];
+  const lv=state(ev)==='in'&&Screens.data()?.pregame?.[ev.id]?.length?['live']:[];
+  return [...base,...lv,'match','team:'+a.team.abbreviation,'team:'+h.team.abbreviation];
 }
 const VNAME=v=>{if(v==='boxF'||v==='boxO'){const g=favGame();return g?(v==='boxF'?g.f:g.o).team.abbreviation+' box score':'box score'}
-  if(v==='grid')return 'all games';if(v==='match')return 'matchup & bets';if(v.startsWith('team:'))return Screens.teamName(v.slice(5))+' season';return v};
+  if(v==='grid')return 'all games';if(v==='live')return 'live tracker';if(v==='match')return 'matchup & bets';if(v.startsWith('team:'))return Screens.teamName(v.slice(5))+' season';return v};
 function nextHint(){const L=viewList();return '▼ '+VNAME(L[(view+1)%L.length])}
 function applyView(){
   const L=viewList(); if(view>=L.length)view=0;
   const v=L[view], g=favGame(), cur=Screens.current();
   // a page opened from the bottom row (Parlays, Lions season) stays up until Back
   if(cur&&!cur.fromGame){const vh=$('vhint');if(vh)vh.textContent=nextHint();return}
-  if(v==='match'||v.startsWith('team:')){
+  if(v==='match'||v==='live'||v.startsWith('team:')){
     document.body.classList.remove('bx');
-    const ev=featEv(), kind=v==='match'?'match':'team', arg=v==='match'?ev.id:v.slice(5);
-    if(!(cur&&cur.kind===kind&&cur.arg===arg)){Screens.show(kind,arg,nextHint());Screens.current().fromGame=true}
+    const ev=featEv(), kind=v==='match'||v==='live'?v:'team', arg=kind==='team'?v.slice(5):ev.id;
+    if(kind==='live'&&cur&&cur.kind==='live'&&cur.arg===arg){Screens.show('live',arg,nextHint());Screens.current().fromGame=true}
+    else if(!(cur&&cur.kind===kind&&cur.arg===arg)){Screens.show(kind,arg,nextHint());Screens.current().fromGame=true}
     renderStrip();return;
   }
   if(Screens.isOpen())Screens.close();
@@ -609,6 +643,7 @@ function closeAll(){Screens.close();view=0;applyView();renderStrip()}
 window.handleBack=()=>{
   if(Home.isOpen())return Home.back();
   if(focIdx>=0){focIdx=-1;renderStrip();return true}
+  if(Screens.back())return true;
   if(Home.hasReturn()){view=0;document.body.classList.remove('bx');return Home.backFromApp()}
   if(Screens.isOpen()||view!==0){closeAll();return true}
   Home.open();return true;
@@ -618,6 +653,7 @@ addEventListener('keydown',e=>{
   if(k==='Escape'||k==='Backspace'){if(handleBack())e.preventDefault();return}
   if(window.Home&&Home.isOpen()){if(Home.key(k))e.preventDefault();return}
   if(!events.length&&k!=='Enter')return;
+  if(focIdx<0&&Screens.key(k)){e.preventDefault();return}
   if((k==='ArrowDown'||k==='ArrowUp')&&featEv()&&!(Screens.current()&&!Screens.current().fromGame)){const L=viewList().length;view=(view+(k==='ArrowDown'?1:L-1))%L;applyView();e.preventDefault();return}
   if((k==='ArrowDown'||k==='ArrowUp')&&Screens.isOpen()){closeAll();e.preventDefault();return}
   if(k==='ArrowRight'||k==='ArrowLeft'){
@@ -625,7 +661,6 @@ addEventListener('keydown',e=>{
     if(focIdx<0)focIdx=Math.max(0,events.findIndex(x=>x.id===featId)+NSPECIAL);
     focIdx=(focIdx+(k==='ArrowRight'?1:L-1))%L;
     renderStrip();focusIdle();e.preventDefault();return}
-  if((k==='Enter'||k===' ')&&focIdx<0&&Screens.current()?.kind==='match'){Screens.cycleSort();e.preventDefault();return}
   if(k==='Enter'||k===' '){
     const it=focIdx>=0?items()[focIdx]:null;
     const sc=Screens.current();
