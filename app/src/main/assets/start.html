@@ -12,7 +12,7 @@ body{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color
 .tiles{display:flex;gap:48px}
 .t{width:620px;height:430px;background:var(--panel);border:3px solid var(--line);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:transform .15s}
 .t.foc{border-color:var(--gold);background:#1a2438;transform:scale(1.05);box-shadow:0 14px 50px rgba(0,0,0,.6)}
-.t .ic{display:flex;gap:18px}.t .ic img{width:110px;height:110px;object-fit:contain}
+.t .ic{display:flex;gap:18px}.t .ic img{width:170px;height:170px;object-fit:contain}
 .t b{font-size:52px;font-weight:800}
 .t small{font-size:24px;color:var(--dim)}
 .foot{margin-top:auto;margin-bottom:40px;font-size:21px;color:var(--mute);letter-spacing:1px;text-align:center;line-height:1.7}
@@ -23,8 +23,8 @@ body{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color
   <img class="logo" src="falcons-nest.png" alt="The Falcons Nest Sportsbook">
   <div class="q">Choose a sport</div>
   <div class="tiles">
-    <div class="t" data-go="index.html"><div class="ic"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png" alt=""><img src="https://a.espncdn.com/i/teamlogos/nfl/500/det.png" alt=""></div><b>NFL</b><small id="nfl">Scores, stats, bets</small></div>
-    <div class="t" data-go="cbb.html"><div class="ic"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/127.png" alt=""><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/9.png" alt=""></div><b>Men's college hoops</b><small id="cbb">Spartans, Sun Devils &amp; the Top 25</small></div>
+    <div class="t" data-go="index.html"><div class="ic"><img id="nflLogo" src="https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png" alt=""></div><b>NFL</b><small id="nfl">Scores, stats, bets</small></div>
+    <div class="t" data-go="cbb.html"><div class="ic"><img id="cbbLogo" src="https://a.espncdn.com/redesign/assets/img/icons/NCAASports_MensBasketball.png" alt=""></div><b>NCAA Basketball</b><small id="cbb">Spartans, Sun Devils &amp; the Top 25</small></div>
   </div>
   <div class="foot" id="foot"></div>
 </div>
@@ -51,8 +51,10 @@ window.handleBack=()=>{if(exitAt>Date.now())return false;exitAt=Date.now()+2500;
 window.toggleSeason=()=>{};
 // small status lines
 fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard').then(r=>r.json()).then(d=>{const ev=d.events||[];const live=ev.filter(x=>x.status.type.state==='in').length;
+  const L=d.leagues?.[0]?.logos?.[0]?.href;if(L)document.getElementById('nflLogo').src=L;
   document.getElementById('nfl').textContent=`Week ${d.week?.number||''} · ${live?live+' live':ev.filter(x=>x.status.type.state==='pre').length+' upcoming'}`}).catch(()=>{});
 fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=400').then(r=>r.json()).then(d=>{
+  const L=d.leagues?.[0]?.logos?.[0]?.href;if(L)document.getElementById('cbbLogo').src=L;
   const ev=(d.events||[]).filter(x=>x.competitions[0].competitors.some(c=>(c.curatedRank?.current||99)<=25||c.id==='127'||c.id==='9'));
   const live=ev.filter(x=>x.status.type.state==='in').length;
   document.getElementById('cbb').textContent=ev.length?`${ev.length} Top 25 games today${live?' · '+live+' live':''}`:'Spartans, Sun Devils & the Top 25';}).catch(()=>{});
