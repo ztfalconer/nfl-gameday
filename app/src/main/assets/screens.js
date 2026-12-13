@@ -19,7 +19,7 @@ async function loadData(force){
   if(data&&!force&&Date.now()-dataAt<10*60000)return data;
   if(dataLoading)return dataLoading;
   dataLoading=(async()=>{
-    try{const r=await fetch(DATA_URL+'?t='+Math.floor(Date.now()/300000),{cache:'no-store'});if(r.ok){data=await r.json();dataAt=Date.now()}}
+    try{const r=await fetch(DATA_URL+'?t='+Math.floor(Date.now()/300000),{cache:'no-store'});if(r.ok){data=await r.json();dataAt=Date.now();window.Home&&Home.isOpen()&&Home.render()}}
     catch(err){console.warn('data.json',err)}
     dataLoading=null;return data;
   })();
@@ -212,6 +212,7 @@ window.Screens={
   current:()=>cur,
   refresh(){if(cur)show(cur.kind,cur.arg,cur.hint)},
   teamName,
+  data:()=>data,
 };
 // keep the data fresh while a page is up
 setInterval(()=>{if(cur)loadData(true).then(()=>cur&&Screens.refresh())},15*60000);
