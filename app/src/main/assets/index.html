@@ -373,12 +373,13 @@ const VNAME=v=>{if(v==='boxF'||v==='boxO'){const g=favGame();return g?(v==='boxF
 function nextHint(){const L=viewList();return '▼ '+VNAME(L[(view+1)%L.length])}
 function applyView(){
   const L=viewList(); if(view>=L.length)view=0;
-  const v=L[view], g=favGame();
+  const v=L[view], g=favGame(), cur=Screens.current();
+  // a page opened from the bottom row (Parlays, Lions season) stays up until Back
+  if(cur&&!cur.fromGame){const vh=$('vhint');if(vh)vh.textContent=nextHint();return}
   if(v==='match'||v.startsWith('team:')){
     document.body.classList.remove('bx');
-    const ev=featEv();
-    v==='match'?Screens.show('match',ev.id,nextHint()):Screens.show('team',v.slice(5),nextHint());
-    Screens.current().fromGame=true;
+    const ev=featEv(), kind=v==='match'?'match':'team', arg=v==='match'?ev.id:v.slice(5);
+    if(!(cur&&cur.kind===kind&&cur.arg===arg)){Screens.show(kind,arg,nextHint());Screens.current().fromGame=true}
     renderStrip();return;
   }
   if(Screens.isOpen())Screens.close();
