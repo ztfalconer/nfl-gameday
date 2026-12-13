@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
         web.setFocusableInTouchMode(true);
         setContentView(web);
         hideSystemUi();
-        web.loadUrl("file:///android_asset/index.html");
+        web.loadUrl("file:///android_asset/start.html");
         web.requestFocus();
     }
 

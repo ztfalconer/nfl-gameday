@@ -45,7 +45,7 @@ function render(){
       return `<div class="gt ${i===foc.games?'foc':''}"><div class="gr"><img src="${logo(a.team.abbreviation)}" alt=""><b>${e(a.team.abbreviation)}</b><span>${s==='pre'?'':e(a.score)}</span></div><div class="gr"><img src="${logo(h.team.abbreviation)}" alt=""><b>${e(h.team.abbreviation)}</b><span>${s==='pre'?'':e(h.score)}</span></div><small class="${s==='in'?'lv':''}">${s==='pre'?gTime(ev)+' · '+e(teams(ev).c.broadcasts?.[0]?.names?.[0]||''):e(ev.status.type.shortDetail)}</small></div>`}).join('')}</div>`:'<div class="none">No games on the schedule</div>';
   }
   el.innerHTML=`<div class="hm-head"><img class="hm-logo" src="falcons-nest.png" alt="The Falcons Nest Sportsbook">${title?`<div class="hm-title">${title}</div>`:''}</div>${body}
-    <div class="hm-foot">${level==='menu'?'◀ ▶ choose · OK open · Back twice to exit':'Arrows choose · OK open · Back to the menu'}${exitArmed>Date.now()?'<span class="exit">Press Back again to exit</span>':''}</div>`;
+    <div class="hm-foot">${level==='menu'?'◀ ▶ choose · OK open · Back to choose a sport':'Arrows choose · OK open · Back to the menu'}${exitArmed>Date.now()?'<span class="exit">Press Back again to exit</span>':''}</div>`;
 }
 function gamesList(){ // upcoming first, then live, then finished
   const o={pre:0,in:1,post:2};
@@ -87,8 +87,7 @@ function key(k){
 }
 function back(){ // true = handled; false = let the app close
   if(level!=='menu'){level='menu';render();return true}
-  if(exitArmed>Date.now())return false;
-  exitArmed=Date.now()+2500;render();setTimeout(render,2600);return true;
+  location.href='start.html';return true; // back to the sport picker
 }
 // Back from a page or the board lands here
 function backFromApp(){

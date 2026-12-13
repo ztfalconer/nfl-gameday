@@ -1,4 +1,4 @@
-# The Falcons Nest Sportsbook: NFL board
+# The Falcons Nest Sportsbook: NFL & men's college basketball
 
 Full-screen NFL scoreboard and live game stats for Fire TV (Fire OS). Personal use.
 
@@ -9,3 +9,6 @@ Full-screen NFL scoreboard and live game stats for Fire TV (Fire OS). Personal u
 - Model: projections from season scoring with home field and recent form; every estimate is blended with the sportsbook's no-vig probability. Estimates, not guarantees.
 - Remote: ◀ ▶ move along the score chips at the bottom; OK opens that game (and pins it). OK on the open game toggles pin. ▼/▲ cycle the right side: box score (Lions first in Lions games) → other team's box → all games. Unpinned, it rotates through live games every 40s; Lions games take priority.
 - Every push to `main` builds the APK and publishes it to the `latest` release.
+
+- App opens to a sport picker (`start.html`): NFL (`index.html`) or men's college basketball (`cbb.html`).
+- College basketball: live board, line score, team stats, win probability, DraftKings line (via ESPN), full box scores. Shows Michigan State, Arizona State and any game with a Top 25 team; My Teams card has each team's last result and next game. ◀ ▶ + OK pick a game, ▼ box scores / games, Back returns to the picker.

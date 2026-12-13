@@ -14,7 +14,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with: { gradle-version: '8.9' }
       - name: Stamp build number
-        run: sed -i "s/__BUILD__/${{ github.run_number }}/g" app/src/main/assets/index.html
+        run: sed -i "s/__BUILD__/${{ github.run_number }}/g" app/src/main/assets/index.html app/src/main/assets/start.html
       - name: Build
         run: |
           set -o pipefail
