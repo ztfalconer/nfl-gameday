@@ -119,3 +119,10 @@ No betting ROI is reported: historical prices are intermittent and their timing 
 - Negative-binomial sizes now estimated by maximum likelihood on tuning seasons (production population incl. zero-count games): carries 4 (was 6), targets 10 (was 5), pass attempts 13 (was 25). Displayed receiving-yard legs: holdout ECE 0.025 -> 0.008.
 - League rates recency-weighted (half-life 20 weeks, tuned; negligible effect). All-star games excluded from fits.
 - Known residual: displayed passing legs remain under-confident on the holdout (65% shown, 73% hit). Receiving-yard point MAE +0.9% (now slightly high).
+
+
+## Odds archive, grading and simulated portfolio (2026-12-14)
+- Odds archive (ledger branch, `odds/odds-<season>.jsonl`, append-only, a row only when a quote changes): ESPN DraftKings game lines every data run (free); Odds API DraftKings + FanDuel game lines once per game day (3 credits); player props from both books at first snapshot (<=24h) and a closing snapshot (<=3h) when credits allow after reserving 5 per game still needing its first snapshot.
+- Grading: every priced forecast in the ledger is settled from the box scores (void if no box-score entry); daily parlays with a quotable price (all legs priced, different games) are recorded and settled with void legs dropped.
+- Portfolio (`tools/portfolio.js`, shown on the Bet tracker page): flat simulated $100 per bet on the first recorded price; one side per game line (the side the model favours). Strategies: every priced pick, positive model EV only, props, game lines, priced daily parlays. Reports W-L-P, P/L, ROI with 95% interval (30+ bets), max drawdown, closing-line value (no-vig close at the same line), share beating the close, points gained when the line moved.
+- Free plan (500 credits/month): first prop snapshots and daily game lines come first; closing prop snapshots are skipped when credits run short, so prop CLV coverage will be partial.

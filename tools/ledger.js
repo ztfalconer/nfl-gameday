@@ -6,7 +6,7 @@
      node tools/ledger.js settle   <ledger-dir> <history-dir> */
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const Odds=require('../app/src/main/assets/odds.js');
-const CONFIG_VERSION='v1-2026-12-13a';
+const CONFIG_VERSION='v2-2026-12-14a'; // V2 dispersion/opponent fixes; book recorded; daily parlays
 
 const keyOf=(l,model)=>[model,l.game,l.type,l.team||'',l.pid||'',l.rule?.stat||'',l.rule?.kind||'',l.rule?.line??''].join('|');
 const idOf=key=>crypto.createHash('sha1').update(key).digest('hex').slice(0,20);
@@ -23,11 +23,24 @@ function newPredictions(existingIds,legs,{now,kickoff,model,season}){
     out.push({id,key,model:mv,config:CONFIG_VERSION,ts:new Date(now).toISOString(),season,gid:l.game,kickoff:ko,
       market:l.type,team:l.team||null,pid:l.pid||null,player:l.pfull||l.player||null,stat:l.rule.stat,kind:l.rule.kind,line:l.rule.line,
       p:l.p,pRaw:l.model??l.p,pPush:l.push||0,fairMarket:l.fair??null,price:l.price??null,ev:l.ev??null,evShown:!!l.evShow,
-      legKind:l.kind,mean:l.mean??null,median:l.median??null,sd:l.sd??null,quality:l.quality||null,label:l.label});
+      legKind:l.kind,book:l.book||null,mean:l.mean??null,median:l.median??null,sd:l.sd??null,quality:l.quality||null,label:l.label});
   }
   return out;
 }
 
+/* daily parlays with a quotable book price (every leg priced, all from different games), recorded once before the first kickoff */
+function newParlays(existingIds,daily,{now,kickoff,season}){
+  const out=[];
+  for(const set of ['td','yds'])for(const P of daily?.[set]||[]){
+    if(P.price==null)continue;
+    const first=Math.min(...P.legs.map(l=>+new Date(kickoff[l.game]||0))); if(!first||now>=first)continue;
+    const key=['parlay',daily.date,set,P.size,...P.legs.map(l=>[l.game,l.pid,l.rule?.stat,l.rule?.kind,l.rule?.line].join(':'))].join('|'), id=idOf(key);
+    if(existingIds.has(id))continue; existingIds.add(id);
+    out.push({id,key,config:CONFIG_VERSION,ts:new Date(now).toISOString(),season,date:daily.date,set,size:P.size,p:P.p,price:P.price,kickoff:new Date(first).toISOString(),
+      legs:P.legs.map(l=>({gid:l.game,team:l.team,pid:l.pid,stat:l.rule.stat,kind:l.rule.kind,line:l.rule.line,price:l.price,p:l.p,label:l.label,book:l.book||null}))});
+  }
+  return out;
+}
 /* actual value of a forecast's statistic from derived game records; null = not final / not available; 'void' = did not play */
 function actualFor(pred,recs){
   const team=recs.find(r=>r.gid===pred.gid&&r.abbr===pred.team), any=recs.find(r=>r.gid===pred.gid);
@@ -60,7 +73,9 @@ if(require.main===module){
   const [cmd,dir,src]=process.argv.slice(2);
   fs.mkdirSync(dir,{recursive:true});
   if(cmd==='snapshot'){
-    const {legs,kickoff,season,model}=JSON.parse(fs.readFileSync(src,'utf8'));
+    const {legs,kickoff,season,model,daily}=JSON.parse(fs.readFileSync(src,'utf8'));
+    if(daily){const pf=path.join(dir,`parlays-${season}.jsonl`);const pids=new Set(readJsonl(pf).map(x=>x.id));const np=newParlays(pids,daily,{now:Date.now(),kickoff,season});
+      if(np.length)fs.appendFileSync(pf,np.map(x=>JSON.stringify(x)).join('\n')+'\n');console.log(`ledger: ${np.length} new priced parlays`)}
     const f=path.join(dir,`predictions-${season}.jsonl`);
     const ids=new Set(readJsonl(f).map(x=>x.id));
     const add=newPredictions(ids,legs,{now:Date.now(),kickoff,model,season});
@@ -75,4 +90,4 @@ if(require.main===module){
     console.log(`ledger: ${add.length} settlements (${add.filter(x=>x.correction).length} corrections)`);
   }else{console.log('usage: snapshot|settle');process.exit(1)}
 }
-module.exports={keyOf,idOf,newPredictions,actualFor,settleAll,CONFIG_VERSION};
+module.exports={newParlays,keyOf,idOf,newPredictions,actualFor,settleAll,CONFIG_VERSION};

@@ -7,6 +7,8 @@ const fs=require('fs'), path=require('path');
 const Core=require('../app/src/main/assets/core.js');
 const Live=require('./lib/v2-live.js');
 const Sim=require('./lib/sim.js');
+const OH=require('./lib/odds-history.js');
+const Portfolio=require('./portfolio.js');
 const SIM_N=Math.max(5000,Math.min(50000,+(process.env.SIM_N||25000)));
 const ESPN='https://site.api.espn.com/apis/site/v2/sports/football/nfl';
 const ODDS='https://api.the-odds-api.com/v4/sports/americanfootball_nfl';
@@ -105,10 +107,17 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
   let oddsEvents=[];
   // credit budget (free plan 500/month; 5 player markets x 1 region = 5 credits per game): one fetch per game, inside 24h of kickoff, stop below 30 left
   const PROP_WINDOW=24*3600e3, CREDIT_FLOOR=30;
+  const CLOSE_WINDOW=3*3600e3, nowISO=new Date().toISOString(), oddsRows=[];
   const needProps=upcoming.filter(ev=>{const dt=new Date(ev.date)-Date.now();return dt>0&&dt<=PROP_WINDOW&&!cache.props[ev.id]});
   const lowCredits=cache.oddsRemaining!=null&&+cache.oddsRemaining<CREDIT_FLOOR;
+  // closing snapshot (inside 3h of kickoff) only with credits to spare after reserving 5 per game still needing its first snapshot this week
+  const reserve=5*upcoming.filter(ev=>!cache.props[ev.id]).length+CREDIT_FLOOR;
+  const needClose=upcoming.filter(ev=>{const dt=new Date(ev.date)-Date.now();return dt>0&&dt<=CLOSE_WINDOW&&cache.props[ev.id]&&!cache.props[ev.id].closeAt});
+  const closeOk=n=>cache.oddsRemaining==null||+cache.oddsRemaining-5*n>=reserve;
+  const closeIds=new Set();{let n=0;for(const ev of needClose){if(closeOk(n+1)){closeIds.add(ev.id);n++}}}
+  if(needClose.length>closeIds.size)note(`odds api: ${needClose.length-closeIds.size} closing snapshots skipped to protect the credit reserve`);
   if(key&&lowCredits)warn(`odds api: ${cache.oddsRemaining} credits left, below the floor of ${CREDIT_FLOOR}; skipping`);
-  if(key&&!lowCredits&&needProps.length){
+  if(key&&!lowCredits&&(needProps.length||closeIds.size)){
     try{const r=await get(`${ODDS}/events?apiKey=${key}`);oddsEvents=r.json||[];note(`odds api: ${oddsEvents.length} events, ${needProps.length} games to price`);const rem=r.headers.get('x-requests-remaining');if(rem!=null)cache.oddsRemaining=rem}catch(e){warn('odds api events: '+e.message)}
   }else if(key)note('odds api: nothing to fetch this run');
   if(!key)note(ESPN_ONLY?'ESPN-only mode: player legs are statistical milestones':'no ODDS_API_KEY: player legs are statistical milestones');
@@ -123,25 +132,29 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
       for(const t of s.injuries||[])injuries[t.team?.abbreviation]=(t.injuries||[]).map(i=>({id:i.athlete?.id,status:i.status}))}catch(e){}
     if(!odds||odds.homeLine==null)odds=Core.parseOdds(c.odds?.[0],H.abbreviation,A.abbreviation)||odds;
     const gm={id:ev.id,date:ev.date,away:A.abbreviation,home:H.abbreviation,net:c.broadcasts?.[0]?.names?.[0]||'',odds};
+    oddsRows.push(...OH.espnRows(gm,nowISO));
     const SA=seasons[gm.away],SH=seasons[gm.home];
     if(SA&&SH&&SA.G&&SH.G)gm.proj=Core.project(SA,SH,lg);
     // props
     let props=null;
     const oe=oddsEvents.find(o=>o.home_team===teams[gm.home]?.full&&o.away_team===teams[gm.away]?.full);
-    if(key&&cache.props[ev.id])props=cache.props[ev.id].props;
-    else if(key&&oe&&!lowCredits&&needProps.some(x=>x.id===ev.id)){
+    if(key&&cache.props[ev.id]&&!closeIds.has(ev.id))props=cache.props[ev.id].props;
+    else if(key&&oe&&!lowCredits&&(needProps.some(x=>x.id===ev.id)||closeIds.has(ev.id))){
       {
         try{
           const mk='player_pass_yds,player_rush_yds,player_reception_yds,player_receptions,player_anytime_td';
           const r=await get(`${ODDS}/events/${oe.id}/odds?apiKey=${key}&regions=us&markets=${mk}&oddsFormat=american&bookmakers=draftkings,fanduel`);
           {const rem=r.headers.get('x-requests-remaining');if(rem!=null){cache.oddsRemaining=rem;status.oddsRemaining=rem}}
           props=flattenProps(r.json);
-          cache.props[ev.id]={at:now,props};
+          oddsRows.push(...OH.propRows(ev.id,ev.date,r.json,nowISO));
+          if(closeIds.has(ev.id)){cache.props[ev.id]={...cache.props[ev.id],props,closeAt:now};note(`closing props ${gm.away}@${gm.home}`)}
+          else cache.props[ev.id]={at:now,props};
         }catch(e){warn('props '+gm.away+'@'+gm.home+': '+e.message)}
       }
     }
     gm.propsSource=props&&props.length?'book':'estimate';
     gm.legs=gm.proj?Core.gameLegs(gm,SA,SH,lg,props):[];
+    for(const l of gm.legs)if(['ML','SPR','TOT'].includes(l.type)&&l.price!=null&&!l.book)l.book=odds?.provider||null;
     gm.v1legs=gm.legs.slice();
     if(V2fit&&gm.proj){
       try{
@@ -208,9 +221,30 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
       note(`daily parlays: ${dg.length} games, ${cands.filter(Boolean).reduce((s,c)=>s+c.td.length+c.yds.length,0)} candidates, ${Date.now()-t0} ms`);
     }
   }catch(e){warn('daily parlays: '+e.message)}
+  // the ledger snapshot also records daily parlays that have a quotable book price
+  if(process.env.LEDGER_OUT&&daily&&fs.existsSync(process.env.LEDGER_OUT)){try{const lo=JSON.parse(fs.readFileSync(process.env.LEDGER_OUT,'utf8'));lo.daily=daily;fs.writeFileSync(process.env.LEDGER_OUT,JSON.stringify(lo))}catch(e){warn('ledger daily: '+e.message)}}
+
+  // ---- odds archive: DraftKings + FanDuel game lines once per game day (3 credits), then movement-only rows to the ledger branch
+  const etToday=etDay(Date.now());
+  if(key&&!lowCredits&&cache.gameLinesDay!==etToday&&slate.some(g=>g&&new Date(g.date)-Date.now()<48*3600e3)&&(cache.oddsRemaining==null||+cache.oddsRemaining-3>=5*upcoming.filter(ev=>!cache.props[ev.id]).length+CREDIT_FLOOR)){
+    try{const r=await get(`${ODDS}/odds?apiKey=${key}&regions=us&markets=h2h,spreads,totals&oddsFormat=american&bookmakers=draftkings,fanduel`);
+      const rem=r.headers.get('x-requests-remaining');if(rem!=null){cache.oddsRemaining=rem;status.oddsRemaining=rem}
+      const gl=OH.gameLineRows(r.json,slate.filter(Boolean),teams,nowISO);oddsRows.push(...gl);cache.gameLinesDay=etToday;note(`odds api: game lines ${gl.length} quotes (DraftKings + FanDuel)`)}catch(e){warn('game lines: '+e.message)}
+  }
+  cache.oddsLast=cache.oddsLast||{};
+  const fresh=OH.changed(oddsRows,cache.oddsLast);
+  {const live=new Set(slate.filter(Boolean).map(g=>g.id));for(const k of Object.keys(cache.oddsLast))if(!live.has(k.split('|')[0]))delete cache.oddsLast[k]}
+  if(process.env.LEDGER_DIR&&fresh.length){try{OH.append(process.env.LEDGER_DIR,year,fresh);note(`odds archive: ${fresh.length} new quotes`)}catch(e){warn('odds archive: '+e.message)}}
+  // ---- simulated $100-per-bet portfolio, graded from the box scores
+  let tracker=null;
+  try{
+    const games={};for(const r of HIST?.recs||[])if(r.home)games[r.gid]={home:r.abbr,away:r.opp};for(const g of slate)if(g)games[g.id]={home:g.home,away:g.away};
+    tracker=Portfolio.compute({ledgerDir:process.env.LEDGER_DIR,recs:HIST?.recs||[],oddsRows:OH.load(process.env.LEDGER_DIR),slate:slate.filter(Boolean),games});
+    note(`portfolio: ${tracker.counts.pricedBets} priced bets, ${tracker.strategies[0].settled} settled`);
+  }catch(e){warn('portfolio: '+e.message)}
   for(const g of slate)if(g){delete g._inj;delete g.legs;delete g.v1legs}
   const data={generated:new Date().toISOString(),season:year,week,seasonType:stype,teams:outTeams,
-    perf,daily,pregame:Object.fromEntries(Object.entries(cache.pregame).map(([k,v])=>[k,v.legs])),slate:slate.filter(Boolean),day:{date:parlayDay,label:dayGames.length&&etDay(dayGames[dayGames.length-1].date)!==parlayDay?'next 36 hours':'today',games:dayGames.map(g=>g.id),parlays:pls}};
+    perf,daily,tracker,pregame:Object.fromEntries(Object.entries(cache.pregame).map(([k,v])=>[k,v.legs])),slate:slate.filter(Boolean),day:{date:parlayDay,label:dayGames.length&&etDay(dayGames[dayGames.length-1].date)!==parlayDay?'next 36 hours':'today',games:dayGames.map(g=>g.id),parlays:pls}};
   fs.writeFileSync(path.join(DIR,'data.json'),JSON.stringify(data));
   // drop props for games long gone
   for(const [id,v] of Object.entries(cache.props))if(now-v.at>5*864e5)delete cache.props[id];

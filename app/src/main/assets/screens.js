@@ -188,6 +188,41 @@ function renderParlays(){
     <div class="note">Estimates blend each team's and player's season with the current odds. Combined chances across different games assume those games are independent; same-game chances come from a joint simulation of the game. Not guarantees; bet what you can afford to lose.</div></div>`;
 }
 
+/* ---------- bet tracker: simulated $100-per-bet portfolio, closing-line value, line movement, DraftKings vs FanDuel ---------- */
+function renderTracker(){
+  const T=data?.tracker;
+  if(!T){el().innerHTML='<div class="none">The bet tracker starts once priced forecasts are recorded.</div>';return}
+  const money=x=>x==null?'–':(x<0?'−$':'$')+Math.abs(Math.round(x)).toLocaleString();
+  const pctS=x=>x==null?'–':(x>0?'+':'')+(x*100).toFixed(1)+'%';
+  const cls=x=>x==null?'':x>0?'gd':x<0?'bd':'';
+  const M=T.strategies[0];
+  const curve=(()=>{const c=M.curve||[];if(c.length<2)return '<div class="tkempty">The profit line appears after two settled game days.</div>';
+    const xs=c.map((_,i)=>i),ys=c.map(p=>p.pnl),lo=Math.min(0,...ys),hi=Math.max(0,...ys),W=820,Hh=150,sx=i=>i/(c.length-1)*W,sy=v=>Hh-(v-lo)/(hi-lo||1)*Hh;
+    return `<svg viewBox="0 0 ${W} ${Hh}" class="tkc"><line x1="0" x2="${W}" y1="${sy(0)}" y2="${sy(0)}" class="z"/><polyline points="${c.map((p,i)=>sx(i)+','+sy(p.pnl)).join(' ')}" class="${ys[ys.length-1]>=0?'up':'dn'}"/></svg>`})();
+  const strat=T.strategies.map(s=>`<tr><td>${e(s.name)}</td><td>${s.bets}${s.open?` <i>${s.open} open</i>`:''}</td><td>${s.w}-${s.l}${s.push?'-'+s.push:''}</td><td class="${cls(s.profit)}">${s.settled?money(s.profit):'–'}</td><td class="${cls(s.roi)}">${pctS(s.roi)}${s.roiLo!=null?` <i>(${pctS(s.roiLo)} to ${pctS(s.roiHi)})</i>`:''}</td><td class="${cls(s.clvAvg)}">${s.clvN?pctS(s.clvAvg)+` <i>n=${s.clvN}</i>`:'–'}</td><td>${s.beatClose!=null?Math.round(s.beatClose*100)+'%':'–'}</td></tr>`).join('');
+  const byM=(T.byMarket||[]).slice(0,6).map(s=>`<tr><td>${e(s.name)}</td><td>${s.bets}</td><td>${s.w}-${s.l}</td><td class="${cls(s.profit)}">${s.settled?money(s.profit):'–'}</td><td class="${cls(s.roi)}">${pctS(s.roi)}</td><td class="${cls(s.clvAvg)}">${s.clvN?pctS(s.clvAvg):'–'}</td></tr>`).join('');
+  const sp=(q,mkt)=>!q?'–':mkt==='ml'?am(q.price):`${q.point>0&&mkt!=='total'?'+':''}${q.point}${q.price!=null?` <i>${am(q.price)}</i>`:''}`;
+  const mv=(T.movement||[]).slice(0,6).map(g=>{const L=k=>g.lines.find(x=>x.mkt===k);const cell=k=>{const x=L(k);if(!x)return '<td>–</td><td>–</td>';
+      const moved=x.open&&x.dk&&x.open.point!=null&&x.dk.point!==x.open.point;return `<td>${x.open&&k!=='ml'?`<i>${x.open.point>0&&k==='spread'?'+':''}${x.open.point} →</i> `:''}<b class="${moved?'mvd':''}">${sp(x.dk,k)}</b></td><td>${sp(x.fd,k)}</td>`};
+    return `<tr><td>${e(g.label)}</td>${cell('spread')}${cell('total')}${cell('ml')}</tr>`}).join('');
+  const pcmp=(T.propCompare?.rows||[]).map(r=>`<tr><td>${e(r.player)} ${e(r.sel)} ${r.point??''} ${e(({player_rush_yds:'rush yds',player_reception_yds:'rec yds',player_receptions:'rec',player_pass_yds:'pass yds',player_anytime_td:'TD'})[r.mkt]||r.mkt)}</td><td class="${Odds.americanToDecimal(r.dk)>=Odds.americanToDecimal(r.fd)?'gd':''}">${am(r.dk)}</td><td class="${Odds.americanToDecimal(r.fd)>Odds.americanToDecimal(r.dk)?'gd':''}">${am(r.fd)}</td></tr>`).join('');
+  const rec=(T.recent||[]).slice(0,8).map(b=>`<tr><td>${e(b.label)}</td><td>${b.price!=null?am(b.price):'–'}</td><td class="${b.result==='win'?'gd':b.result==='loss'?'bd':''}">${e(b.result)}${b.actual!=null?` <i>${b.actual}</i>`:''}</td><td class="${cls(b.pnl)}">${money(b.pnl)}</td><td class="${cls(b.clv)}">${b.clv!=null?pctS(b.clv):'–'}</td></tr>`).join('');
+  el().innerHTML=`<div class="tkl panel"><div class="ph"><span>Simulated portfolio · $${T.stake} per bet</span><span>${T.counts.pricedBets} bets · ${T.counts.oddsRows.toLocaleString()} quotes</span></div>
+    <div class="dbig"><div><small>Profit / loss</small><b class="${cls(M.profit)}">${M.settled?money(M.profit):'$0'}</b></div><div><small>ROI</small><b class="${cls(M.roi)}">${pctS(M.roi)}</b></div><div><small>Record</small><b>${M.w}-${M.l}${M.push?'-'+M.push:''}</b></div><div><small>Avg CLV</small><b class="${cls(M.clvAvg)}">${M.clvN?pctS(M.clvAvg):'–'}</b></div></div>
+    ${curve}
+    <table class="sc"><tr><th>Strategy</th><th>Bets</th><th>W-L-P</th><th>P/L</th><th>ROI (95%)</th><th>CLV</th><th>Beat close</th></tr>${strat}</table>
+    ${byM?`<table class="sc"><tr><th>Market</th><th>Bets</th><th>W-L</th><th>P/L</th><th>ROI</th><th>CLV</th></tr>${byM}</table>`:''}
+  </div>
+  <div class="tkr">
+    <div class="panel"><div class="ph"><span>Line movement · DraftKings (open → now) vs FanDuel</span><span>home side</span></div>
+      ${mv?`<table class="sc tkm"><tr><th>Game</th><th>Spread DK</th><th>FD</th><th>Total DK</th><th>FD</th><th>ML DK</th><th>FD</th></tr>${mv}</table>`:'<div class="tkempty">Movement appears as quotes are archived through the week.</div>'}</div>
+    <div class="panel"><div class="ph"><span>Player props · DraftKings vs FanDuel${T.propCompare?.game?' · '+e(T.propCompare.game):''}</span><span>better price highlighted</span></div>
+      ${pcmp?`<table class="sc"><tr><th>Line</th><th>DK</th><th>FD</th></tr>${pcmp}</table>`:'<div class="tkempty">Shown once both books post the same line for the next game.</div>'}</div>
+    <div class="panel"><div class="ph"><span>Latest graded bets</span><span>result · actual</span></div>
+      ${rec?`<table class="sc"><tr><th>Bet</th><th>Price</th><th>Result</th><th>P/L</th><th>CLV</th></tr>${rec}</table>`:'<div class="tkempty">Bets are graded automatically after each game.</div>'}</div>
+  </div>`;
+}
+
 /* ---------- daily parlays: best 3/5/10-leg anytime-TD and yardage combinations for one game day ---------- */
 function renderDaily(){
   const D=data?.daily;
@@ -339,6 +374,7 @@ async function show(kind,arg,hint){
     if(kind==='live')renderLive(arg);
     if(kind==='perf')renderPerf();
     if(kind==='daily')renderDaily();
+    if(kind==='tracker')renderTracker();
     if(kind==='method')renderMethod();
   }catch(err){console.warn(err);el().innerHTML='<div class="none">Couldn’t build this page</div>'}
   window.fitNames&&fitNames(el());

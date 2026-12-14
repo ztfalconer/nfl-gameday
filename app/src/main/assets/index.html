@@ -247,6 +247,11 @@ body[data-screen=match] #season{grid-template-columns:600px 590px 1fr}
 /* parlays page */
 body[data-screen=parlays] #season{grid-template-columns:1fr}
 .pk{display:flex;flex-direction:column;min-height:0}
+.tkl{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tkr{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:hidden}.tkr .panel{min-height:0;overflow:hidden}
+.tkc{width:calc(100% - 36px);height:150px;margin:6px 18px}.tkc polyline{fill:none;stroke-width:3}.tkc .up{stroke:var(--green)}.tkc .dn{stroke:var(--red)}.tkc .z{stroke:var(--line);stroke-dasharray:4 4}
+.tkempty{font-size:18px;color:var(--mute);padding:14px 18px}
+.tkm td{font-size:19px}.tkm b{font-weight:700}.tkm b.mvd{color:var(--gold)}
 .dpg{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:14px;flex:1;min-height:0}
 .dpc{display:flex;flex-direction:column;min-height:0}
 .dprs{flex:1;min-height:0;overflow:hidden;padding:4px 14px;display:flex;flex-direction:column;justify-content:flex-start}
@@ -277,7 +282,7 @@ body.home main,body.home footer{visibility:hidden}
 .hm-head{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 0 20px}
 .hm-logo{width:768px;height:128px;image-rendering:pixelated}
 .hm-title{font-size:30px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--dim)}
-.hm-tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:22px;flex:1;min-height:0;padding:10px 6px 0}
+.hm-tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:22px;flex:1;min-height:0;padding:10px 6px 0}
 body.home header .logo{visibility:hidden}
 .ht{background:var(--panel);border:2px solid var(--line);border-radius:18px;display:flex;flex-direction:column;padding:18px;transition:transform .15s}
 .ht.foc{border-color:var(--gold);background:#1a2438;transform:scale(1.04);box-shadow:0 10px 40px rgba(0,0,0,.6)}
@@ -297,6 +302,7 @@ body.home header .logo{visibility:hidden}
 .leg.sel{outline:3px solid var(--gold);outline-offset:-1px}
 body[data-screen=detail] #season{grid-template-columns:900px 1fr}
 body[data-screen=live] #season,body[data-screen=perf] #season,body[data-screen=method] #season,body[data-screen=daily] #season{grid-template-columns:1fr}
+body[data-screen=tracker] #season{grid-template-columns:900px 1fr}
 .dl,.dr,.lv2,.pf2,.mt2{display:flex;flex-direction:column;min-height:0}
 .dbig{display:flex;justify-content:space-around;padding:14px 10px 6px;text-align:center}
 .dbig b{display:block;font-size:46px;font-weight:800;font-variant-numeric:tabular-nums}.dbig div:first-child b{color:var(--gold)}
