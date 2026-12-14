@@ -287,8 +287,8 @@ function renderPerf(){
 function renderMethod(){
   const P=data?.perf||{}, act=P.active||{};
   const live=Object.entries(act).map(([k,v])=>`${k} ${v.toUpperCase()}`).join(' · ');
-  el().innerHTML=`<div class="mt2 panel"><div class="ph"><span>Methodology</span><span>ESPN data only · ▼ back to parlays</span></div><div class="mcol">
-    <div><h3>Data</h3><p>ESPN box scores, scores, schedules, injury designations and the DraftKings lines ESPN shows. 2021–present history, refreshed every 6 hours. No other data provider is used.</p>
+  el().innerHTML=`<div class="mt2 panel"><div class="ph"><span>Methodology</span><span>${P.espnOnly===false?'ESPN + The Odds API':'ESPN data only'} · ▼ back to parlays</span></div><div class="mcol">
+    <div><h3>Data</h3><p>ESPN box scores, scores, schedules, injury designations and the DraftKings lines ESPN shows. 2021–present history, refreshed every 6 hours. ${P.espnOnly===false?'Player-prop lines and prices (DraftKings, then FanDuel) from The Odds API, fetched once per game within 24 hours of kickoff.':'No other data provider is used.'}</p>
     <h3>Team model (V2)</h3><p>Weighted ridge regression of points, plays and pass share on offense and defense team effects, home field (estimated from data) and recency weights across seasons. Pass share responds to the expected score.</p>
     <h3>Player model (V2)</h3><p>Projected team attempts × the player's recency-weighted share × his efficiency (shrunk toward league average) × the opponent's allowed efficiency. Counts follow negative-binomial and binomial distributions; yards add up per opportunity. Players appear only in games they actually played.</p></div>
     <div><h3>Simulation</h3><p>25,000 simulated games per matchup share one game script resampled from real games, so related outcomes move together. Same-game chances = share of simulated games where every leg hits.</p>

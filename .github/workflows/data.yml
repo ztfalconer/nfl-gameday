@@ -41,6 +41,7 @@ jobs:
           HISTORY_DIR: ${{ github.workspace }}/history-out
           LEDGER_DIR: ${{ github.workspace }}/ledger-out
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          ESPN_ONLY: '0'   # Odds API on: real player-prop prices, once per game inside 24h of kickoff
         run: node tools/build-data.js data-out
       - name: Record forecasts before kickoff
         run: '[ -f ledger-in.json ] && node tools/ledger.js snapshot ledger-out ledger-in.json || true'

@@ -103,3 +103,11 @@ No betting ROI is reported: historical prices are intermittent and their timing 
 - Pass-yard calibration (ECE 0.073) and V2 margin need work before promotion; try isotonic calibration on tuning seasons.
 - Historical player positions unavailable (usage-based groups only); red-zone/goal-line player shares need play-text parsing (not done).
 - Revert to V1: set every key in `activeModel` to v1 (or delete `history:backtest/validation.json`); app code for V1 is unchanged. Full rollback: tag `model-v1-checkpoint`.
+
+
+## Odds API enabled (2026-12-13, at the user's request, after the Build 34 audit)
+- `ESPN_ONLY=0` in `data.yml`; key from the `ODDS_API_KEY` secret. ESPN remains the source for everything else.
+- Player props: DraftKings, then FanDuel; markets pass yds, rush yds, receiving yds, receptions, anytime TD (5 credits per game).
+- Budget: one fetch per game, only within 24h of kickoff, cached; no fetch when the last known balance is below 30 credits. About 80 credits per regular-season week; free plan = 500/month.
+- V2 prices the book's own line when present (side the model favours, push probability on whole-number lines, vig removed only with both sides posted; anytime TD is one-sided so no fair/edge). EV is stored and written to the ledger but still not displayed (no market validated).
+- Rollback: set `ESPN_ONLY: '1'` (or remove the line) in `data.yml`.

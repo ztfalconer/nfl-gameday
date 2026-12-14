@@ -103,9 +103,16 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
   const key=ESPN_ONLY?null:process.env.ODDS_API_KEY;
   status.espnOnly=ESPN_ONLY;
   let oddsEvents=[];
-  if(key){
-    try{const r=await get(`${ODDS}/events?apiKey=${key}`);oddsEvents=r.json||[];note(`odds api: ${oddsEvents.length} events`)}catch(e){warn('odds api events: '+e.message)}
-  }else note(ESPN_ONLY?'ESPN-only mode: player legs are statistical milestones':'no ODDS_API_KEY: player legs are statistical milestones');
+  // credit budget (free plan 500/month; 5 player markets x 1 region = 5 credits per game): one fetch per game, inside 24h of kickoff, stop below 30 left
+  const PROP_WINDOW=24*3600e3, CREDIT_FLOOR=30;
+  const needProps=upcoming.filter(ev=>{const dt=new Date(ev.date)-Date.now();return dt>0&&dt<=PROP_WINDOW&&!cache.props[ev.id]});
+  const lowCredits=cache.oddsRemaining!=null&&+cache.oddsRemaining<CREDIT_FLOOR;
+  if(key&&lowCredits)warn(`odds api: ${cache.oddsRemaining} credits left, below the floor of ${CREDIT_FLOOR}; skipping`);
+  if(key&&!lowCredits&&needProps.length){
+    try{const r=await get(`${ODDS}/events?apiKey=${key}`);oddsEvents=r.json||[];note(`odds api: ${oddsEvents.length} events, ${needProps.length} games to price`);const rem=r.headers.get('x-requests-remaining');if(rem!=null)cache.oddsRemaining=rem}catch(e){warn('odds api events: '+e.message)}
+  }else if(key)note('odds api: nothing to fetch this run');
+  if(!key)note(ESPN_ONLY?'ESPN-only mode: player legs are statistical milestones':'no ODDS_API_KEY: player legs are statistical milestones');
+  status.oddsRemaining=cache.oddsRemaining??null;
 
   const slate=await pool(upcoming,4,async ev=>{
     const c=ev.competitions[0];
@@ -121,14 +128,13 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
     // props
     let props=null;
     const oe=oddsEvents.find(o=>o.home_team===teams[gm.home]?.full&&o.away_team===teams[gm.away]?.full);
-    if(key&&oe&&new Date(ev.date)-new Date(upcoming[0].date)<36*3600e3){
-      const cached=cache.props[ev.id];
-      if(cached&&now-cached.at<12*3600e3)props=cached.props;
-      else{
+    if(key&&cache.props[ev.id])props=cache.props[ev.id].props;
+    else if(key&&oe&&!lowCredits&&needProps.some(x=>x.id===ev.id)){
+      {
         try{
           const mk='player_pass_yds,player_rush_yds,player_reception_yds,player_receptions,player_anytime_td';
           const r=await get(`${ODDS}/events/${oe.id}/odds?apiKey=${key}&regions=us&markets=${mk}&oddsFormat=american&bookmakers=draftkings,fanduel`);
-          status.oddsRemaining=r.headers.get('x-requests-remaining');
+          {const rem=r.headers.get('x-requests-remaining');if(rem!=null){cache.oddsRemaining=rem;status.oddsRemaining=rem}}
           props=flattenProps(r.json);
           cache.props[ev.id]={at:now,props};
         }catch(e){warn('props '+gm.away+'@'+gm.home+': '+e.message)}
@@ -141,7 +147,7 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
       try{
         gm.neutral=!!c.neutralSite;
         if(active.total==='v2'){const g2=Live.applyTotals(V2fit,gm,gm.legs);if(g2){gm.proj.total=g2.total;gm.proj.home=(g2.total+gm.proj.margin)/2;gm.proj.away=(g2.total-gm.proj.margin)/2;gm.proj.totalModel='v2'}}
-        const v2p=[...Live.playerLegs(V2fit,HIST,gm,gm.away,gm.home,false,injuries[gm.away],active),...Live.playerLegs(V2fit,HIST,gm,gm.home,gm.away,true,injuries[gm.home],active)];
+        const v2p=[...Live.playerLegs(V2fit,HIST,gm,gm.away,gm.home,false,injuries[gm.away],active,props),...Live.playerLegs(V2fit,HIST,gm,gm.home,gm.away,true,injuries[gm.home],active,props)];
         if(v2p.length){gm.legs=[...gm.legs.filter(l=>l.type!=='PLY'&&l.type!=='TD'),...v2p];gm.playerModel='v2'}
         // joint simulation for same-game combinations (cached until inputs change)
         if(HIST.resid?.tuples?.length&&v2p.length){
@@ -194,6 +200,7 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
   fs.writeFileSync(path.join(DIR,'data.json'),JSON.stringify(data));
   // drop props for games long gone
   for(const [id,v] of Object.entries(cache.props))if(now-v.at>5*864e5)delete cache.props[id];
+  for(const id of Object.keys(cache.props))if(!upcoming.some(ev=>ev.id===id)&&Date.now()-(cache.props[id].at||0)>3*86400e3)delete cache.props[id];
   fs.writeFileSync(cacheFile,JSON.stringify(cache));
   status.finished=new Date().toISOString();status.games=Object.keys(cache.games).length;status.slate=data.slate.length;status.parlays=pls.length;
   status.bytes=fs.statSync(path.join(DIR,'data.json')).size;

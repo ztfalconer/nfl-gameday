@@ -22,7 +22,19 @@ const ACTIVE_KEY={'rush.yds':'rushYds','rec.yds':'recYds','rec.rec':'rec','pass.
 const MIN_P=0.6; // a milestone is listed at the highest step the model gives at least this probability
 
 /* player milestone legs for one team in one upcoming game */
-function playerLegs(fit,H,gm,team,opp,isHome,injuries,active){
+const PROPSTAT={player_pass_yds:'pass.yds',player_rush_yds:'rush.yds',player_reception_yds:'rec.yds',player_receptions:'rec.rec'};
+const normName=s=>String(s||'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv|v)\b\.?/g,'').replace(/[^a-z]/g,'');
+/* a V2 leg at the sportsbook's own line: the side the model favours, with the real price; edge/EV recorded, shown only if validated */
+function bookLeg(d,pr,base){
+  const f=Odds.devig(pr.over,pr.under); if(!f)return null;
+  const whole=Number.isInteger(pr.point), above=Math.floor(pr.point)+1;
+  const pOver=d.pAtLeast(above), pPush=whole?Math.max(0,d.pAtLeast(pr.point)-pOver):0, pUnder=Math.max(0,1-pOver-pPush);
+  const over=pOver>=pUnder, p=over?pOver:pUnder, price=over?pr.over:pr.under, fair=over?f.a:f.b;
+  return {...base,kind:'market',rule:{stat:base.rule.stat,kind:over?'over':'under',line:pr.point},price,fair,p,model:p,push:pPush,edge:p-fair,ev:Odds.ev(price,p,pPush),book:pr.book,
+    label:`${base.pfull} ${over?'over':'under'} ${pr.point} ${UNIT[base.rule.stat]}`,short:`${base.player} ${over?'o':'u'}${pr.point} ${UNIT[base.rule.stat]}`};
+}
+function playerLegs(fit,H,gm,team,opp,isHome,injuries,active,props){
+  const book=new Map();for(const pr of props||[])book.set(pr.mkt+'|'+normName(pr.player),pr);
   const out=[], season=Math.max(...H.recs.map(r=>r.season));
   const mine=H.recs.filter(r=>r.abbr===team&&r.season===season).sort((a,b)=>new Date(a.date)-new Date(b.date));
   const last2=mine.slice(-2);
@@ -43,9 +55,14 @@ function playerLegs(fit,H,gm,team,opp,isHome,injuries,active){
       const vals=games.map(r=>r.players[pid]?.[cat]?.[k]).filter(v=>v!=null);
       if(vals.length<3)continue;
       let best=null;for(const t of STEPS[stat]){const p=d.pAtLeast(t);if(p>=MIN_P)best={t,p}}
+      const l5=vals.slice(-5), q=[...(d.quality||[]),...flags];
+      const mkt=Object.keys(PROPSTAT).find(m=>PROPSTAT[m]===stat), pr=book.get(mkt+'|'+normName(full));
+      if(pr&&pr.point!=null){const hv=vals.filter(v=>v>pr.point).length;
+        const bl=bookLeg(d,pr,{game:gm.id,type:'PLY',team,player:short,pfull:full,pid,v:'v2',rule:{stat},mean:d.mean,median:d.median,sd:d.sd,p10:d.p10,p90:d.p90,n:vals.length,quality:q.length?q:null});
+        if(bl){bl.hist={hit:bl.rule.kind==='over'?hv:vals.length-hv,n:vals.length,hit5:l5.filter(v=>bl.rule.kind==='over'?v>pr.point:v<pr.point).length,n5:l5.length};
+          bl.why=`Proj ${Math.round(d.mean)} (${d.p10}–${d.p90}) · ${bl.rule.kind} in ${bl.hist.hit} of ${vals.length} · ${pr.book}`+(q.length?' · '+q.join(', '):'');out.push(bl);continue}}
       if(!best)continue;
-      const hit=vals.filter(v=>v>=best.t).length, l5=vals.slice(-5), h5=l5.filter(v=>v>=best.t).length;
-      const q=[...(d.quality||[]),...flags];
+      const hit=vals.filter(v=>v>=best.t).length, h5=l5.filter(v=>v>=best.t).length;
       out.push({game:gm.id,type:'PLY',team,player:short,pfull:full,pid,v:'v2',kind:'milestone',price:null,edge:null,ev:null,fair:null,
         rule:{stat,kind:'atLeast',line:best.t},label:`${full} ${best.t}+ ${UNIT[stat]}`,short:`${short} ${best.t}+ ${UNIT[stat]}`,
         p:best.p,model:best.p,mean:d.mean,median:d.median,sd:d.sd,p10:d.p10,p90:d.p90,n:vals.length,quality:q.length?q:null,
@@ -54,7 +71,13 @@ function playerLegs(fit,H,gm,team,opp,isHome,injuries,active){
     }
     if(!active||active.anytimeTD==='v2'){
       const p=fit.playerTD(rec,pid);
-      if(p!=null&&p>=0.3){
+      const tp=book.get('player_anytime_td|'+normName(full));
+      if(p!=null&&tp&&tp.yes!=null){ // one-sided price: no vig removal possible, so no fair/edge; EV recorded only
+        const n=games.length, tg=games.filter(r=>{const x=r.players[pid];return ((x.rush?.td||0)+(x.rec?.td||0))>0}).length;
+        out.push({game:gm.id,type:'TD',team,player:short,pfull:full,pid,v:'v2',kind:'market',price:tp.yes,edge:null,ev:Odds.ev(tp.yes,p,0),fair:null,book:tp.book,
+          rule:{stat:'td',kind:'atLeast',line:1},label:`${full} anytime TD`,short:`${short} anytime TD`,p,model:p,n,
+          quality:flags.length?flags:null,why:`Scored in ${tg} of ${n} games this season · ${tp.book}`+(flags.length?' · '+flags.join(', '):'')});
+      }else if(p!=null&&p>=0.3){
         const n=games.length, tg=games.filter(r=>{const x=r.players[pid];return ((x.rush?.td||0)+(x.rec?.td||0))>0}).length;
         out.push({game:gm.id,type:'TD',team,player:short,pfull:full,pid,v:'v2',kind:'milestone',price:null,edge:null,ev:null,fair:null,
           rule:{stat:'td',kind:'atLeast',line:1},label:`${full} anytime TD`,short:`${short} anytime TD`,p,model:p,n,
@@ -155,4 +178,4 @@ function detail(fit,sim,gm,leg){
     sensScript:w(`${leg.team} wins by 14+`)&&w(`${leg.team} loses by 14+`)?w(`${leg.team} wins by 14+`).p-w(`${leg.team} loses by 14+`).p:null,
     scriptNote:'Game-script rows condition on the final margin in the simulation (halftime is not simulated).'};
 }
-module.exports={load,fitLive,playerLegs,applyTotals,sameGame,detail};
+module.exports={bookLeg,load,fitLive,playerLegs,applyTotals,sameGame,detail};
