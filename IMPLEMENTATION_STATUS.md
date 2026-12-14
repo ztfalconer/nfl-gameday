@@ -111,3 +111,11 @@ No betting ROI is reported: historical prices are intermittent and their timing 
 - Budget: one fetch per game, only within 24h of kickoff, cached; no fetch when the last known balance is below 30 credits. About 80 credits per regular-season week; free plan = 500/month.
 - V2 prices the book's own line when present (side the model favours, push probability on whole-number lines, vig removed only with both sides posted; anytime TD is one-sided so no fair/edge). EV is stored and written to the ledger but still not displayed (no market validated).
 - Rollback: set `ESPN_ONLY: '1'` (or remove the line) in `data.yml`.
+
+
+## Post-audit model fixes (2026-12-13)
+- Backtest now scores the production population (players in the team's last two games; void if no box-score entry, zero if no line in the stat) as `pop:*`, and the displayed rule (highest step >= 60%, TD >= 30%) as `shown:*`. Paired game-clustered bootstrap tests are written to `results.json` (`tests`). 2026 week 15 onward is a fresh test period (`FRESH_FROM`) that no setting or model choice uses.
+- Bug fix: the V2 opponent pass factor compared net passing yards allowed (after sacks) with a gross-yards league baseline, so the average defense scaled passing and receiving efficiency by about 0.93. Baselines now come from team box scores (net) on both sides. Passing ECE: tuning 0.043 -> 0.024, holdout 0.073 -> 0.037; Brier improved in both.
+- Negative-binomial sizes now estimated by maximum likelihood on tuning seasons (production population incl. zero-count games): carries 4 (was 6), targets 10 (was 5), pass attempts 13 (was 25). Displayed receiving-yard legs: holdout ECE 0.025 -> 0.008.
+- League rates recency-weighted (half-life 20 weeks, tuned; negligible effect). All-star games excluded from fits.
+- Known residual: displayed passing legs remain under-confident on the holdout (65% shown, 73% hit). Receiving-yard point MAE +0.9% (now slightly high).

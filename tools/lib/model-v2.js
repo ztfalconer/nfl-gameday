@@ -9,7 +9,10 @@
    All dispersions and per-opportunity sigmas are estimated from prior data at fit time.
    Players are projected only from games in which they appear in the box score (absence is not a zero). */
 const Phi=z=>{const t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2);const p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
-const DEFAULT={teamHLweeks:12,ridge:6,seasonGap:6,playerHL:{rush:5,rec:5,pass:5},effK:{rush:60,rec:40,pass:120},hfaFallback:1.6,sdMargin:13.5,sdTotal:10.5};
+const DEFAULT={teamHLweeks:12,ridge:6,seasonGap:6,playerHL:{rush:5,rec:5,pass:5},effK:{rush:60,rec:40,pass:120},hfaFallback:1.6,sdMargin:13.5,sdTotal:10.5,
+  lgHLweeks:null,   // league efficiency recency half-life in weeks (null = equal weight over the last ~2 seasons)
+  effHLmult:3,      // player efficiency half-life = share half-life x this
+  disp:{rush:6,rec:5,pass:25}}; // negative-binomial size for carries / targets / pass attempts (tuned by the backtest)
 
 /* global week index so recency counts across seasons; the offseason adds seasonGap weeks */
 const gweek=(r,gap)=>(r.season-2000)*(22+gap)+(r.stype===3?18+r.week:r.week);
@@ -47,7 +50,7 @@ function binomPmf(n,p){const out=new Float64Array(n+1);let c=Math.pow(1-p,n);out
 function fit(prior,ctx,cfg){
   cfg={...DEFAULT,...(cfg||{})};
   const now=gweek({season:ctx.season,stype:2,week:ctx.week},cfg.seasonGap);
-  const reg=prior.filter(r=>r.stype===2||r.stype===3);
+  const reg=prior.filter(r=>(r.stype===2||r.stype===3)&&!/^(AFC|NFC)$/.test(r.abbr)); // all-star games excluded
   const teams=[...new Set(reg.filter(r=>r.season>=ctx.season-1).map(r=>r.abbr))];
   const wOf=r=>Math.pow(0.5,(now-gweek(r,cfg.seasonGap))/cfg.teamHLweeks);
   const H=r=>r.neutral?0:(r.home?0.5:-0.5);
@@ -67,12 +70,13 @@ function fit(prior,ctx,cfg){
   const recent=reg.filter(r=>r.season>=ctx.season-2);
   const lg={ypc:0,ypt:0,cr:0,cmp:0,ypcmp:0,tdc:0,tdt:0,tdp:0};
   {let car=0,ry=0,tgt=0,rec=0,ryd=0,att=0,cmp=0,py=0,tdc=0,tdt=0,ptd=0;
-   for(const r of recent)for(const p of Object.values(r.players||{})){if(p.rush){car+=p.rush.car||0;ry+=p.rush.yds||0;tdc+=p.rush.td||0}if(p.rec){tgt+=p.rec.tgt||0;rec+=p.rec.rec||0;ryd+=p.rec.yds||0;tdt+=p.rec.td||0}if(p.pass){att+=p.pass.a||0;cmp+=p.pass.c||0;py+=p.pass.yds||0;ptd+=p.pass.td||0}}
+   const lw=r=>cfg.lgHLweeks?Math.pow(0.5,(now-gweek(r,cfg.seasonGap))/cfg.lgHLweeks):1;
+   for(const r of recent){const w=lw(r);for(const p of Object.values(r.players||{})){if(p.rush){car+=w*(p.rush.car||0);ry+=w*(p.rush.yds||0);tdc+=w*(p.rush.td||0)}if(p.rec){tgt+=w*(p.rec.tgt||0);rec+=w*(p.rec.rec||0);ryd+=w*(p.rec.yds||0);tdt+=w*(p.rec.td||0)}if(p.pass){att+=w*(p.pass.a||0);cmp+=w*(p.pass.c||0);py+=w*(p.pass.yds||0);ptd+=w*(p.pass.td||0)}}}
    Object.assign(lg,{ypc:ry/car,ypt:ryd/tgt,cr:rec/tgt,ypr:ryd/rec,cmp:cmp/att,ypcmp:py/cmp,tdc:tdc/car,tdt:tdt/tgt,tdp:ptd/att})}
   // per-opportunity yardage spread and count dispersion (method of moments on recent player-games)
   const mom=(get)=>{let s=0,n=0,m1=0;for(const r of recent)for(const p of Object.values(r.players||{})){const o=get(p);if(o&&o[0]>0){s+=(o[1]-o[0]*o[2])**2/o[0];n++}}return n?Math.sqrt(s/n):8};
   const sig={rush:mom(p=>p.rush&&[p.rush.car,p.rush.yds,lg.ypc]),rec:mom(p=>p.rec&&p.rec.rec>0&&[p.rec.rec,p.rec.yds,lg.ypr]),pass:mom(p=>p.pass&&p.pass.c>0&&[p.pass.c,p.pass.yds,lg.ypcmp])};
-  const disp={rush:6,rec:5,pass:25};
+  const disp={...DEFAULT.disp,...(cfg.disp||{})};
   /* how much a player's share of team carries/targets swings from game to game beyond binomial noise,
      estimated from recent player-games (method of moments) -> Dirichlet concentration for the simulator */
   const concOf=(get,teamGet)=>{const by=new Map();
@@ -84,9 +88,12 @@ function fit(prior,ctx,cfg){
   const conc={tgt:concOf(p=>p.rec?.tgt,r=>r.t?.passAtt),car:concOf(p=>p.rush?.car,r=>r.t?.rushAtt)};
   // opponent factors: recency-weighted yards per carry / per target allowed, shrunk to league
   const oppF={};
-  const lgYpa=lg.ypcmp*lg.cmp;
+  // league baselines on the same footing as the opponent data: team box scores (net passing yards, after sacks),
+  // so an average defense has factor 1.0 (previously gross QB yards were compared with net yards allowed, about 7% low)
+  const lgT=(()=>{let py=0,pa=0,ry=0,ra=0;for(const r of recent){const w=cfg.lgHLweeks?Math.pow(0.5,(now-gweek(r,cfg.seasonGap))/cfg.lgHLweeks):1;if(r.t?.passAtt>0){py+=w*(r.t.passYds||0);pa+=w*r.t.passAtt}if(r.t?.rushAtt>0){ry+=w*(r.t.rushYds||0);ra+=w*r.t.rushAtt}}return {ypa:pa?py/pa:lg.ypcmp*lg.cmp,ypc:ra?ry/ra:lg.ypc}})();
+  const lgYpa=lgT.ypa;
   for(const t of teams){let c=0,y=0,g=0,gy=0;for(const r of reg)if(r.opp===t&&r.t){const w=wOf(r);c+=w*(r.t.rushAtt||0);y+=w*(r.t.rushYds||0);g+=w*(r.t.passAtt||0);gy+=w*(r.t.passYds||0)}
-    oppF[t]={rush:((y+150*lg.ypc)/(c+150))/lg.ypc,pass:((gy+250*lgYpa)/(g+250))/lgYpa}}
+    oppF[t]={rush:((y+150*lgT.ypc)/(c+150))/lgT.ypc,pass:((gy+250*lgYpa)/(g+250))/lgYpa}}
   const teamAvgPts={};for(const t of teams){let s=0,w=0;for(const r of reg)if(r.abbr===t&&r.season===ctx.season){s+=r.pf;w++}teamAvgPts[t]=w?s/w:null}
 
   function teamProj(t,o,h,expMargin){
@@ -127,7 +134,7 @@ function fit(prior,ctx,cfg){
     const S=h.same.filter(x=>x.p[cat]||cat!=='pass'&&(x.p.rush||x.p.rec)); if(S.length<3)return null;
     const g=game(rec.home?{abbr:rec.opp,neutral:rec.neutral}:{abbr:rec.abbr,neutral:rec.neutral},rec.home?{abbr:rec.abbr,neutral:rec.neutral}:{abbr:rec.opp,neutral:rec.neutral});
     if(!g)return null;
-    const vol0=rec.home?g.volume.home:g.volume.away, vm=ov.volMult||1, vol={...vol0,passAtt:(ov.vol?.passAtt??vol0.passAtt)*vm,rushAtt:(ov.vol?.rushAtt??vol0.rushAtt)*vm}, hl=cfg.playerHL[cat], hlE=hl*3;
+    const vol0=rec.home?g.volume.home:g.volume.away, vm=ov.volMult||1, vol={...vol0,passAtt:(ov.vol?.passAtt??vol0.passAtt)*vm,rushAtt:(ov.vol?.rushAtt??vol0.rushAtt)*vm}, hl=cfg.playerHL[cat], hlE=hl*(cfg.effHLmult||3);
     const OF=k2=>ov.oppNeutral?1:(oppF[rec.opp]?.[k2]||1), SM=x=>x==null?x:Math.min(1,x*(ov.shareMult||1));
     const quality=[];if(S.length<6)quality.push('small sample');if(h.changedTeam)quality.push('new team');
     if(cat==='rush'){
@@ -136,7 +143,7 @@ function fit(prior,ctx,cfg){
       const ypc=(ov.effLeague?lg.ypc:(yds+cfg.effK.rush*lg.ypc)/(car+cfg.effK.rush))*OF('rush');
       const mC=vol.rushAtt*share;
       if(k==='car')return countDist(mC,disp.rush,quality);
-      return yardsDist(nbPmf(mC,disp.rush,Math.max(40,Math.ceil(mC*4))),ypc,sig.rush,quality,true);
+      return Object.assign(yardsDist(nbPmf(mC,disp.rush,Math.max(40,Math.ceil(mC*4))),ypc,sig.rush,quality,true),{oppMean:mC,oppKind:'rush'});
     }
     if(cat==='rec'){
       const share=SM(ov.share??share_(S,hl,x=>x.p.rec?.tgt||0,x=>x.r.t?.passAtt)); if(share==null||!okVol(vol))return null;
@@ -144,15 +151,15 @@ function fit(prior,ctx,cfg){
       const cr=ov.effLeague?lg.cr:Math.min(0.95,(rc+cfg.effK.rec*lg.cr)/(tg+cfg.effK.rec)), ypr=(ov.effLeague?lg.ypr:(yd+cfg.effK.rec*lg.cr*lg.ypr)/(rc+cfg.effK.rec*lg.cr))*OF('pass');
       const mT=vol.passAtt*share, tPmf=nbPmf(mT,disp.rec,Math.max(30,Math.ceil(mT*4)));
       const rPmf=mixBinom(tPmf,cr);
-      if(k==='rec')return countFromPmf(rPmf,quality);
-      return yardsDist(rPmf,ypr,sig.rec,quality,false);
+      if(k==='rec')return Object.assign(countFromPmf(rPmf,quality),{oppMean:mT,oppKind:'rec'});
+      return Object.assign(yardsDist(rPmf,ypr,sig.rec,quality,false),{oppMean:mT,oppKind:'rec'});
     }
     if(cat==='pass'){
       const share=SM(ov.share??share_(S,hl,x=>x.p.pass?.a||0,x=>x.r.t?.passAtt)); if(share==null||share<0.5||!okVol(vol))return null;
       const A=h.all.filter(x=>x.p.pass);const at=wsum(A,hlE,x=>x.p.pass.a||0),cm=wsum(A,hlE,x=>x.p.pass.c||0),yd=wsum(A,hlE,x=>x.p.pass.yds||0);
       const cr=ov.effLeague?lg.cmp:(cm+cfg.effK.pass*lg.cmp)/(at+cfg.effK.pass), ypc=(ov.effLeague?lg.ypcmp:(yd+cfg.effK.pass*lg.cmp*lg.ypcmp)/(cm+cfg.effK.pass*lg.cmp))*OF('pass');
       const aPmf=nbPmf(vol.passAtt*share,disp.pass,90), cPmf=mixBinom(aPmf,cr);
-      return yardsDist(cPmf,ypc,sig.pass,quality,false);
+      return Object.assign(yardsDist(cPmf,ypc,sig.pass,quality,false),{oppMean:vol.passAtt*share,oppKind:'pass'});
     }
     return null;
   }
@@ -165,7 +172,7 @@ function fit(prior,ctx,cfg){
     if(!okVol(vol))return null;
     const cs0=share_(S,hl,x=>x.p.rush?.car||0,x=>x.r.t?.rushAtt), ts0=share_(S,hl,x=>x.p.rec?.tgt||0,x=>x.r.t?.passAtt);
     if(cs0==null&&ts0==null)return null; const cs=cs0||0, ts=ts0||0;
-    const A=h.all;const car=wsum(A,hl*3,x=>x.p.rush?.car||0),tdc=wsum(A,hl*3,x=>x.p.rush?.td||0),tg=wsum(A,hl*3,x=>x.p.rec?.tgt||0),tdt=wsum(A,hl*3,x=>x.p.rec?.td||0);
+    const E=hl*(cfg.effHLmult||3), A=h.all;const car=wsum(A,E,x=>x.p.rush?.car||0),tdc=wsum(A,E,x=>x.p.rush?.td||0),tg=wsum(A,E,x=>x.p.rec?.tgt||0),tdt=wsum(A,E,x=>x.p.rec?.td||0);
     const rC=(tdc+60*lg.tdc)/(car+60), rT=(tdt+40*lg.tdt)/(tg+40);
     const teamPts=rec.home?g.home:g.away, avg=teamAvgPts[rec.abbr]||teamPts;
     const lam=(vol.rushAtt*cs*rC+vol.passAtt*ts*rT)*Math.max(0.6,Math.min(1.5,teamPts/avg));
@@ -179,7 +186,7 @@ function fit(prior,ctx,cfg){
     const carS=share_(S,cfg.playerHL.rush,x=>x.p.rush?.car||0,x=>x.r.t?.rushAtt)||0;
     const tgtS=share_(S,cfg.playerHL.rec,x=>x.p.rec?.tgt||0,x=>x.r.t?.passAtt)||0;
     const attS=share_(S,cfg.playerHL.pass,x=>x.p.pass?.a||0,x=>x.r.t?.passAtt)||0;
-    const hlE=k=>cfg.playerHL[k]*3;
+    const hlE=k=>cfg.playerHL[k]*(cfg.effHLmult||3);
     const car=wsum(A,hlE('rush'),x=>x.p.rush?.car||0),ry=wsum(A,hlE('rush'),x=>x.p.rush?.yds||0),tdc=wsum(A,hlE('rush'),x=>x.p.rush?.td||0);
     const tg=wsum(A,hlE('rec'),x=>x.p.rec?.tgt||0),rc=wsum(A,hlE('rec'),x=>x.p.rec?.rec||0),yd=wsum(A,hlE('rec'),x=>x.p.rec?.yds||0),tdt=wsum(A,hlE('rec'),x=>x.p.rec?.td||0);
     const of=oppF[rec.opp]||{rush:1,pass:1};
