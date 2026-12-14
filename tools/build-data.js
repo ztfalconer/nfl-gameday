@@ -149,6 +149,7 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
         if(active.total==='v2'){const g2=Live.applyTotals(V2fit,gm,gm.legs);if(g2){gm.proj.total=g2.total;gm.proj.home=(g2.total+gm.proj.margin)/2;gm.proj.away=(g2.total-gm.proj.margin)/2;gm.proj.totalModel='v2'}}
         const v2p=[...Live.playerLegs(V2fit,HIST,gm,gm.away,gm.home,false,injuries[gm.away],active,props),...Live.playerLegs(V2fit,HIST,gm,gm.home,gm.away,true,injuries[gm.home],active,props)];
         if(v2p.length){gm.legs=[...gm.legs.filter(l=>l.type!=='PLY'&&l.type!=='TD'),...v2p];gm.playerModel='v2'}
+        gm._inj=injuries;
         // joint simulation for same-game combinations (cached until inputs change)
         if(HIST.resid?.tuples?.length&&v2p.length){
           const params=(team,opp,isHome)=>[...new Set(v2p.filter(l=>l.team===team).map(l=>l.pid))].map(pid=>V2fit.playerParams({abbr:team,opp,home:isHome,neutral:gm.neutral},pid)).filter(Boolean);
@@ -195,8 +196,21 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
   for(const t of Object.values(teams))outTeams[t.abbr]={...t,games:t.games.map(g=>{const {ats,ouRes,...rest}=g;return rest})};
 
   let perf=null;try{const Perf=require('./lib/perf.js');perf={ledger:Perf.ledgerPerf(process.env.LEDGER_DIR),backtest:Perf.backtestSummary(process.env.HISTORY_DIR),active:HIST?.validation?.activeModel||null,validated:HIST?.validation?.validatedMarkets||[],espnOnly:ESPN_ONLY}}catch(e){warn('perf: '+e.message)}
+  // daily parlays: every not-started game on the next game day (ET), best 3/5/10-leg TD and yardage combinations
+  let daily=null;
+  try{
+    const pre=slate.filter(g=>g&&new Date(g.date)>Date.now()).sort((a,b)=>new Date(a.date)-new Date(b.date));
+    const dd=pre.length?etDay(pre[0].date):null, dg=pre.filter(g=>etDay(g.date)===dd);
+    if(V2fit&&HIST.resid?.tuples?.length&&dg.length){
+      const t0=Date.now();
+      const cands=dg.map(g=>{try{return Live.dailyCandidates(V2fit,HIST,g,g.legs||[],g._inj,Sim,HIST.resid.tuples,SIM_N)}catch(e){warn('daily '+g.away+'@'+g.home+': '+e.message);return null}});
+      daily={date:dd,games:dg.map(g=>g.id),sims:SIM_N,...Live.dailyParlays(cands,[3,5,10])};
+      note(`daily parlays: ${dg.length} games, ${cands.filter(Boolean).reduce((s,c)=>s+c.td.length+c.yds.length,0)} candidates, ${Date.now()-t0} ms`);
+    }
+  }catch(e){warn('daily parlays: '+e.message)}
+  for(const g of slate)if(g)delete g._inj;
   const data={generated:new Date().toISOString(),season:year,week,seasonType:stype,teams:outTeams,
-    perf,pregame:Object.fromEntries(Object.entries(cache.pregame).map(([k,v])=>[k,v.legs])),slate:slate.filter(Boolean),day:{date:parlayDay,label:dayGames.length&&etDay(dayGames[dayGames.length-1].date)!==parlayDay?'next 36 hours':'today',games:dayGames.map(g=>g.id),parlays:pls}};
+    perf,daily,pregame:Object.fromEntries(Object.entries(cache.pregame).map(([k,v])=>[k,v.legs])),slate:slate.filter(Boolean),day:{date:parlayDay,label:dayGames.length&&etDay(dayGames[dayGames.length-1].date)!==parlayDay?'next 36 hours':'today',games:dayGames.map(g=>g.id),parlays:pls}};
   fs.writeFileSync(path.join(DIR,'data.json'),JSON.stringify(data));
   // drop props for games long gone
   for(const [id,v] of Object.entries(cache.props))if(now-v.at>5*864e5)delete cache.props[id];

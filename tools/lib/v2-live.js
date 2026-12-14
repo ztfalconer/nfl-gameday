@@ -178,4 +178,75 @@ function detail(fit,sim,gm,leg){
     sensScript:w(`${leg.team} wins by 14+`)&&w(`${leg.team} loses by 14+`)?w(`${leg.team} wins by 14+`).p-w(`${leg.team} loses by 14+`).p:null,
     scriptNote:'Game-script rows condition on the final margin in the simulation (halftime is not simulated).'};
 }
-module.exports={bookLeg,load,fitLive,playerLegs,applyTotals,sameGame,detail};
+/* ---------- daily parlays: best 3/5/10-leg combinations across one day's games ----------
+   Candidates per game: anytime-TD for every player in the team's last two games (ESPN Out/Doubtful/IR skipped),
+   and the V2 yardage/reception legs already shown for that game (book line when priced, milestone otherwise).
+   One joint simulation per game gives each candidate a hit/miss vector, so same-game legs keep their correlation;
+   different games are treated as independent. Legs are added greedily to maximise the joint chance. */
+const hitOf=(v,r)=>v!=null&&(r.kind==='atLeast'?v>=r.line:r.kind==='over'?v>r.line:v<r.line);
+function dailyCandidates(fit,H,gm,legs,injuries,Sim,tuples,n){
+  const season=Math.max(...H.recs.map(r=>r.season)), td=[], yds=[];
+  for(const [team,opp,isHome] of [[gm.away,gm.home,false],[gm.home,gm.away,true]]){
+    const mine=H.recs.filter(r=>r.abbr===team&&r.season===season).sort((a,b)=>new Date(a.date)-new Date(b.date));
+    const ids=new Set(mine.slice(-2).flatMap(r=>Object.keys(r.players||{})));
+    const inj=new Map((injuries?.[team]||[]).map(i=>[String(i.id),String(i.status||'')]));
+    const rec={abbr:team,opp,home:isHome,neutral:!!gm.neutral};
+    for(const pid of ids){
+      const st=inj.get(pid)||''; if(/^(out|doubtful|injured reserve|ir)/i.test(st))continue;
+      const p=fit.playerTD(rec,pid); if(p==null||p<0.12)continue;
+      const priced=legs.find(l=>l.type==='TD'&&l.pid===pid&&l.price!=null);
+      const meta=mine.filter(r=>r.players?.[pid]).pop().players[pid], full=meta.n, short=meta.s||full;
+      td.push(priced?{...priced}:{game:gm.id,type:'TD',team,player:short,pfull:full,pid,v:'v2',kind:'milestone',price:null,rule:{stat:'td',kind:'atLeast',line:1},
+        label:`${full} anytime TD`,short:`${short} anytime TD`,p,model:p,quality:/questionable/i.test(st)?['questionable']:null});
+    }
+  }
+  for(const l of legs)if(l.v==='v2'&&l.type==='PLY'&&l.pid&&l.rule)yds.push({...l});
+  const pids=[...new Set([...td,...yds].map(l=>l.pid))];
+  const params=(team,opp,isHome)=>pids.filter(pid=>[...td,...yds].some(l=>l.pid===pid&&l.team===team)).map(pid=>fit.playerParams({abbr:team,opp,home:isHome,neutral:!!gm.neutral},pid)).filter(Boolean);
+  const sim=Sim.simulateGame({fit,gameId:gm.id+':daily',home:gm.home,away:gm.away,neutral:gm.neutral,players:{home:params(gm.home,gm.away,true),away:params(gm.away,gm.home,false)},tuples,n});
+  if(!sim)return null;
+  const vec=l=>{if(!sim.stats[l.pid])return null;const h=new Uint8Array(sim.n);for(let i=0;i<sim.n;i++)h[i]=hitOf(Sim.legValue(sim,l,i,gm.home),l.rule)?1:0;return h};
+  const pack=L=>L.map(l=>({leg:l,hits:vec(l)})).filter(x=>x.hits);
+  return {gid:gm.id,n:sim.n,td:pack(td),yds:pack(yds)};
+}
+function greedyParlay(cands,maxLegs){
+  const pool=cands.slice().sort((a,b)=>b.leg.p-a.leg.p).slice(0,60), n=pool[0]?.n;
+  const chosen=[], usedPlayer=new Set(), cur=new Map(), pG=new Map(), steps=[];
+  const count=(a,b)=>{let c=0;if(a){for(let i=0;i<b.length;i++)c+=a[i]&b[i]}else{for(let i=0;i<b.length;i++)c+=b[i]}return c};
+  for(let k=0;k<maxLegs;k++){
+    let best=null;
+    const others=g=>{let p=1;for(const [gg,v] of pG)if(gg!==g)p*=v;return p};
+    for(const c of pool){
+      if(chosen.includes(c)||usedPlayer.has(c.leg.pid))continue;
+      const g=c.leg.game, pg=count(cur.get(g),c.hits)/c.n, tot=pg*others(g);
+      if(!best||tot>best.tot)best={c,pg,tot};
+    }
+    if(!best||best.tot<=0)break;
+    const g=best.c.leg.game, prev=cur.get(g), next=new Uint8Array(best.c.hits.length);
+    for(let i=0;i<next.length;i++)next[i]=(prev?prev[i]:1)&best.c.hits[i];
+    cur.set(g,next);pG.set(g,best.pg);chosen.push(best.c);usedPlayer.add(best.c.leg.pid);
+    let rel=0;for(const v of pG.values())rel+=(1-v)/(Math.max(v,1/n)*n);   // binomial simulation error, combined across games
+    steps.push({p:best.tot,se:best.tot*Math.sqrt(rel)});
+  }
+  return {chosen,steps};
+}
+function dailyParlays(gameCands,sizes){
+  sizes=sizes||[3,5,10];
+  const out={};
+  for(const set of ['td','yds']){
+    const all=gameCands.filter(Boolean).flatMap(g=>g[set].map(x=>({...x,n:g.n})));
+    const {chosen,steps}=greedyParlay(all,Math.max(...sizes));
+    out[set]=sizes.filter(k=>steps.length>=k).map(k=>{
+      const legs=chosen.slice(0,k).map(x=>x.leg), st=steps[k-1];
+      const games=new Set(legs.map(l=>l.game)), allPriced=legs.every(l=>l.price!=null), sameGame=games.size<legs.length;
+      return {size:k,p:st.p,se:st.se,games:games.size,sameGame,
+        price:allPriced&&!sameGame?Odds.parlayPrice(legs.map(l=>l.price)):null,
+        priceNote:!allPriced?'some legs have no sportsbook line':sameGame?'books price same-game legs together; not quoted':null,
+        fair:st.p>0?Odds.decimalToAmerican(1/st.p):null,
+        legs:legs.map(l=>({game:l.game,type:l.type,team:l.team,pid:l.pid,label:l.label,short:l.short,p:l.p,price:l.price??null,kind:l.kind,book:l.book||null,rule:l.rule,quality:l.quality||null}))};
+    });
+  }
+  return out;
+}
+
+module.exports={dailyCandidates,dailyParlays,greedyParlay,bookLeg,load,fitLive,playerLegs,applyTotals,sameGame,detail};

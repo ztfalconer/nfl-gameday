@@ -188,6 +188,28 @@ function renderParlays(){
     <div class="note">Estimates blend each team's and player's season with the current odds. Combined chances across different games assume those games are independent; same-game chances come from a joint simulation of the game. Not guarantees; bet what you can afford to lose.</div></div>`;
 }
 
+/* ---------- daily parlays: best 3/5/10-leg anytime-TD and yardage combinations for one game day ---------- */
+function renderDaily(){
+  const D=data?.daily;
+  if(!D||(!D.td?.length&&!D.yds?.length)){el().innerHTML='<div class="none">Daily parlays appear when the next game day\'s matchups are set.</div>';return}
+  const day=new Date(D.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+  const pct=p=>p>=0.1?(p*100).toFixed(0)+'%':p>=0.01?(p*100).toFixed(1)+'%':(p*100).toFixed(2)+'%';
+  const one=p=>p<0.02?` · 1 in ${Math.round(1/p).toLocaleString()}`:'';
+  const card=(set,P)=>{if(!P)return '<div class="dpc panel"><div class="none" style="font-size:20px">Not enough legs today</div></div>';
+    const rows=P.legs.map(l=>`<div class="dpr"><span class="dpt">${e(l.team)}</span><b data-short="${e(l.short||l.label)}">${e(l.label)}</b><span class="dpx">${l.price!=null?am(l.price):'–'}</span><span class="dpp">${Math.round(l.p*100)}%</span></div>`).join('');
+    return `<div class="dpc panel"><div class="pn2">${P.size}-leg ${set==='td'?'touchdowns':'yards & catches'}<span>${P.games} game${P.games>1?'s':''}${P.sameGame?' · same-game legs':''}</span></div>
+      <div class="dprs">${rows}</div>
+      <div class="pf"><div><small>Est. chance</small><b>${pct(P.p)}<span style="font-size:16px;color:var(--dim);font-weight:400"> ±${(1.96*P.se*100).toFixed(P.p<0.01?2:1)}${one(P.p)}</span></b></div>
+        <div><small>Fair odds</small><b>${P.fair!=null?am(P.fair):'–'}</b></div>
+        <div><small>Book odds</small><b>${P.price!=null?am(P.price):'–'}</b></div>
+        ${P.priceNote?`<div class="dpn">${e(P.priceNote)}</div>`:''}</div></div>`};
+  const by=(set,k)=>(D[set]||[]).find(x=>x.size===k);
+  el().innerHTML=`<div class="pk">
+    <div class="ph pkh"><span>Daily parlays · ${e(day)} · ${D.games.length} game${D.games.length>1?'s':''}</span><span>Highest estimated chance · ${(D.sims||0).toLocaleString()} simulations per game</span></div>
+    <div class="dpg">${['td','yds'].map(set=>[3,5,10].map(k=>card(set,by(set,k))).join('')).join('')}</div>
+    <div class="note">Legs are chosen to give the highest combined chance, one leg per player. Legs from the same game come from a joint simulation of that game (a QB and his receivers rise and fall together); different games are treated as independent. Model estimates, not validated edges; long combinations below 10% have hit more often than simulated. Bet what you can afford to lose.</div></div>`;
+}
+
 /* ---------- bet detail: why this projection + scenario stress test ---------- */
 const pc=x=>x==null?'–':Math.round(x*100)+'%';
 const fmtV=(x,stat)=>x==null?'–':(stat==='rec.rec'?(Math.round(x*10)/10).toFixed(1):Math.round(x));
@@ -316,6 +338,7 @@ async function show(kind,arg,hint){
     if(kind==='detail')renderDetail(arg);
     if(kind==='live')renderLive(arg);
     if(kind==='perf')renderPerf();
+    if(kind==='daily')renderDaily();
     if(kind==='method')renderMethod();
   }catch(err){console.warn(err);el().innerHTML='<div class="none">Couldn’t build this page</div>'}
   window.fitNames&&fitNames(el());
