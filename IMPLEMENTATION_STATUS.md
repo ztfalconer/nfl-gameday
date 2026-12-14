@@ -126,3 +126,12 @@ No betting ROI is reported: historical prices are intermittent and their timing 
 - Grading: every priced forecast in the ledger is settled from the box scores (void if no box-score entry); daily parlays with a quotable price (all legs priced, different games) are recorded and settled with void legs dropped.
 - Portfolio (`tools/portfolio.js`, shown on the Bet tracker page): flat simulated $100 per bet on the first recorded price; one side per game line (the side the model favours). Strategies: every priced pick, positive model EV only, props, game lines, priced daily parlays. Reports W-L-P, P/L, ROI with 95% interval (30+ bets), max drawdown, closing-line value (no-vig close at the same line), share beating the close, points gained when the line moved.
 - Free plan (500 credits/month): first prop snapshots and daily game lines come first; closing prop snapshots are skipped when credits run short, so prop CLV coverage will be partial.
+
+
+## +EV investigation (2026-12-14) - tracking fixes only, no model change
+- 47 of the first 64 portfolio bets showed +EV. Causes: (1) 35 were V1 benchmark forecasts (not shown in the app; V1 picks the side with the larger edge, which manufactures +EV); (2) for V2, picking the model's preferred side at a near -110 price makes about 65-71% of bets look +EV even with no edge (model-minus-market spread 0.06-0.08); observed 60-68%; (3) 11 of 16 anytime-TD bets at +500 or longer looked +EV (one-sided prices cannot be de-vigged).
+- Pricing pipeline verified: V2 props are evaluated at the same book, line and over/under price pair used for the no-vig comparison.
+- Portfolio now bets only the model the app serves per market; reports +EV on the raw model and on a market-adjusted probability (35% model / 65% no-vig) separately; splits anytime TD at +500; shows a selection check (expected +EV share with no edge).
+- Game-line closing odds come from ESPN's post-game DraftKings close (exact, free). Book names unified (ESPN "Draft Kings" = "DraftKings").
+- Credit priority: closing prop snapshots for games already carrying bets come first; new first snapshots and daily game lines use only credits left after reserving those closings.
+- Model and settings frozen from here for an observation period.

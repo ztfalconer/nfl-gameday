@@ -10,7 +10,9 @@ const OH=require('./lib/odds-history.js');
 const STAKE=100;
 const readJsonl=f=>fs.existsSync(f)?fs.readFileSync(f,'utf8').split('\n').filter(Boolean).map(x=>JSON.parse(x)):[];
 const PROP={'rush.yds':'player_rush_yds','rec.yds':'player_reception_yds','rec.rec':'player_receptions','pass.yds':'player_pass_yds',td:'player_anytime_td'};
-const MKT_LABEL=p=>p.market==='ML'?'Moneyline':p.market==='SPR'?'Spread':p.market==='TOT'?'Total':p.stat==='td'?'Anytime TD':
+const W_ADJ=0.35; // market-adjusted probability = 35% model + 65% no-vig market (the blend the app uses for game lines)
+const ACTIVE_KEY={ML:'winner',SPR:'spread',TOT:'total','rush.yds':'rushYds','rec.yds':'recYds','rec.rec':'rec','pass.yds':'passYds',td:'anytimeTD'};
+const MKT_LABEL=p=>p.market==='ML'?'Moneyline':p.market==='SPR'?'Spread':p.market==='TOT'?'Total':p.stat==='td'?(p.price>=500?'Anytime TD (+500 or longer)':'Anytime TD (shorter than +500)'):
   ({'rush.yds':'Rushing yards','rec.yds':'Receiving yards','rec.rec':'Receptions','pass.yds':'Passing yards'})[p.stat]||p.stat;
 
 /* where in the odds history this bet's quote lives */
@@ -24,7 +26,7 @@ function quoteSpec(p,games){
 }
 function closingFor(p,spec,closeIdx){
   if(!spec)return null;
-  const book=p.book||'DraftKings';
+  const book=OH.bookName(p.book||'DraftKings');
   const get=sel=>closeIdx.get([p.gid,book.toLowerCase(),spec.mkt,spec.player||'',sel].join('|'));
   const mine=get(spec.sel); if(!mine)return null;
   const other=spec.other?get(spec.other):null;
@@ -79,27 +81,44 @@ function summarize(name,bets){
     clvN:cl.length,clvAvg:cl.length?cl.reduce((a,b)=>a+b.clv.clv,0)/cl.length:null,beatClose:cl.length?cl.filter(b=>b.clv.clv>0).length/cl.length:null,
     movedN:mv.length,movedOurWay:mv.length?mv.filter(b=>b.clv.points>0).length/mv.length:null,maxDrawdown:dd,curve};
 }
-function compute({ledgerDir,recs,oddsRows,slate,games}){
-  const preds=fs.existsSync(ledgerDir||'')?fs.readdirSync(ledgerDir).filter(f=>/^predictions-\d{4}\.jsonl$/.test(f)).flatMap(f=>readJsonl(path.join(ledgerDir,f))):[];
+/* exact DraftKings close for game lines from ESPN's post-game record (derive.js market = DraftKings close in 2025-26) */
+function espnClose(p,recs){
+  const r=recs.find(x=>x.gid===p.gid&&x.home);const m=r?.market;if(!m||!/draft/i.test(m.provider||''))return null;
+  const home=p.team===r.abbr;
+  if(p.market==='SPR'&&m.line!=null)return home?{point:m.line,price:m.linePx,otherPrice:m.linePxOpp}:{point:-m.line,price:m.linePxOpp,otherPrice:m.linePx};
+  if(p.market==='ML'&&m.ml!=null)return home?{point:null,price:m.ml,otherPrice:m.mlOpp}:{point:null,price:m.mlOpp,otherPrice:m.ml};
+  if(p.market==='TOT'&&m.ou!=null)return p.kind==='under'?{point:m.ou,price:m.underPx,otherPrice:m.overPx}:{point:m.ou,price:m.overPx,otherPrice:m.underPx};
+  return null;
+}
+function compute({ledgerDir,recs,oddsRows,slate,games,active}){
+  let preds=fs.existsSync(ledgerDir||'')?fs.readdirSync(ledgerDir).filter(f=>/^predictions-\d{4}\.jsonl$/.test(f)).flatMap(f=>readJsonl(path.join(ledgerDir,f))):[];
   const parlays=fs.existsSync(ledgerDir||'')?fs.readdirSync(ledgerDir).filter(f=>/^parlays-\d{4}\.jsonl$/.test(f)).flatMap(f=>readJsonl(path.join(ledgerDir,f))):[];
   // closing quote index: last pre-kickoff row per (gid, book, market, player, selection)
   const closeIdx=new Map();
   for(const r of oddsRows||[]){if(r.ko&&+new Date(r.ts)>=+new Date(r.ko))continue;const k=[r.gid,String(r.book).toLowerCase(),r.mkt,r.player?OH.normName(r.player):'',r.sel].join('|');const e=closeIdx.get(k);if(!e||r.ts>=e.ts)closeIdx.set(k,r)}
   // one bet per game / market / player (first recorded priced forecast)
+  // only the model the app serves for each market (V1 benchmark forecasts are kept in the ledger but are not bets)
+  const served=p=>!active||(active[ACTIVE_KEY[p.market]||ACTIVE_KEY[p.stat]]||'v2')===p.model;
+  preds=preds.filter(p=>p.price==null||served(p));
   // game lines: both sides are recorded, so take only the side the model favours from the first recorded snapshot
   const firstTs=new Map();for(const p of preds){if(p.price==null)continue;const k=[p.gid,p.market,p.stat,['ML','SPR','TOT'].includes(p.market)?'':(p.pid||p.team||'')].join('|');if(!firstTs.has(k)||p.ts<firstTs.get(k))firstTs.set(k,p.ts)}
   const pickOf=new Map();
   for(const p of preds){if(p.price==null)continue;const k=[p.gid,p.market,p.stat,['ML','SPR','TOT'].includes(p.market)?'':(p.pid||p.team||'')].join('|');if(p.ts!==firstTs.get(k))continue;const e=pickOf.get(k);if(!e||p.p>e.p)pickOf.set(k,p)}
   const singles=[];
   for(const p of [...pickOf.values()].sort((a,b)=>a.ts<b.ts?-1:1)){
-    const spec=quoteSpec(p,games), close=closingFor(p,spec,closeIdx);
-    singles.push({...p,ko:p.kickoff,mlabel:MKT_LABEL(p),settle:settleSingle(p,recs),close,clv:clvOf(p,close)});
+    const spec=quoteSpec(p,games), close=(['ML','SPR','TOT'].includes(p.market)&&espnClose(p,recs))||closingFor(p,spec,closeIdx);
+    // raw model vs market-adjusted probability for the same bet (game lines store the blend in p and the model in pRaw)
+    const raw=['ML','SPR','TOT'].includes(p.market)?(p.pRaw??p.p):p.p, dec=Odds.americanToDecimal(p.price);
+    const adj=p.fairMarket!=null?W_ADJ*raw+(1-W_ADJ)*p.fairMarket:null;
+    const evRaw=raw*dec-1-(p.pPush||0)*(dec-1), evAdj=adj!=null?adj*dec-1-(p.pPush||0)*(dec-1):null;
+    singles.push({...p,ko:p.kickoff,mlabel:MKT_LABEL(p),pModel:raw,pAdj:adj,evRaw,evAdj,settle:settleSingle(p,recs),close,clv:clvOf(p,close)});
   }
   const pars=parlays.map(x=>({...x,ko:x.kickoff,settle:settleParlay(x,recs),clv:null}));
   const props=singles.filter(b=>b.market==='PLY'||b.market==='TD'), gameBets=singles.filter(b=>['ML','SPR','TOT'].includes(b.market));
   const strategies=[
     summarize('Every priced pick',singles),
-    summarize('Positive model EV only',singles.filter(b=>b.ev!=null&&b.ev>0)),
+    summarize('+EV, raw model',singles.filter(b=>b.evRaw>0)),
+    summarize('+EV, market-adjusted',singles.filter(b=>b.evAdj!=null&&b.evAdj>0)),
     summarize('Player props',props),
     summarize('Game lines',gameBets),
     summarize('Daily parlays (book-priced)',pars)];
@@ -110,7 +129,13 @@ function compute({ledgerDir,recs,oddsRows,slate,games}){
   const upcoming=(slate||[]).filter(g=>g&&new Date(g.date)>Date.now()).sort((a,b)=>new Date(a.date)-new Date(b.date));
   const movement=OH.movement(oddsRows||[],upcoming.slice(0,8));
   const nextProps=upcoming.length?OH.propCompare(oddsRows||[],upcoming[0].id).map(x=>({...x,gap:Math.abs(Odds.americanToDecimal(x.dk)-Odds.americanToDecimal(x.fd))})).sort((a,b)=>b.gap-a.gap).slice(0,8):[];
-  return {asOf:new Date().toISOString(),stake:STAKE,strategies,byMarket,recent,movement,propCompare:{game:upcoming[0]?`${upcoming[0].away} @ ${upcoming[0].home}`:null,rows:nextProps},
+  // selection check: if the model were the market plus noise (same spread as observed), how often would its favoured side look +EV?
+  const two=singles.filter(b=>b.fairMarket!=null);
+  const diag=(()=>{if(two.length<10)return null;const d=two.map(b=>b.pModel-b.fairMarket),m=d.reduce((a,x)=>a+x,0)/d.length,sd=Math.sqrt(d.reduce((a,x)=>a+(x-m)**2,0)/(d.length-1));
+    let seed=7,pos=0,N=0;const rnd=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff,nrm=()=>Math.sqrt(-2*Math.log(rnd()+1e-12))*Math.cos(2*Math.PI*rnd());
+    for(let k=0;k<2000;k++)for(const b of two){const q=Math.abs(nrm()*sd);if((b.fairMarket+q)*Odds.americanToDecimal(b.price)-1>0)pos++;N++}
+    return {n:two.length,plusEvRaw:two.filter(b=>b.evRaw>0).length/two.length,plusEvAdj:two.filter(b=>b.evAdj>0).length/two.length,noEdgeExpected:pos/N,gapSD:sd,gapMean:m}})();
+  return {asOf:new Date().toISOString(),stake:STAKE,diag,strategies,byMarket,recent,movement,propCompare:{game:upcoming[0]?`${upcoming[0].away} @ ${upcoming[0].home}`:null,rows:nextProps},
     counts:{predictions:preds.length,pricedBets:singles.length,parlays:pars.length,oddsRows:(oddsRows||[]).length}};
 }
 module.exports={compute,summarize,settleSingle,settleParlay,clvOf,quoteSpec,STAKE};

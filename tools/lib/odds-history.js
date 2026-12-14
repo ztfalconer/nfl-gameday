@@ -9,12 +9,13 @@ const Odds=require('../../app/src/main/assets/odds.js');
 
 const sideKey=r=>[r.gid,r.src,r.book,r.mkt,r.player||'',r.sel].join('|');
 const quoteKey=r=>[r.gid,r.book,r.mkt,r.player||'',r.sel].join('|');   // across sources, for closing lines
+const bookName=b=>{const k=String(b||'').toLowerCase().replace(/[^a-z]/g,'');return k==='draftkings'?'DraftKings':k==='fanduel'?'FanDuel':String(b||'')};
 const normName=s=>String(s||'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv|v)\b\.?/g,'').replace(/[^a-z]/g,'');
 
 /* ESPN game lines (parsed by core.parseOdds; provider is DraftKings in 2026) */
 function espnRows(gm,ts){
   const o=gm.odds; if(!o)return [];
-  const book=o.provider||'ESPN', base={ts,gid:gm.id,ko:gm.date,src:'espn',book}, out=[];
+  const book=bookName(o.provider||'ESPN'), base={ts,gid:gm.id,ko:gm.date,src:'espn',book}, out=[];
   if(o.homeLine!=null){out.push({...base,mkt:'spread',sel:'home',point:o.homeLine,price:o.homeSpreadPx??null});out.push({...base,mkt:'spread',sel:'away',point:-o.homeLine,price:o.awaySpreadPx??null})}
   if(o.ou!=null){out.push({...base,mkt:'total',sel:'over',point:o.ou,price:o.overPx??null});out.push({...base,mkt:'total',sel:'under',point:o.ou,price:o.underPx??null})}
   if(o.mlHome!=null)out.push({...base,mkt:'ml',sel:'home',point:null,price:o.mlHome});
@@ -27,7 +28,7 @@ function propRows(gid,ko,ev,ts){
   for(const b of ev?.bookmakers||[])for(const m of b.markets||[])for(const o of m.outcomes||[]){
     const player=o.description||o.name, sel=m.key==='player_anytime_td'?'yes':String(o.name||'').toLowerCase();
     if(!player||!['over','under','yes'].includes(sel))continue;
-    out.push({ts,gid,ko,src:'oddsapi',book:b.title,mkt:m.key,player,sel,point:o.point??null,price:o.price});
+    out.push({ts,gid,ko,src:'oddsapi',book:bookName(b.title),mkt:m.key,player,sel,point:o.point??null,price:o.price});
   }
   return out;
 }
@@ -37,7 +38,7 @@ function gameLineRows(events,games,teams,ts){
   for(const ev of events||[]){
     const gm=games.find(g=>teams[g.home]?.full===ev.home_team&&teams[g.away]?.full===ev.away_team); if(!gm)continue;
     for(const b of ev.bookmakers||[])for(const m of b.markets||[])for(const o of m.outcomes||[]){
-      const base={ts,gid:gm.id,ko:gm.date,src:'oddsapi',book:b.title};
+      const base={ts,gid:gm.id,ko:gm.date,src:'oddsapi',book:bookName(b.title)};
       if(m.key==='h2h')out.push({...base,mkt:'ml',sel:o.name===ev.home_team?'home':'away',point:null,price:o.price});
       if(m.key==='spreads')out.push({...base,mkt:'spread',sel:o.name===ev.home_team?'home':'away',point:o.point,price:o.price});
       if(m.key==='totals')out.push({...base,mkt:'total',sel:String(o.name).toLowerCase(),point:o.point,price:o.price});
@@ -55,7 +56,7 @@ function changed(rows,last){
 const readJsonl=f=>fs.existsSync(f)?fs.readFileSync(f,'utf8').split('\n').filter(Boolean).map(x=>JSON.parse(x)):[];
 function load(dir){
   const d=path.join(dir||'','odds');if(!dir||!fs.existsSync(d))return [];
-  return fs.readdirSync(d).filter(f=>/^odds-\d{4}\.jsonl$/.test(f)).flatMap(f=>readJsonl(path.join(d,f)));
+  return fs.readdirSync(d).filter(f=>/^odds-\d{4}\.jsonl$/.test(f)).flatMap(f=>readJsonl(path.join(d,f))).map(r=>({...r,book:bookName(r.book)}));
 }
 function append(dir,season,rows){
   if(!rows.length)return;const d=path.join(dir,'odds');fs.mkdirSync(d,{recursive:true});
@@ -94,4 +95,4 @@ function propCompare(rows,gid){
     if(/draftkings/i.test(r.book))e.dk=r.price;if(/fanduel/i.test(r.book))e.fd=r.price;by.set(k,e)}
   return [...by.values()].filter(x=>x.dk!=null&&x.fd!=null);
 }
-module.exports={espnRows,propRows,gameLineRows,changed,load,append,openClose,movement,propCompare,normName,quoteKey};
+module.exports={bookName,espnRows,propRows,gameLineRows,changed,load,append,openClose,movement,propCompare,normName,quoteKey};

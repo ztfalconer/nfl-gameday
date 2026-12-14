@@ -31,3 +31,15 @@ test('odds archive keeps only changed quotes',()=>{
   const last={},row={ts:'t',gid:'g1',src:'espn',book:'DraftKings',mkt:'spread',sel:'home',point:-3.5,price:-110};
   assert.equal(OH.changed([row],last).length,1);assert.equal(OH.changed([{...row,ts:'t2'}],last).length,0);assert.equal(OH.changed([{...row,point:-4}],last).length,1);
 });
+
+test('only the model the app serves is bet: V1 benchmark props are excluded',()=>{
+  const d=fs.mkdtempSync(path.join(os.tmpdir(),'pf2'));
+  const r=(model,p)=>JSON.stringify({id:model,gid:'g1',kickoff:'2030-01-01T18:00:00Z',ts:'2030-01-01T12:00:00Z',market:'PLY',team:'DET',pid:'p1',player:'Alex One',stat:'rush.yds',model,kind:'over',line:65.5,price:-110,p,fairMarket:0.5,pPush:0,label:model});
+  fs.writeFileSync(path.join(d,'predictions-2030.jsonl'),[r('v1',0.7),r('v2',0.55)].join('\n')+'\n');
+  const T=P.compute({ledgerDir:d,recs,oddsRows:[],slate:[],games:{},active:{rushYds:'v2'}});
+  assert.equal(T.strategies[0].bets,1);assert.equal(T.recent[0].label,'v2');
+  const adj=T.strategies.find(s=>/market-adjusted/.test(s.name));assert.equal(adj.bets,0,'0.35*0.55+0.65*0.5 = 0.5175 at -110 is not +EV');
+});
+test('book names from ESPN and The Odds API resolve to one spelling',()=>{
+  assert.equal(OH.bookName('Draft Kings'),'DraftKings');assert.equal(OH.bookName('DraftKings'),'DraftKings');assert.equal(OH.bookName('FanDuel'),'FanDuel');
+});
