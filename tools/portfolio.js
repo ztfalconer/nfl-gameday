@@ -116,9 +116,12 @@ function compute({ledgerDir,recs,oddsRows,slate,games,active}){
   const pars=parlays.map(x=>({...x,ko:x.kickoff,settle:settleParlay(x,recs),clv:null}));
   const props=singles.filter(b=>b.market==='PLY'||b.market==='TD'), gameBets=singles.filter(b=>['ML','SPR','TOT'].includes(b.market));
   const strategies=[
-    summarize('Every priced pick',singles),
+    // main portfolio: two-sided markets only (vig removable), +EV after market adjustment; long-shot TDs never in it
+    summarize('Main: +EV after market adjustment',singles.filter(b=>b.evAdj!=null&&b.evAdj>0&&!(b.stat==='td'&&b.price>=500))),
+    summarize('Every priced pick (raw model side)',singles),
     summarize('+EV, raw model',singles.filter(b=>b.evRaw>0)),
-    summarize('+EV, market-adjusted',singles.filter(b=>b.evAdj!=null&&b.evAdj>0)),
+    summarize('Anytime TD, shorter than +500',singles.filter(b=>b.stat==='td'&&b.price<500)),
+    summarize('Anytime TD, +500 or longer',singles.filter(b=>b.stat==='td'&&b.price>=500)),
     summarize('Player props',props),
     summarize('Game lines',gameBets),
     summarize('Daily parlays (book-priced)',pars)];

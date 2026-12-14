@@ -159,7 +159,10 @@ function fit(prior,ctx,cfg){
       const A=h.all.filter(x=>x.p.pass);const at=wsum(A,hlE,x=>x.p.pass.a||0),cm=wsum(A,hlE,x=>x.p.pass.c||0),yd=wsum(A,hlE,x=>x.p.pass.yds||0);
       const cr=ov.effLeague?lg.cmp:(cm+cfg.effK.pass*lg.cmp)/(at+cfg.effK.pass), ypc=(ov.effLeague?lg.ypcmp:(yd+cfg.effK.pass*lg.cmp*lg.ypcmp)/(cm+cfg.effK.pass*lg.cmp))*OF('pass');
       const aPmf=nbPmf(vol.passAtt*share,disp.pass,90), cPmf=mixBinom(aPmf,cr);
-      return Object.assign(yardsDist(cPmf,ypc,sig.pass,quality,false),{oppMean:vol.passAtt*share,oppKind:'pass'});
+      const d=Object.assign(yardsDist(cPmf,ypc,sig.pass,quality,false),{oppMean:vol.passAtt*share,oppKind:'pass'});
+      // optional Platt recalibration of passing probabilities (fitted on tuning seasons by the backtest)
+      const c=cfg.calib?.pass; if(c){const raw=d.pAtLeast;d.pAtLeast=t=>{const q=Math.min(1-1e-6,Math.max(1e-6,raw(t)));return 1/(1+Math.exp(-(c.a+c.b*Math.log(q/(1-q)))))};d.pAtLeastRaw=raw}
+      return d;
     }
     return null;
   }

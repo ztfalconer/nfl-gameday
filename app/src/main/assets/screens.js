@@ -212,6 +212,7 @@ function renderTracker(){
     ${curve}
     <table class="sc"><tr><th>Strategy</th><th>Bets</th><th>W-L-P</th><th>P/L</th><th>ROI (95%)</th><th>CLV</th><th>Beat close</th></tr>${strat}</table>
     ${byM?`<table class="sc"><tr><th>Market</th><th>Bets</th><th>W-L</th><th>P/L</th><th>ROI</th><th>CLV</th></tr>${byM}</table>`:''}
+    <div class="note" style="padding:6px 18px 0">Main portfolio = bets still +EV after blending the model 35/65 with the no-vig market (two-sided lines only; long-shot TDs excluded). The other rows are tracked for comparison.</div>
     ${T.diag?`<div class="note" style="padding:8px 18px">Selection check (${T.diag.n} bets with two-sided prices): ${Math.round(T.diag.plusEvRaw*100)}% look +EV on the raw model, ${Math.round(T.diag.plusEvAdj*100)}% after market adjustment. With no real edge, picking the model's preferred side would still make about ${Math.round(T.diag.noEdgeExpected*100)}% look +EV, so +EV counts alone prove nothing; closing-line value and settled ROI are the test.</div>`:''}
   </div>
   <div class="tkr">

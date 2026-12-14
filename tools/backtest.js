@@ -166,7 +166,7 @@ for(const season of seasons){
           // displayed rule: highest step with p >= 0.60
           let best=null;for(const t of DISPLAY_STEPS[key]){const q=d.pAtLeast(t);if(q>=0.6)best={t,p:q}}
           if(best){CTX.k='d';addProb(get(P,'v2','shown:'+key),best.p,actual>=best.t?1:0)}
-          M.t.forEach((t,i)=>{CTX.k=i;const y=actual>=t?1:0;addProb(get(P,'v2','pop:'+key),d.pAtLeast(t),y);
+          M.t.forEach((t,i)=>{CTX.k=i;const y=actual>=t?1:0;addProb(get(P,'v2','pop:'+key),d.pAtLeast(t),y);if(opt.calibPairs&&P==='tuning'&&key==='passYds')opt.calibPairs.push([d.pAtLeast(t),y]);
             addProb(get(P,'baseline','pop:'+key),(vals.filter(v=>v>=t).length+1)/(vals.length+2),y)});
           // opportunity counts for the dispersion fit (tuning seasons only)
           if(opt.dispPairs&&P==='tuning'&&d.oppMean>0&&(key==='rushYds'||key==='recYds'||key==='passYds')){
@@ -250,11 +250,23 @@ if(V2){
     for(const r of [1,1.5,2,2.5,3,4,5,6,8,10,13,16,20,25,32,40,50,65,80,100]){const ll=nbLL(r,P2);if(!b||ll>b.ll)b={r,ll}}
     disp[k]=b?b.r:V2.DEFAULT.disp[k];tuning[`nb size ${k}`]={mle:disp[k],pairs:P2.length,previous:V2.DEFAULT.disp[k]}}
   chosen={...chosen,disp};
+  // Platt recalibration of passing probabilities: logistic fit of outcome on logit(p), tuning seasons only
+  {const pairs=[];walk({...chosen,calib:null},{only:'tuning',calibPairs:pairs});
+   let a=0,b=1;for(let it=0;it<50;it++){let g0=0,g1=0,h00=0,h01=0,h11=0;for(const [p,y] of pairs){const q=Math.min(1-1e-6,Math.max(1e-6,p)),x=Math.log(q/(1-q)),m=1/(1+Math.exp(-(a+b*x))),w=m*(1-m);g0+=y-m;g1+=(y-m)*x;h00+=w;h01+=w*x;h11+=w*x*x}
+     const det=h00*h11-h01*h01;if(!det)break;const da=(h11*g0-h01*g1)/det,db=(h00*g1-h01*g0)/det;a+=da;b+=db;if(Math.abs(da)+Math.abs(db)<1e-9)break}
+   chosen={...chosen,calib:{pass:{a,b}}};tuning['passing recalibration']={a,b,pairs:pairs.length}}
   console.log('chosen V2 config',JSON.stringify(chosen));
 }
-const v2resid=walk(chosen,{});              // full run: tuning + holdout; V2 tuning residuals collected
+const v2resid=walk(chosen?{...chosen,calib:null}:chosen,{});   // full run without recalibration: residuals + the comparison baseline
+const noCal=V2&&R.holdout?.v2?.['pop:passYds']?{h:fin(R.holdout.v2['pop:passYds']),s:R.holdout.v2['shown:passYds']?fin(R.holdout.v2['shown:passYds']):null}:null;
 TRACK=true;
-if(V2){const r2=walk(chosen,{resid:v2resid});} // again with empirical residual distributions from tuning seasons only
+if(V2){walk(chosen,{resid:v2resid});
+  // keep the recalibration only if it also improves the holdout (Brier of all passing milestones, production population)
+  const withCal=R.holdout?.v2?.['pop:passYds']?fin(R.holdout.v2['pop:passYds']):null;
+  const keep=!!(chosen.calib&&noCal&&withCal&&withCal.brier<noCal.h.brier);
+  tuning['passing recalibration']={...tuning['passing recalibration'],holdoutBrierWithout:noCal?.h.brier,holdoutBrierWith:withCal?.brier,holdoutEceWithout:noCal?.h.ece,holdoutEceWith:withCal?.ece,kept:keep};
+  if(!keep&&chosen.calib){chosen={...chosen,calib:null};walk(chosen,{resid:v2resid})}
+}
 else walk(chosen,{});
 /* paired comparisons on identical observations, resampling whole games (2,000 bootstrap draws) */
 function paired(a,b){

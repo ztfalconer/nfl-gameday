@@ -135,3 +135,9 @@ No betting ROI is reported: historical prices are intermittent and their timing 
 - Game-line closing odds come from ESPN's post-game DraftKings close (exact, free). Book names unified (ESPN "Draft Kings" = "DraftKings").
 - Credit priority: closing prop snapshots for games already carrying bets come first; new first snapshots and daily game lines use only credits left after reserving those closings.
 - Model and settings frozen from here for an observation period.
+
+
+## Pre-observation fixes (2026-12-14), then frozen
+- Main simulated portfolio = bets with positive EV after market adjustment (35% model / 65% no-vig), two-sided lines only; anytime TDs at +500 or longer never in it. Raw-model, every-pick and TD rows remain as comparisons.
+- Passing probabilities: Platt recalibration fitted on 2021-24 production-population milestones (a=0.073, b=1.026), kept because it also improved the 2025-26 holdout (Brier 0.2130 -> 0.2121, ECE 0.035 -> 0.028). Displayed passing legs on the holdout: 65.4% shown, 71.3% hit (was 65.2% / 73.4%).
+- Correction to the +EV note: low anytime-TD probabilities are calibrated in the backtest (holdout 0-10% band: 7.2% predicted, 7.4% actual); long-shot TD "+EV" is more likely the books' one-sided margin than model error.

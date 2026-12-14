@@ -25,7 +25,7 @@ test('portfolio bets only the model-favoured side of a game line, once',()=>{
   const g=(team,kind,p)=>JSON.stringify({id:team+kind,gid:'g1',kickoff:'2030-01-01T18:00:00Z',ts:'2030-01-01T12:00:00Z',market:'SPR',team,stat:'margin',kind,line:team==='DET'?-3.5:3.5,price:-110,p,label:team});
   fs.writeFileSync(path.join(d,'predictions-2030.jsonl'),[g('DET','over',0.58),g('GB','over',0.42)].join('\n')+'\n');
   const T=P.compute({ledgerDir:d,recs,oddsRows:[],slate:[],games:{g1:{home:'DET',away:'GB'}}});
-  assert.equal(T.strategies[0].bets,1);assert.equal(T.strategies[0].w,1,'DET won by 7, covered -3.5');
+  const all=T.strategies.find(x=>/Every priced/.test(x.name));assert.equal(all.bets,1);assert.equal(all.w,1,'DET won by 7, covered -3.5');
 });
 test('odds archive keeps only changed quotes',()=>{
   const last={},row={ts:'t',gid:'g1',src:'espn',book:'DraftKings',mkt:'spread',sel:'home',point:-3.5,price:-110};
@@ -37,9 +37,17 @@ test('only the model the app serves is bet: V1 benchmark props are excluded',()=
   const r=(model,p)=>JSON.stringify({id:model,gid:'g1',kickoff:'2030-01-01T18:00:00Z',ts:'2030-01-01T12:00:00Z',market:'PLY',team:'DET',pid:'p1',player:'Alex One',stat:'rush.yds',model,kind:'over',line:65.5,price:-110,p,fairMarket:0.5,pPush:0,label:model});
   fs.writeFileSync(path.join(d,'predictions-2030.jsonl'),[r('v1',0.7),r('v2',0.55)].join('\n')+'\n');
   const T=P.compute({ledgerDir:d,recs,oddsRows:[],slate:[],games:{},active:{rushYds:'v2'}});
-  assert.equal(T.strategies[0].bets,1);assert.equal(T.recent[0].label,'v2');
-  const adj=T.strategies.find(s=>/market-adjusted/.test(s.name));assert.equal(adj.bets,0,'0.35*0.55+0.65*0.5 = 0.5175 at -110 is not +EV');
+  assert.equal(T.strategies.find(x=>/Every priced/.test(x.name)).bets,1);assert.equal(T.recent[0].label,'v2');
+  const adj=T.strategies.find(s=>/^Main/.test(s.name));assert.equal(adj.bets,0,'0.35*0.55+0.65*0.5 = 0.5175 at -110 is not +EV');
 });
 test('book names from ESPN and The Odds API resolve to one spelling',()=>{
   assert.equal(OH.bookName('Draft Kings'),'DraftKings');assert.equal(OH.bookName('DraftKings'),'DraftKings');assert.equal(OH.bookName('FanDuel'),'FanDuel');
+});
+
+test('main portfolio excludes long-shot TDs and one-sided prices',()=>{
+  const d=fs.mkdtempSync(path.join(os.tmpdir(),'pf3'));
+  const td=(id,price)=>JSON.stringify({id,gid:'g1',kickoff:'2030-01-01T18:00:00Z',ts:'2030-01-01T12:00:00Z',market:'TD',team:'DET',pid:id,player:id,stat:'td',model:'v2',kind:'atLeast',line:1,price,p:0.4,fairMarket:null,pPush:0,label:id});
+  fs.writeFileSync(path.join(d,'predictions-2030.jsonl'),[td('a',600),td('b',200)].join('\n')+'\n');
+  const T=P.compute({ledgerDir:d,recs,oddsRows:[],slate:[],games:{},active:{anytimeTD:'v2'}});
+  assert.equal(T.strategies[0].bets,0);assert.equal(T.strategies.find(x=>/\+500 or longer/.test(x.name)).bets,1);
 });
