@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14T03:09:29.501Z",
+ "generated": "2026-12-14T03:21:30.847Z",
  "liveModel": "v1",
  "validatedMarkets": [],
  "rule": "holdout n>=300, ECE<=0.03, Brier <= no-vig market",
@@ -38,6 +38,12 @@
    "rush": 4,
    "rec": 10,
    "pass": 13
+  },
+  "calib": {
+   "pass": {
+    "a": 0.07343170833771848,
+    "b": 1.0256568972793854
+   }
   }
  }
 }

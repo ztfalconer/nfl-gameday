@@ -1,6 +1,6 @@
 # Walk-forward backtest
 
-Generated 2026-12-14T03:09:29.501Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; tuning < 2025 <= holdout. Weeks 3+ of the regular season. Lower is better for every column.
+Generated 2026-12-14T03:21:30.847Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; tuning < 2025 <= holdout. Weeks 3+ of the regular season. Lower is better for every column.
 
 ## tuning
 
@@ -21,12 +21,12 @@ Generated 2026-12-14T03:09:29.501Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; 
 | over | market | 474 | – | – | 0.2498 | 0.6927 | 0.038 |
 | passYds | baseline | 5112 | – | – | 0.2146 | 0.6200 | 0.048 |
 | passYds | v1 | 5112 | – | – | 0.2304 | 0.6550 | 0.113 |
-| passYds | v2 | 4875 | – | – | 0.2103 | 0.6113 | 0.024 |
+| passYds | v2 | 4875 | – | – | 0.2102 | 0.6110 | 0.030 |
 | passYds:value | baseline | 1704 | 65.76 | 83.50 | – | – | – |
 | passYds:value | v2 | 1625 | 62.35 | 79.09 | – | – | – |
 | pop:anytimeTD | v2 | 15863 | – | – | 0.1531 | 0.4762 | 0.012 |
 | pop:passYds | baseline | 4731 | – | – | 0.2198 | 0.6320 | 0.046 |
-| pop:passYds | v2 | 4731 | – | – | 0.2109 | 0.6126 | 0.025 |
+| pop:passYds | v2 | 4731 | – | – | 0.2107 | 0.6121 | 0.030 |
 | pop:rec | baseline | 37092 | – | – | 0.1338 | 0.4276 | 0.070 |
 | pop:rec | v2 | 37092 | – | – | 0.1200 | 0.3764 | 0.008 |
 | pop:recYds | baseline | 37092 | – | – | 0.1213 | 0.3976 | 0.082 |
@@ -49,7 +49,7 @@ Generated 2026-12-14T03:09:29.501Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; 
 | rushYds:value | baseline | 5619 | 19.29 | 27.30 | – | – | – |
 | rushYds:value | v2 | 5619 | 18.70 | 26.39 | – | – | – |
 | shown:anytimeTD | v2 | 3775 | – | – | 0.2327 | 0.6579 | 0.034 |
-| shown:passYds | v2 | 1456 | – | – | 0.2127 | 0.6166 | 0.046 |
+| shown:passYds | v2 | 1475 | – | – | 0.2178 | 0.6272 | 0.030 |
 | shown:rec | v2 | 6993 | – | – | 0.2163 | 0.6237 | 0.009 |
 | shown:recYds | v2 | 4890 | – | – | 0.2241 | 0.6402 | 0.001 |
 | shown:rushYds | v2 | 2387 | – | – | 0.2165 | 0.6244 | 0.025 |
@@ -85,13 +85,13 @@ Generated 2026-12-14T03:09:29.501Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; 
 | pair:win+rb | independent | 1059 | – | – | 0.2138 | 0.6746 | 0.122 |
 | passYds | baseline | 2088 | – | – | 0.2193 | 0.6317 | 0.041 |
 | passYds | v1 | 2088 | – | – | 0.2317 | 0.6575 | 0.102 |
-| passYds | v2 | 2037 | – | – | 0.2138 | 0.6185 | 0.036 |
+| passYds | v2 | 2037 | – | – | 0.2129 | 0.6167 | 0.029 |
 | passYds | sim | 2412 | – | – | 0.2160 | 0.7842 | 0.098 |
 | passYds:value | baseline | 696 | 65.62 | 83.39 | – | – | – |
 | passYds:value | v2 | 679 | 62.87 | 80.01 | – | – | – |
 | pop:anytimeTD | v2 | 6963 | – | – | 0.1493 | 0.4649 | 0.013 |
 | pop:passYds | baseline | 1959 | – | – | 0.2196 | 0.6324 | 0.040 |
-| pop:passYds | v2 | 1959 | – | – | 0.2121 | 0.6125 | 0.033 |
+| pop:passYds | v2 | 1959 | – | – | 0.2112 | 0.6107 | 0.027 |
 | pop:rec | baseline | 14970 | – | – | 0.1288 | 0.4168 | 0.076 |
 | pop:rec | v2 | 14970 | – | – | 0.1150 | 0.3611 | 0.012 |
 | pop:recYds | baseline | 14970 | – | – | 0.1212 | 0.3982 | 0.085 |
@@ -117,7 +117,7 @@ Generated 2026-12-14T03:09:29.501Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; 
 | rushYds:value | baseline | 2288 | 19.43 | 28.06 | – | – | – |
 | rushYds:value | v2 | 2288 | 19.16 | 27.42 | – | – | – |
 | shown:anytimeTD | v2 | 1651 | – | – | 0.2304 | 0.6531 | 0.034 |
-| shown:passYds | v2 | 611 | – | – | 0.1985 | 0.5870 | 0.084 |
+| shown:passYds | v2 | 613 | – | – | 0.2055 | 0.6014 | 0.060 |
 | shown:rec | v2 | 2793 | – | – | 0.2194 | 0.6298 | 0.022 |
 | shown:recYds | v2 | 1962 | – | – | 0.2217 | 0.6352 | 0.009 |
 | shown:rushYds | v2 | 958 | – | – | 0.2147 | 0.6206 | 0.029 |
