@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-14T02:10:58.515Z",
+ "generated": "2026-12-14T02:36:44.575Z",
  "liveModel": "v1",
  "validatedMarkets": [],
  "rule": "holdout n>=300, ECE<=0.03, Brier <= no-vig market",
@@ -31,6 +31,13 @@
   },
   "hfaFallback": 1.6,
   "sdMargin": 13.5,
-  "sdTotal": 10.5
+  "sdTotal": 10.5,
+  "lgHLweeks": 20,
+  "effHLmult": 3,
+  "disp": {
+   "rush": 4,
+   "rec": 10,
+   "pass": 13
+  }
  }
 }
