@@ -189,7 +189,7 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
   // same-game combination: the Lions game if it is in the window, otherwise the first game with one
   const sgGame=dayGames.find(g=>g.sameGame&&(g.home===FAV||g.away===FAV))||dayGames.find(g=>g.sameGame);
   if(sgGame)pls.push(sgGame.sameGame);
-  slate.forEach(g=>{if(g){delete g.legs;delete g.v1legs}});
+
 
   // trim team payloads: drop helper fields added by season()
   const outTeams={};
@@ -208,7 +208,7 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
       note(`daily parlays: ${dg.length} games, ${cands.filter(Boolean).reduce((s,c)=>s+c.td.length+c.yds.length,0)} candidates, ${Date.now()-t0} ms`);
     }
   }catch(e){warn('daily parlays: '+e.message)}
-  for(const g of slate)if(g)delete g._inj;
+  for(const g of slate)if(g){delete g._inj;delete g.legs;delete g.v1legs}
   const data={generated:new Date().toISOString(),season:year,week,seasonType:stype,teams:outTeams,
     perf,daily,pregame:Object.fromEntries(Object.entries(cache.pregame).map(([k,v])=>[k,v.legs])),slate:slate.filter(Boolean),day:{date:parlayDay,label:dayGames.length&&etDay(dayGames[dayGames.length-1].date)!==parlayDay?'next 36 hours':'today',games:dayGames.map(g=>g.id),parlays:pls}};
   fs.writeFileSync(path.join(DIR,'data.json'),JSON.stringify(data));
