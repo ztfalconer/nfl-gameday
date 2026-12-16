@@ -1,6 +1,6 @@
 # Walk-forward backtest
 
-Generated 2026-12-15T14:31:29.189Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; tuning < 2025 <= holdout. Weeks 3+ of the regular season. Lower is better for every column.
+Generated 2026-12-16T08:54:17.499Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; tuning < 2025 <= holdout. Weeks 3+ of the regular season. Lower is better for every column.
 
 ## tuning
 
