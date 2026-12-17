@@ -1,6 +1,6 @@
 # Walk-forward backtest
 
-Generated 2026-12-16T21:28:44.326Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; tuning < 2025 <= holdout. Weeks 3+ of the regular season. Lower is better for every column.
+Generated 2026-12-17T06:44:17.860Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; tuning < 2025 <= holdout. Weeks 3+ of the regular season. Lower is better for every column.
 
 ## tuning
 
@@ -89,13 +89,13 @@ Generated 2026-12-16T21:28:44.326Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; 
 | passYds | sim | 2421 | – | – | 0.2161 | 0.7837 | 0.098 |
 | passYds:value | baseline | 700 | 65.56 | 83.33 | – | – | – |
 | passYds:value | v2 | 682 | 62.81 | 79.90 | – | – | – |
-| pop:anytimeTD | v2 | 7001 | – | – | 0.1493 | 0.4650 | 0.013 |
+| pop:anytimeTD | v2 | 7002 | – | – | 0.1494 | 0.4652 | 0.013 |
 | pop:passYds | baseline | 1968 | – | – | 0.2194 | 0.6320 | 0.039 |
 | pop:passYds | v2 | 1968 | – | – | 0.2114 | 0.6111 | 0.027 |
-| pop:rec | baseline | 15063 | – | – | 0.1288 | 0.4166 | 0.076 |
-| pop:rec | v2 | 15063 | – | – | 0.1150 | 0.3610 | 0.012 |
-| pop:recYds | baseline | 15063 | – | – | 0.1210 | 0.3977 | 0.085 |
-| pop:recYds | v2 | 15063 | – | – | 0.1057 | 0.3374 | 0.011 |
+| pop:rec | baseline | 15066 | – | – | 0.1288 | 0.4166 | 0.076 |
+| pop:rec | v2 | 15066 | – | – | 0.1150 | 0.3610 | 0.012 |
+| pop:recYds | baseline | 15066 | – | – | 0.1210 | 0.3977 | 0.085 |
+| pop:recYds | v2 | 15066 | – | – | 0.1057 | 0.3374 | 0.011 |
 | pop:rushYds | baseline | 7878 | – | – | 0.1076 | 0.3658 | 0.082 |
 | pop:rushYds | v2 | 7878 | – | – | 0.0926 | 0.2933 | 0.011 |
 | rec | baseline | 14964 | – | – | 0.1359 | 0.4335 | 0.069 |
@@ -118,7 +118,7 @@ Generated 2026-12-16T21:28:44.326Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; 
 | rushYds:value | v2 | 2302 | 19.12 | 27.36 | – | – | – |
 | shown:anytimeTD | v2 | 1658 | – | – | 0.2307 | 0.6538 | 0.031 |
 | shown:passYds | v2 | 616 | – | – | 0.2055 | 0.6015 | 0.060 |
-| shown:rec | v2 | 2810 | – | – | 0.2192 | 0.6293 | 0.021 |
+| shown:rec | v2 | 2811 | – | – | 0.2192 | 0.6293 | 0.021 |
 | shown:recYds | v2 | 1972 | – | – | 0.2215 | 0.6347 | 0.010 |
 | shown:rushYds | v2 | 962 | – | – | 0.2143 | 0.6198 | 0.030 |
 | total | baseline | 416 | 11.09 | 13.86 | – | – | – |
