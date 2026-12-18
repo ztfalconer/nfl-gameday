@@ -1,6 +1,6 @@
 # Walk-forward backtest
 
-Generated 2026-12-17T22:35:43.068Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; tuning < 2025 <= holdout. Weeks 3+ of the regular season. Lower is better for every column.
+Generated 2026-12-18T06:00:12.631Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; tuning < 2025 <= holdout. Weeks 3+ of the regular season. Lower is better for every column.
 
 ## tuning
 
@@ -129,3 +129,71 @@ Generated 2026-12-17T22:35:43.068Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; 
 | winner | v1 | 414 | – | – | 0.2200 | 0.6276 | 0.038 |
 | winner | v2 | 414 | – | – | 0.2241 | 0.6381 | 0.060 |
 | winner | market | 256 | – | – | 0.2112 | 0.6074 | 0.048 |
+
+## fresh (never used for any model choice)
+
+| metric | model | n | MAE | RMSE | Brier | log loss | ECE |
+|---|---|---|---|---|---|---|---|
+| anytimeTD | baseline | 22 | – | – | 0.1802 | 0.5633 | 0.172 |
+| anytimeTD | v1 | 22 | – | – | 0.1759 | 0.5445 | 0.199 |
+| anytimeTD | v2 | 22 | – | – | 0.2018 | 0.6243 | 0.124 |
+| cover | v1 | 1 | – | – | 0.1763 | 0.5445 | 0.420 |
+| cover | v2 | 1 | – | – | 0.3447 | 0.8845 | 0.587 |
+| cover | market | 1 | – | – | 0.2446 | 0.6823 | 0.495 |
+| margin | baseline | 1 | 0.54 | 0.54 | – | – | – |
+| margin | v1 | 1 | 2.23 | 2.23 | – | – | – |
+| margin | v2 | 1 | 3.05 | 3.05 | – | – | – |
+| margin | market | 1 | 0.50 | 0.50 | – | – | – |
+| over | v1 | 1 | – | – | 0.3341 | 0.8628 | 0.578 |
+| over | v2 | 1 | – | – | 0.3954 | 0.9910 | 0.629 |
+| over | market | 1 | – | – | 0.2533 | 0.6997 | 0.503 |
+| pair:qb+wr | sim | 11 | – | – | 0.3051 | 0.8440 | 0.311 |
+| pair:qb+wr | independent | 11 | – | – | 0.3335 | 0.9504 | 0.303 |
+| pair:win+rb | sim | 3 | – | – | 0.0305 | 0.1728 | 0.155 |
+| pair:win+rb | independent | 3 | – | – | 0.0219 | 0.1422 | 0.130 |
+| passYds | baseline | 6 | – | – | 0.3895 | 1.0980 | 0.571 |
+| passYds | v1 | 6 | – | – | 0.2553 | 0.6932 | 0.482 |
+| passYds | v2 | 6 | – | – | 0.3041 | 0.8107 | 0.531 |
+| passYds | sim | 6 | – | – | 0.2589 | 0.7100 | 0.485 |
+| passYds:value | baseline | 2 | 81.46 | 83.19 | – | – | – |
+| passYds:value | v2 | 2 | 70.11 | 70.18 | – | – | – |
+| pop:anytimeTD | v2 | 21 | – | – | 0.2112 | 0.6510 | 0.133 |
+| pop:passYds | baseline | 6 | – | – | 0.3895 | 1.0980 | 0.571 |
+| pop:passYds | v2 | 6 | – | – | 0.3041 | 0.8107 | 0.531 |
+| pop:rec | baseline | 54 | – | – | 0.1650 | 0.5063 | 0.085 |
+| pop:rec | v2 | 54 | – | – | 0.1376 | 0.4354 | 0.102 |
+| pop:recYds | baseline | 54 | – | – | 0.1698 | 0.5134 | 0.103 |
+| pop:recYds | v2 | 54 | – | – | 0.1433 | 0.4410 | 0.099 |
+| pop:rushYds | baseline | 27 | – | – | 0.0773 | 0.2866 | 0.220 |
+| pop:rushYds | v2 | 27 | – | – | 0.0449 | 0.1646 | 0.105 |
+| rec | baseline | 54 | – | – | 0.1650 | 0.5063 | 0.085 |
+| rec | v1 | 54 | – | – | 0.2090 | 0.6094 | 0.206 |
+| rec | v2 | 54 | – | – | 0.1376 | 0.4354 | 0.102 |
+| rec | sim | 51 | – | – | 0.1327 | 0.4071 | 0.138 |
+| rec:value | baseline | 18 | 1.67 | 2.02 | – | – | – |
+| rec:value | v2 | 18 | 1.54 | 1.84 | – | – | – |
+| recYds | baseline | 54 | – | – | 0.1698 | 0.5134 | 0.103 |
+| recYds | v1 | 54 | – | – | 0.2179 | 0.6284 | 0.214 |
+| recYds | v2 | 54 | – | – | 0.1433 | 0.4410 | 0.099 |
+| recYds | sim | 51 | – | – | 0.1396 | 0.4069 | 0.088 |
+| recYds:value | baseline | 18 | 24.12 | 29.76 | – | – | – |
+| recYds:value | v2 | 18 | 22.65 | 28.05 | – | – | – |
+| rushYds | baseline | 27 | – | – | 0.0773 | 0.2866 | 0.220 |
+| rushYds | v1 | 27 | – | – | 0.1994 | 0.5981 | 0.437 |
+| rushYds | v2 | 27 | – | – | 0.0449 | 0.1662 | 0.106 |
+| rushYds | sim | 30 | – | – | 0.0302 | 0.1231 | 0.102 |
+| rushYds:value | baseline | 9 | 12.69 | 14.16 | – | – | – |
+| rushYds:value | v2 | 9 | 10.83 | 12.12 | – | – | – |
+| shown:anytimeTD | v2 | 5 | – | – | 0.2025 | 0.5952 | 0.190 |
+| shown:passYds | v2 | 2 | – | – | 0.1260 | 0.4377 | 0.354 |
+| shown:rec | v2 | 8 | – | – | 0.0709 | 0.3080 | 0.264 |
+| shown:recYds | v2 | 7 | – | – | 0.2044 | 0.5980 | 0.066 |
+| shown:rushYds | v2 | 2 | – | – | 0.2600 | 0.7133 | 0.129 |
+| total | baseline | 1 | 4.92 | 4.92 | – | – | – |
+| total | v1 | 1 | 3.57 | 3.57 | – | – | – |
+| total | v2 | 1 | 4.85 | 4.85 | – | – | – |
+| total | market | 1 | 1.50 | 1.50 | – | – | – |
+| winner | baseline | 1 | – | – | 0.0584 | 0.2767 | 0.242 |
+| winner | v1 | 1 | – | – | 0.0333 | 0.2015 | 0.182 |
+| winner | v2 | 1 | – | – | 0.0822 | 0.3379 | 0.287 |
+| winner | market | 1 | – | – | 0.0347 | 0.2061 | 0.186 |
