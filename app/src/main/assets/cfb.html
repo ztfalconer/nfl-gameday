@@ -226,7 +226,7 @@ function renderFeat(){
   let stats='';
   if(ta&&th&&s!=='pre'){
     const num=v=>{v=String(v??'');if(/^\d+:\d+$/.test(v)){const [m,s2]=v.split(':');return +m+s2/60}if(/^\d+-\d+$/.test(v)){const [m,a2]=v.split('-');return +a2?m/a2:0}return parseFloat(v)||0};
-    stats=ROWS.map(([l,k,pk,low])=>{
+    stats=ROWS.filter(([l,k])=>stat(ta,k)!=null||stat(th,k)!=null).map(([l,k,pk,low])=>{
       const av=stat(ta,k)??'–',hv=stat(th,k)??'–';
       const ap=pk?stat(ta,pk):null,hp=pk?stat(th,pk):null;
       let x=num(pk?ap:av),y=num(pk?hp:hv); if(low){const t=x;x=y;y=t}
