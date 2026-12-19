@@ -4,7 +4,7 @@
 if(!/^https?:$/.test(location.protocol))return;
 const H=document.documentElement; H.classList.add('web');
 const key=k=>dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));
-const page=/cbb\.html/.test(location.pathname)?'cbb':/start\.html|\/app\/?$/.test(location.pathname)?'start':'nfl';
+const page=/c[bf]b\.html/.test(location.pathname)?'cbb':/start\.html|\/app\/?$/.test(location.pathname)?'start':'nfl';
 const idx=el=>[...el.parentElement.children].indexOf(el);
 
 /* toolbar: Back · ▲ · ▼ · Home (sits in the empty middle of the header) */
@@ -35,7 +35,7 @@ addEventListener('DOMContentLoaded',()=>{
 /* direct taps */
 document.addEventListener('click',e=>{
   const t=e.target.closest('.ch,.ht,.tt,.gt,.t,.leg');if(!t)return;
-  if(page==='start'&&t.classList.contains('t')){key(idx(t)===0?'ArrowLeft':'ArrowRight');key('Enter');return}
+  if(page==='start'&&t.classList.contains('t')){location.href=t.dataset.go;return}
   if(t.classList.contains('ch')&&t.closest('#strip')){focIdx=idx(t);key('Enter');return}
   if(page==='nfl'&&window.Home&&Home.isOpen()&&/\b(ht|tt|gt)\b/.test(t.className)){Home.pick(idx(t));return}
   if(page==='nfl'&&t.classList.contains('leg')&&Screens.current()?.kind==='match'&&t.closest('.legs')){Screens.pickLeg(idx(t));return}

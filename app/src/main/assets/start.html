@@ -10,10 +10,10 @@ body{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color
 .logo{width:960px;height:160px;image-rendering:pixelated;margin-top:90px}
 .q{font-size:30px;color:var(--dim);letter-spacing:4px;text-transform:uppercase;margin:46px 0 30px}
 .tiles{display:flex;gap:48px}
-.t{width:620px;height:430px;background:var(--panel);border:3px solid var(--line);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:transform .15s}
+.t{width:560px;height:430px;background:var(--panel);border:3px solid var(--line);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:transform .15s}
 .t.foc{border-color:var(--gold);background:#1a2438;transform:scale(1.05);box-shadow:0 14px 50px rgba(0,0,0,.6)}
 .t .ic{display:flex;gap:18px}.t .ic img{width:170px;height:170px;object-fit:contain}
-.t b{font-size:52px;font-weight:800}
+.t b{font-size:50px;font-weight:800}
 .t small{font-size:24px;color:var(--dim)}
 .foot{margin-top:auto;margin-bottom:40px;font-size:21px;color:var(--mute);letter-spacing:1px;text-align:center;line-height:1.7}
 .foot .exit{display:inline-block;background:var(--gold);color:#000;font-weight:800;padding:4px 16px;border-radius:6px;margin-left:20px}
@@ -25,6 +25,7 @@ body{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color
   <div class="tiles">
     <div class="t" data-go="index.html"><div class="ic"><img id="nflLogo" src="https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png" alt=""></div><b>NFL</b><small id="nfl">Scores, stats, bets</small></div>
     <div class="t" data-go="cbb.html"><div class="ic"><img id="cbbLogo" src="https://a.espncdn.com/redesign/assets/img/icons/NCAASports_MensBasketball.png" alt=""></div><b>NCAA Basketball</b><small id="cbb">Spartans, Sun Devils &amp; the Top 25</small></div>
+    <div class="t" data-go="cfb.html"><div class="ic"><img id="cfbLogo" src="https://a.espncdn.com/redesign/assets/img/icons/ESPN-icon-football-college.png" alt=""></div><b>College Football</b><small id="cfb">Spartans, Sun Devils &amp; the Top 25</small></div>
   </div>
   <div class="foot" id="foot"></div>
 </div>
@@ -34,7 +35,7 @@ const BUILD=parseInt('__BUILD__')||0;
 function fit(){const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,s=Math.min(W/1920,H/1080),st=document.getElementById('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
 addEventListener('resize',fit);fit();setTimeout(fit,500);
 const tiles=[...document.querySelectorAll('.t')];
-let foc=0;try{foc=+(localStorage.getItem('fn-sport')||0)}catch(e){}
+let foc=0;try{foc=Math.min(+(localStorage.getItem('fn-sport')||0),tiles.length-1)}catch(e){}
 let exitAt=0, upd='';
 function draw(){
   tiles.forEach((t,i)=>t.classList.toggle('foc',i===foc));
@@ -42,7 +43,7 @@ function draw(){
 }
 function go(){try{localStorage.setItem('fn-sport',foc)}catch(e){}location.href=tiles[foc].dataset.go}
 addEventListener('keydown',e=>{
-  if(e.key==='ArrowLeft'){foc=0;draw()}else if(e.key==='ArrowRight'){foc=1;draw()}
+  if(e.key==='ArrowLeft'){foc=Math.max(0,foc-1);draw()}else if(e.key==='ArrowRight'){foc=Math.min(tiles.length-1,foc+1);draw()}
   else if(e.key==='Enter'||e.key===' '){go()}
   else if(e.key==='Escape'||e.key==='Backspace'){handleBack()}
   e.preventDefault();
@@ -59,6 +60,11 @@ fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-bas
   const ev=(d.events||[]).filter(x=>x.competitions[0].competitors.some(c=>(c.curatedRank?.current||99)<=25||c.id==='127'||c.id==='9'));
   const live=ev.filter(x=>x.status.type.state==='in').length;
   document.getElementById('cbb').textContent=ev.length?`${ev.length} Top 25 games today${live?' · '+live+' live':''}`:'Spartans, Sun Devils & the Top 25';}).catch(()=>{});
+fetch('https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=400').then(r=>r.json()).then(d=>{
+  const L=d.leagues?.[0]?.logos?.[0]?.href;if(L)document.getElementById('cfbLogo').src=L;
+  const ev=(d.events||[]).filter(x=>x.competitions[0].competitors.some(c=>(c.curatedRank?.current||99)<=25||c.id==='127'||c.id==='9'));
+  const live=ev.filter(x=>x.status.type.state==='in').length;
+  document.getElementById('cfb').textContent=ev.length?`${ev.length} Top 25 games this week${live?' · '+live+' live':''}`:'Spartans, Sun Devils & the Top 25';}).catch(()=>{});
 fetch('https://api.github.com/repos/ztfalconer/nfl-gameday/releases/latest').then(r=>r.json()).then(r=>{const m=/build\s+(\d+)/i.exec(r.name||'');
   if(BUILD&&m&&+m[1]>BUILD){upd=`<span class="upd">Update ready · build ${m[1]}</span> · github.com/ztfalconer/nfl-gameday/releases/download/b${m[1]}/nfl-gameday.apk`;draw()}}).catch(()=>{});
 draw();
