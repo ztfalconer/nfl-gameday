@@ -71,7 +71,7 @@ function summarize(name,bets){
   const staked=(w+l)*STAKE, profit=s.reduce((a,b)=>a+b.settle.pnl,0);
   const ord=s.slice().sort((a,b)=>new Date(a.ko)-new Date(b.ko));let cum=0,peak=0,dd=0;const curve=[];
   for(const b of ord){cum+=b.settle.pnl;peak=Math.max(peak,cum);dd=Math.max(dd,peak-cum);const d=String(b.ko).slice(0,10);if(curve.length&&curve[curve.length-1].d===d)curve[curve.length-1].pnl=cum;else curve.push({d,pnl:cum})}
-  const cl=bets.filter(b=>b.clv&&!b.clv.moved&&b.clv.clv!=null), mv=bets.filter(b=>b.clv&&b.clv.moved);
+  const vb=bets.filter(b=>b.close?.verified&&b.clv), cl=vb.filter(b=>!b.clv.moved&&b.clv.clv!=null), mv=vb.filter(b=>b.clv.moved);
   // 95% interval for ROI from the per-bet returns (normal approximation; shown only with 30+ settled bets)
   const r=ord.filter(b=>b.settle.result!=='push').map(b=>b.settle.pnl/STAKE), m=r.length?r.reduce((a,b)=>a+b,0)/r.length:null;
   const sd=r.length>1?Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/(r.length-1)):null;
@@ -79,7 +79,7 @@ function summarize(name,bets){
     roi:staked?profit/staked:null,roiLo:r.length>=30?m-1.96*sd/Math.sqrt(r.length):null,roiHi:r.length>=30?m+1.96*sd/Math.sqrt(r.length):null,
     avgPrice:bets.length?bets.reduce((a,b)=>a+(b.price!=null?Odds.americanToDecimal(b.price):0),0)/bets.length:null,
     clvN:cl.length,clvAvg:cl.length?cl.reduce((a,b)=>a+b.clv.clv,0)/cl.length:null,beatClose:cl.length?cl.filter(b=>b.clv.clv>0).length/cl.length:null,
-    movedN:mv.length,movedOurWay:mv.length?mv.filter(b=>b.clv.points>0).length/mv.length:null,maxDrawdown:dd,curve};
+    closeN:vb.length,closeMissing:bets.filter(b=>!b.close?.verified&&!(b.settle===null&&new Date(b.ko)>Date.now())).length,movedN:mv.length,movedOurWay:mv.length?mv.filter(b=>b.clv.points>0).length/mv.length:null,maxDrawdown:dd,curve};
 }
 /* exact DraftKings close for game lines from ESPN's post-game record (derive.js market = DraftKings close in 2025-26) */
 function espnClose(p,recs){
@@ -90,7 +90,7 @@ function espnClose(p,recs){
   if(p.market==='TOT'&&m.ou!=null)return p.kind==='under'?{point:m.ou,price:m.underPx,otherPrice:m.overPx}:{point:m.ou,price:m.overPx,otherPrice:m.underPx};
   return null;
 }
-function compute({ledgerDir,recs,oddsRows,slate,games,active}){
+function compute({ledgerDir,recs,oddsRows,closes,slate,games,active}){
   let preds=fs.existsSync(ledgerDir||'')?fs.readdirSync(ledgerDir).filter(f=>/^predictions-\d{4}\.jsonl$/.test(f)).flatMap(f=>readJsonl(path.join(ledgerDir,f))):[];
   const parlays=fs.existsSync(ledgerDir||'')?fs.readdirSync(ledgerDir).filter(f=>/^parlays-\d{4}\.jsonl$/.test(f)).flatMap(f=>readJsonl(path.join(ledgerDir,f))):[];
   // closing quote index: last pre-kickoff row per (gid, book, market, player, selection)
@@ -106,7 +106,11 @@ function compute({ledgerDir,recs,oddsRows,slate,games,active}){
   for(const p of preds){if(p.price==null)continue;const k=[p.gid,p.market,p.stat,['ML','SPR','TOT'].includes(p.market)?'':(p.pid||p.team||'')].join('|');if(p.ts!==firstTs.get(k))continue;const e=pickOf.get(k);if(!e||p.p>e.p)pickOf.set(k,p)}
   const singles=[];
   for(const p of [...pickOf.values()].sort((a,b)=>a.ts<b.ts?-1:1)){
-    const spec=quoteSpec(p,games), close=(['ML','SPR','TOT'].includes(p.market)&&espnClose(p,recs))||closingFor(p,spec,closeIdx);
+    // a close counts only if it really is one: ESPN's post-game DraftKings close for game lines, or a game whose
+    // Odds API closing snapshot was fetched after this bet was recorded (otherwise the 'close' is just the bet's own price)
+    const spec=quoteSpec(p,games);
+    const ec=['ML','SPR','TOT'].includes(p.market)?espnClose(p,recs):null, ct=closes?.get(p.gid);
+    const close=ec?{...ec,verified:true}:(()=>{const c=closingFor(p,spec,closeIdx);return c?{...c,verified:!!(ct&&ct>p.ts)}:null})();
     // raw model vs market-adjusted probability for the same bet (game lines store the blend in p and the model in pRaw)
     const raw=['ML','SPR','TOT'].includes(p.market)?(p.pRaw??p.p):p.p, dec=Odds.americanToDecimal(p.price);
     const adj=p.fairMarket!=null?W_ADJ*raw+(1-W_ADJ)*p.fairMarket:null;
@@ -128,7 +132,7 @@ function compute({ledgerDir,recs,oddsRows,slate,games,active}){
   const byMarket=[...new Set(singles.map(b=>b.mlabel))].map(m=>summarize(m,singles.filter(b=>b.mlabel===m))).sort((a,b)=>b.bets-a.bets);
   const recent=[...singles,...pars.map(x=>({...x,label:`${x.size}-leg ${x.set==='td'?'TD':'yards'} parlay`,mlabel:'Parlay'}))]
     .filter(b=>b.settle).sort((a,b)=>new Date(b.ko)-new Date(a.ko)).slice(0,14)
-    .map(b=>({label:b.label,mlabel:b.mlabel,price:b.price,p:b.p,result:b.settle.result,actual:b.settle.actual??null,pnl:b.settle.pnl,ko:b.ko,clv:b.clv&&!b.clv.moved?b.clv.clv:null,book:b.book||null}));
+    .map(b=>({label:b.label,mlabel:b.mlabel,price:b.price,p:b.p,result:b.settle.result,actual:b.settle.actual??null,pnl:b.settle.pnl,ko:b.ko,clv:b.close?.verified&&b.clv&&!b.clv.moved?b.clv.clv:null,book:b.book||null}));
   const upcoming=(slate||[]).filter(g=>g&&new Date(g.date)>Date.now()).sort((a,b)=>new Date(a.date)-new Date(b.date));
   const movement=OH.movement(oddsRows||[],upcoming.slice(0,8));
   const nextProps=upcoming.length?OH.propCompare(oddsRows||[],upcoming[0].id).map(x=>({...x,gap:Math.abs(Odds.americanToDecimal(x.dk)-Odds.americanToDecimal(x.fd))})).sort((a,b)=>b.gap-a.gap).slice(0,8):[];

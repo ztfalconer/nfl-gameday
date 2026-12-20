@@ -2,6 +2,9 @@ name: Update stats & bets data
 on:
   schedule:
     - cron: '17 */2 * * *'   # every 2 hours
+    - cron: '5 16 * * *'     # before 1 pm ET kickoffs (closing odds)
+    - cron: '20 19 * * *'    # before late-afternoon kickoffs
+    - cron: '15 23 * * *'    # before night games
   workflow_dispatch:
   push:
     branches: [main]

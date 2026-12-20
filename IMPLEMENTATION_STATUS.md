@@ -141,3 +141,8 @@ No betting ROI is reported: historical prices are intermittent and their timing 
 - Main simulated portfolio = bets with positive EV after market adjustment (35% model / 65% no-vig), two-sided lines only; anytime TDs at +500 or longer never in it. Raw-model, every-pick and TD rows remain as comparisons.
 - Passing probabilities: Platt recalibration fitted on 2021-24 production-population milestones (a=0.073, b=1.026), kept because it also improved the 2025-26 holdout (Brier 0.2130 -> 0.2121, ECE 0.035 -> 0.028). Displayed passing legs on the holdout: 65.4% shown, 71.3% hit (was 65.2% / 73.4%).
 - Correction to the +EV note: low anytime-TD probabilities are calibrated in the backtest (holdout 0-10% band: 7.2% predicted, 7.4% actual); long-shot TD "+EV" is more likely the books' one-sided margin than model error.
+
+## Closing-line fix (2026-12-20, model untouched)
+- Scheduled data runs were arriving ~6h apart instead of every 2h, so most games got no closing snapshot (1 of 14 props games). Added pre-kickoff runs at 16:05, 19:20, 23:15 UTC; closing window 2.5h.
+- Fetched closes are now recorded durably (ledger odds/closes-<season>.jsonl).
+- CLV / beat-close / moved-our-way count only bets with a real close (ESPN post-game DraftKings close for game lines, or an Odds API closing snapshot taken after the bet). Before, a bet with no later quote was compared to its own price minus vig and always scored negative. Tracker shows "n of N with a real close".

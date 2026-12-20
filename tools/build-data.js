@@ -107,7 +107,7 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
   let oddsEvents=[];
   // credit budget (free plan 500/month; 5 player markets x 1 region = 5 credits per game): one fetch per game, inside 24h of kickoff, stop below 30 left
   const PROP_WINDOW=24*3600e3, CREDIT_FLOOR=30;
-  const CLOSE_WINDOW=3*3600e3, nowISO=new Date().toISOString(), oddsRows=[];
+  const CLOSE_WINDOW=2.5*3600e3, nowISO=new Date().toISOString(), oddsRows=[];
   const needProps=upcoming.filter(ev=>{const dt=new Date(ev.date)-Date.now();return dt>0&&dt<=PROP_WINDOW&&!cache.props[ev.id]});
   const lowCredits=cache.oddsRemaining!=null&&+cache.oddsRemaining<CREDIT_FLOOR;
   // credit priority: (1) closing snapshot for every game already carrying portfolio bets (inside 3h of kickoff),
@@ -127,6 +127,7 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
   if(!key)note(ESPN_ONLY?'ESPN-only mode: player legs are statistical milestones':'no ODDS_API_KEY: player legs are statistical milestones');
   status.oddsRemaining=cache.oddsRemaining??null;
 
+  const closesTaken=[];
   const slate=await pool(upcoming,4,async ev=>{
     const c=ev.competitions[0];
     const H=c.competitors.find(x=>x.homeAway==='home').team, A=c.competitors.find(x=>x.homeAway==='away').team;
@@ -151,7 +152,7 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
           {const rem=r.headers.get('x-requests-remaining');if(rem!=null){cache.oddsRemaining=rem;status.oddsRemaining=rem}}
           props=flattenProps(r.json);
           oddsRows.push(...OH.propRows(ev.id,ev.date,r.json,nowISO));
-          if(closeIds.has(ev.id)){cache.props[ev.id]={...cache.props[ev.id],props,closeAt:now};note(`closing props ${gm.away}@${gm.home}`)}
+          if(closeIds.has(ev.id)){cache.props[ev.id]={...cache.props[ev.id],props,closeAt:now};note(`closing props ${gm.away}@${gm.home}`);closesTaken.push({gid:ev.id,ts:nowISO,ko:ev.date})}
           else cache.props[ev.id]={at:now,props};
         }catch(e){warn('props '+gm.away+'@'+gm.home+': '+e.message)}
       }
@@ -239,11 +240,14 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
   const fresh=OH.changed(oddsRows,cache.oddsLast);
   {const live=new Set(slate.filter(Boolean).map(g=>g.id));for(const k of Object.keys(cache.oddsLast))if(!live.has(k.split('|')[0]))delete cache.oddsLast[k]}
   if(process.env.LEDGER_DIR&&fresh.length){try{OH.append(process.env.LEDGER_DIR,year,fresh);note(`odds archive: ${fresh.length} new quotes`)}catch(e){warn('odds archive: '+e.message)}}
+  // closes fetched before markers existed (still in the cache) are recorded once
+  if(process.env.LEDGER_DIR){const have=OH.loadCloses(process.env.LEDGER_DIR);for(const [id,v] of Object.entries(cache.props))if(v.closeAt&&!have.has(id)&&!closesTaken.some(c=>c.gid===id))closesTaken.push({gid:id,ts:new Date(v.closeAt).toISOString()})}
+  if(process.env.LEDGER_DIR&&closesTaken.length){try{OH.appendCloses(process.env.LEDGER_DIR,year,closesTaken)}catch(e){warn('close markers: '+e.message)}}
   // ---- simulated $100-per-bet portfolio, graded from the box scores
   let tracker=null;
   try{
     const games={};for(const r of HIST?.recs||[])if(r.home)games[r.gid]={home:r.abbr,away:r.opp};for(const g of slate)if(g)games[g.id]={home:g.home,away:g.away};
-    tracker=Portfolio.compute({ledgerDir:process.env.LEDGER_DIR,recs:HIST?.recs||[],oddsRows:OH.load(process.env.LEDGER_DIR),slate:slate.filter(Boolean),games,active});
+    tracker=Portfolio.compute({ledgerDir:process.env.LEDGER_DIR,recs:HIST?.recs||[],oddsRows:OH.load(process.env.LEDGER_DIR),closes:OH.loadCloses(process.env.LEDGER_DIR),slate:slate.filter(Boolean),games,active});
     note(`portfolio: ${tracker.counts.pricedBets} priced bets, ${tracker.strategies[0].settled} settled`);
   }catch(e){warn('portfolio: '+e.message)}
   for(const g of slate)if(g){delete g._inj;delete g.legs;delete g.v1legs}

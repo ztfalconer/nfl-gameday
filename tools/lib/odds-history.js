@@ -62,6 +62,16 @@ function append(dir,season,rows){
   if(!rows.length)return;const d=path.join(dir,'odds');fs.mkdirSync(d,{recursive:true});
   fs.appendFileSync(path.join(d,`odds-${season}.jsonl`),rows.map(r=>JSON.stringify(r)).join('\n')+'\n');
 }
+/* closing-snapshot markers: one line per game whose Odds API closing snapshot was actually fetched */
+function appendCloses(dir,season,list){
+  if(!list.length)return;const d=path.join(dir,'odds');fs.mkdirSync(d,{recursive:true});
+  fs.appendFileSync(path.join(d,`closes-${season}.jsonl`),list.map(r=>JSON.stringify(r)).join('\n')+'\n');
+}
+function loadCloses(dir){
+  const d=path.join(dir||'','odds'),m=new Map();if(!dir||!fs.existsSync(d))return m;
+  for(const f of fs.readdirSync(d).filter(f=>/^closes-\d{4}\.jsonl$/.test(f)))for(const r of readJsonl(path.join(d,f)))if(!m.has(r.gid)||r.ts>m.get(r.gid))m.set(r.gid,r.ts);
+  return m;
+}
 /* first and last pre-kickoff quote per side: opening (as first seen) and closing */
 function openClose(rows){
   const m=new Map();
@@ -95,4 +105,4 @@ function propCompare(rows,gid){
     if(/draftkings/i.test(r.book))e.dk=r.price;if(/fanduel/i.test(r.book))e.fd=r.price;by.set(k,e)}
   return [...by.values()].filter(x=>x.dk!=null&&x.fd!=null);
 }
-module.exports={bookName,espnRows,propRows,gameLineRows,changed,load,append,openClose,movement,propCompare,normName,quoteKey};
+module.exports={appendCloses,loadCloses,bookName,espnRows,propRows,gameLineRows,changed,load,append,openClose,movement,propCompare,normName,quoteKey};
