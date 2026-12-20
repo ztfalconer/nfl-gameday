@@ -146,3 +146,9 @@ No betting ROI is reported: historical prices are intermittent and their timing 
 - Scheduled data runs were arriving ~6h apart instead of every 2h, so most games got no closing snapshot (1 of 14 props games). Added pre-kickoff runs at 16:05, 19:20, 23:15 UTC; closing window 2.5h.
 - Fetched closes are now recorded durably (ledger odds/closes-<season>.jsonl).
 - CLV / beat-close / moved-our-way count only bets with a real close (ESPN post-game DraftKings close for game lines, or an Odds API closing snapshot taken after the bet). Before, a bet with no later quote was compared to its own price minus vig and always scored negative. Tracker shows "n of N with a real close".
+
+## 2026-12-20 cutover (config v2-2026-12-20a)
+- Tested offline on 2026 weeks 3-14 (tools/td-test.js; 2025 as a check): sportsbook implied team total improves anytime-TD Brier 0.1787 -> 0.1770 (game-clustered 95% CI excludes 0; 2025 also improved). Opponent TD-allowed factor: no gain. TD-role share: worse. Both stay off.
+- Live: TD chances use the implied team total (LIVE_TD in v2-live.js); simulations are centred on the sportsbook spread/total when one exists.
+- Game lines: model totals/spreads were less accurate than the market this season (total MAE 11.1 vs 10.5; spread 9.4 vs 9.0; model right 33 of 67 when 3+ pts off the total). Main portfolio from the cutover = player props only; the pre-cutover main record is kept as its own row.
+- tools/season-review.js replays the live pick logic over a season to date.

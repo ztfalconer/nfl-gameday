@@ -10,8 +10,12 @@ function load(dir){
   const rd=f=>{try{return JSON.parse(fs.readFileSync(path.join(dir,'backtest',f),'utf8'))}catch(e){return null}};
   return {recs,validation:rd('validation.json'),resid:rd('v2-residuals.json')};
 }
+/* 2026-12-20 cutover: touchdown chances use the sportsbook's implied team total (tested on 2026 weeks 3-14 and 2025) */
+const LIVE_TD={implied:1};
+const impliedFor=(gm,isHome)=>{const o=gm?.odds;if(!o||o.homeLine==null||o.ou==null)return null;return isHome?o.ou/2-o.homeLine/2:o.ou/2+o.homeLine/2};
+const centerOf=gm=>{const o=gm?.odds;return o&&o.homeLine!=null&&o.ou!=null?{margin:-o.homeLine,total:o.ou}:null};
 function fitLive(H,season,week){
-  const cfg=H.validation?.v2config||V2.DEFAULT;
+  const cfg={...(H.validation?.v2config||V2.DEFAULT),td:LIVE_TD};
   const fit=V2.fit(H.recs,{season,week,cutoff:Date.now()},cfg);
   if(H.resid?.margin?.length){fit.resid.margin=H.resid.margin;fit.resid.total=H.resid.total}
   return fit;
@@ -40,7 +44,7 @@ function playerLegs(fit,H,gm,team,opp,isHome,injuries,active,props){
   const last2=mine.slice(-2);
   const ids=new Set(last2.flatMap(r=>Object.keys(r.players||{})));
   const inj=new Map((injuries||[]).map(i=>[String(i.id),String(i.status||'')]));
-  const rec={abbr:team,opp,home:isHome,neutral:!!gm.neutral};
+  const rec={abbr:team,opp,home:isHome,neutral:!!gm.neutral,implied:impliedFor(gm,isHome)};
   for(const pid of ids){
     const st=inj.get(pid)||'';
     if(/^(out|doubtful|injured reserve|ir)/i.test(st))continue;           // ESPN designation, not inferred
@@ -190,7 +194,7 @@ function dailyCandidates(fit,H,gm,legs,injuries,Sim,tuples,n){
     const mine=H.recs.filter(r=>r.abbr===team&&r.season===season).sort((a,b)=>new Date(a.date)-new Date(b.date));
     const ids=new Set(mine.slice(-2).flatMap(r=>Object.keys(r.players||{})));
     const inj=new Map((injuries?.[team]||[]).map(i=>[String(i.id),String(i.status||'')]));
-    const rec={abbr:team,opp,home:isHome,neutral:!!gm.neutral};
+    const rec={abbr:team,opp,home:isHome,neutral:!!gm.neutral,implied:impliedFor(gm,isHome)};
     for(const pid of ids){
       const st=inj.get(pid)||''; if(/^(out|doubtful|injured reserve|ir)/i.test(st))continue;
       const p=fit.playerTD(rec,pid); if(p==null||p<0.12)continue;
@@ -203,7 +207,7 @@ function dailyCandidates(fit,H,gm,legs,injuries,Sim,tuples,n){
   for(const l of legs)if(l.v==='v2'&&l.type==='PLY'&&l.pid&&l.rule)yds.push({...l});
   const pids=[...new Set([...td,...yds].map(l=>l.pid))];
   const params=(team,opp,isHome)=>pids.filter(pid=>[...td,...yds].some(l=>l.pid===pid&&l.team===team)).map(pid=>fit.playerParams({abbr:team,opp,home:isHome,neutral:!!gm.neutral},pid)).filter(Boolean);
-  const sim=Sim.simulateGame({fit,gameId:gm.id+':daily',home:gm.home,away:gm.away,neutral:gm.neutral,players:{home:params(gm.home,gm.away,true),away:params(gm.away,gm.home,false)},tuples,n});
+  const sim=Sim.simulateGame({center:centerOf(gm),fit,gameId:gm.id+':daily',home:gm.home,away:gm.away,neutral:gm.neutral,players:{home:params(gm.home,gm.away,true),away:params(gm.away,gm.home,false)},tuples,n});
   if(!sim)return null;
   const vec=l=>{if(!sim.stats[l.pid])return null;const h=new Uint8Array(sim.n);for(let i=0;i<sim.n;i++)h[i]=hitOf(Sim.legValue(sim,l,i,gm.home),l.rule)?1:0;return h};
   const pack=L=>L.map(l=>({leg:l,hits:vec(l)})).filter(x=>x.hits);
@@ -249,4 +253,4 @@ function dailyParlays(gameCands,sizes){
   return out;
 }
 
-module.exports={dailyCandidates,dailyParlays,greedyParlay,bookLeg,load,fitLive,playerLegs,applyTotals,sameGame,detail};
+module.exports={LIVE_TD,impliedFor,dailyCandidates,dailyParlays,greedyParlay,bookLeg,load,fitLive,playerLegs,applyTotals,sameGame,detail};

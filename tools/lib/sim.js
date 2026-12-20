@@ -18,7 +18,7 @@ function binom(rnd,n,p){if(n<=0||p<=0)return 0;if(p>=1)return n;if(n<60){let k=0
 function poisson(rnd,l){if(l<=0)return 0;const L=Math.exp(-l);let k=0,p=1;do{k++;p*=rnd()}while(p>L);return k-1}
 
 /* players: [{pid, carS, tgtS, attS, ypc, cr, ypr, tdC, tdT}] per side; tuples: [[dMargin,dTotal,dPassH,dRushH,dPassA,dRushA],...] */
-function simulateGame({fit,gameId,home,away,neutral,players,tuples,n=25000,ptsPerTD=7.2,seed}){
+function simulateGame({fit,gameId,home,away,neutral,players,tuples,n=25000,ptsPerTD=7.2,seed,center}){
   const rnd=mulberry(seed??seedOf(gameId));
   const g=fit.game({abbr:away,neutral},{abbr:home,neutral}); if(!g)return null;
   const lg=fit.lg, sig=fit.sig;
@@ -28,7 +28,7 @@ function simulateGame({fit,gameId,home,away,neutral,players,tuples,n=25000,ptsPe
   const T=tuples&&tuples.length?tuples:null;
   for(let i=0;i<n;i++){
     const tu=T?T[Math.floor(rnd()*T.length)]:[normal(rnd)*fit.cfg.sdMargin,normal(rnd)*fit.cfg.sdTotal,0,0,0,0];
-    const margin=g.margin+tu[0], total=g.total+tu[1];
+    const margin=(center?.margin??g.margin)+tu[0], total=(center?.total??g.total)+tu[1];  // centre = sportsbook line when given
     const hp=Math.max(0,(total+margin)/2), ap=Math.max(0,(total-margin)/2);
     out.margin[i]=hp-ap;out.total[i]=hp+ap;out.home[i]=hp;out.away[i]=ap;
     for(const [key,s,dP,dR,pts] of [['home',sides.home,tu[2],tu[3],hp],['away',sides.away,tu[4],tu[5],ap]]){

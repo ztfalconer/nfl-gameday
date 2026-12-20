@@ -90,6 +90,7 @@ function espnClose(p,recs){
   if(p.market==='TOT'&&m.ou!=null)return p.kind==='under'?{point:m.ou,price:m.underPx,otherPrice:m.overPx}:{point:m.ou,price:m.overPx,otherPrice:m.underPx};
   return null;
 }
+const NEW=b=>b.config===Ledger.CONFIG_VERSION;
 function compute({ledgerDir,recs,oddsRows,closes,slate,games,active}){
   let preds=fs.existsSync(ledgerDir||'')?fs.readdirSync(ledgerDir).filter(f=>/^predictions-\d{4}\.jsonl$/.test(f)).flatMap(f=>readJsonl(path.join(ledgerDir,f))):[];
   const parlays=fs.existsSync(ledgerDir||'')?fs.readdirSync(ledgerDir).filter(f=>/^parlays-\d{4}\.jsonl$/.test(f)).flatMap(f=>readJsonl(path.join(ledgerDir,f))):[];
@@ -121,7 +122,9 @@ function compute({ledgerDir,recs,oddsRows,closes,slate,games,active}){
   const props=singles.filter(b=>b.market==='PLY'||b.market==='TD'), gameBets=singles.filter(b=>['ML','SPR','TOT'].includes(b.market));
   const strategies=[
     // main portfolio: two-sided markets only (vig removable), +EV after market adjustment; long-shot TDs never in it
-    summarize('Main: +EV after market adjustment',singles.filter(b=>b.evAdj!=null&&b.evAdj>0&&!(b.stat==='td'&&b.price>=500))),
+    // main portfolio from the 2026-12-20 cutover: player props only (the model adds nothing over the book on game lines)
+    summarize('Main from 12/20: props +EV after market adj.',singles.filter(b=>NEW(b)&&b.evAdj!=null&&b.evAdj>0&&!(b.stat==='td'&&b.price>=500)&&!['ML','SPR','TOT'].includes(b.market))),
+    summarize('Main through 12/19 (old model, incl. game lines)',singles.filter(b=>!NEW(b)&&b.evAdj!=null&&b.evAdj>0&&!(b.stat==='td'&&b.price>=500))),
     summarize('Every priced pick (raw model side)',singles),
     summarize('+EV, raw model',singles.filter(b=>b.evRaw>0)),
     summarize('Anytime TD, shorter than +500',singles.filter(b=>b.stat==='td'&&b.price<500)),

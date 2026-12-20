@@ -6,7 +6,7 @@
      node tools/ledger.js settle   <ledger-dir> <history-dir> */
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const Odds=require('../app/src/main/assets/odds.js');
-const CONFIG_VERSION='v2-2026-12-14a'; // V2 dispersion/opponent fixes; book recorded; daily parlays
+const CONFIG_VERSION='v2-2026-12-20a'; // TD chances from the sportsbook implied team total; main portfolio = player props (2026-12-20 cutover)
 
 const keyOf=(l,model)=>[model,l.game,l.type,l.team||'',l.pid||'',l.rule?.stat||'',l.rule?.kind||'',l.rule?.line??''].join('|');
 const idOf=key=>crypto.createHash('sha1').update(key).digest('hex').slice(0,20);

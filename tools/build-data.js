@@ -172,10 +172,10 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
         if(HIST.resid?.tuples?.length&&v2p.length){
           const params=(team,opp,isHome)=>[...new Set(v2p.filter(l=>l.team===team).map(l=>l.pid))].map(pid=>V2fit.playerParams({abbr:team,opp,home:isHome,neutral:gm.neutral},pid)).filter(Boolean);
           const players={home:params(gm.home,gm.away,true),away:params(gm.away,gm.home,false)};
-          const key=JSON.stringify([SIM_N,HIST.validation?.generated,players,gm.odds?.homeLine,gm.odds?.ou]).length+':'+require('crypto').createHash('sha1').update(JSON.stringify([SIM_N,HIST.validation?.generated,players])).digest('hex').slice(0,12);
+          const key=JSON.stringify([SIM_N,HIST.validation?.generated,players,gm.odds?.homeLine,gm.odds?.ou]).length+':'+require('crypto').createHash('sha1').update(JSON.stringify([SIM_N,HIST.validation?.generated,players,Live.LIVE_TD,gm.odds?.homeLine,gm.odds?.ou])).digest('hex').slice(0,12);
           cache.sims=cache.sims||{};
           let sg=cache.sims[gm.id]&&cache.sims[gm.id].key===key?cache.sims[gm.id].sg:undefined;
-          if(sg===undefined||!cache.sims[gm.id].details){const t0=Date.now();const sim=Sim.simulateGame({fit:V2fit,gameId:gm.id,home:gm.home,away:gm.away,neutral:gm.neutral,players,tuples:HIST.resid.tuples,n:SIM_N});
+          if(sg===undefined||!cache.sims[gm.id].details){const t0=Date.now();const sim=Sim.simulateGame({center:Live.LIVE_TD?.implied&&gm.odds?.homeLine!=null&&gm.odds?.ou!=null?{margin:-gm.odds.homeLine,total:gm.odds.ou}:null,fit:V2fit,gameId:gm.id,home:gm.home,away:gm.away,neutral:gm.neutral,players,tuples:HIST.resid.tuples,n:SIM_N});
             sg=sim?Live.sameGame(Sim,sim,gm,gm.legs,{fav:FAV}):null;
             // detail (why + scenarios) for every V2 yardage/reception leg of this game
             const details={};if(sim)for(const l of gm.legs.filter(l=>l.v==='v2'&&l.type==='PLY')){try{const d=Live.detail(V2fit,sim,gm,l);if(d)details[l.pid+'|'+l.rule.stat+'|'+l.rule.line]=d}catch(e){}}
