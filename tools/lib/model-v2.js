@@ -94,6 +94,10 @@ function fit(prior,ctx,cfg){
   const lgYpa=lgT.ypa;
   for(const t of teams){let c=0,y=0,g=0,gy=0;for(const r of reg)if(r.opp===t&&r.t){const w=wOf(r);c+=w*(r.t.rushAtt||0);y+=w*(r.t.rushYds||0);g+=w*(r.t.passAtt||0);gy+=w*(r.t.passYds||0)}
     oppF[t]={rush:((y+150*lgT.ypc)/(c+150))/lgT.ypc,pass:((gy+250*lgYpa)/(g+250))/lgYpa}}
+  // [test] opponent touchdown factors and team TD rates; used only when cfg.td is set (live config does not set it)
+  const tdF={};const lgTD=(()=>{let rt=0,ra=0,pt=0,pa=0;for(const r of recent){if(!r.t)continue;let a=0,b=0;for(const p of Object.values(r.players||{})){a+=p.rush?.td||0;b+=p.rec?.td||0}rt+=a;pt+=b;ra+=r.t.rushAtt||0;pa+=r.t.passAtt||0}return {rush:ra?rt/ra:0.03,rec:pa?pt/pa:0.04}})();
+  if(cfg.td){const K=cfg.td.oppK||400;for(const t of teams){let ra=0,rt=0,pa=0,pt=0;for(const r of reg)if(r.opp===t&&r.t){const w=wOf(r);let a=0,b=0;for(const p of Object.values(r.players||{})){a+=p.rush?.td||0;b+=p.rec?.td||0}ra+=w*(r.t.rushAtt||0);rt+=w*a;pa+=w*(r.t.passAtt||0);pt+=w*b}
+    tdF[t]={rush:((rt+K*lgTD.rush)/(ra+K))/lgTD.rush,rec:((pt+K*lgTD.rec)/(pa+K))/lgTD.rec}}}
   const teamAvgPts={};for(const t of teams){let s=0,w=0;for(const r of reg)if(r.abbr===t&&r.season===ctx.season){s+=r.pf;w++}teamAvgPts[t]=w?s/w:null}
 
   function teamProj(t,o,h,expMargin){
@@ -178,7 +182,18 @@ function fit(prior,ctx,cfg){
     const E=hl*(cfg.effHLmult||3), A=h.all;const car=wsum(A,E,x=>x.p.rush?.car||0),tdc=wsum(A,E,x=>x.p.rush?.td||0),tg=wsum(A,E,x=>x.p.rec?.tgt||0),tdt=wsum(A,E,x=>x.p.rec?.td||0);
     const rC=(tdc+60*lg.tdc)/(car+60), rT=(tdt+40*lg.tdt)/(tg+40);
     const teamPts=rec.home?g.home:g.away, avg=teamAvgPts[rec.abbr]||teamPts;
-    const lam=(vol.rushAtt*cs*rC+vol.passAtt*ts*rT)*Math.max(0.6,Math.min(1.5,teamPts/avg));
+    const T=cfg.td;
+    if(!T)return 1-Math.exp(-(vol.rushAtt*cs*rC+vol.passAtt*ts*rT)*Math.max(0.6,Math.min(1.5,teamPts/avg)));
+    // [test variants] opponent TD factor, TD-role share, sportsbook implied team total
+    let lr=vol.rushAtt*cs*rC, lt=vol.passAtt*ts*rT;
+    if(T.share){const K=T.share, hl2=hl*(cfg.effHLmult||3);
+      const ptR=wsum(S,hl2,x=>x.p.rush?.td||0), ptT=wsum(S,hl2,x=>x.p.rec?.td||0);
+      const tmR=wsum(S,hl2,x=>Object.values(x.r.players||{}).reduce((a,q)=>a+(q.rush?.td||0),0)), tmT=wsum(S,hl2,x=>Object.values(x.r.players||{}).reduce((a,q)=>a+(q.rec?.td||0),0));
+      const shR=(ptR+K*cs)/(tmR+K), shT=(ptT+K*ts)/(tmT+K);
+      lr=vol.rushAtt*lgTD.rush*shR; lt=vol.passAtt*lgTD.rec*shT}
+    if(T.opp){const f=tdF[rec.opp]||{rush:1,rec:1};lr*=f.rush;lt*=f.rec}
+    const tp=T.implied&&rec.implied!=null?rec.implied:teamPts;
+    const lam=(lr+lt)*Math.max(0.5,Math.min(1.8,tp/avg));
     return 1-Math.exp(-lam);
   }
   /* parameters the joint simulator needs, computed exactly as in player()/playerTD() */
