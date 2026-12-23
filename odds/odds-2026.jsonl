@@ -6709,3 +6709,16 @@
 {"ts":"2026-12-23T02:28:13.938Z","gid":"401873155","ko":"2026-12-29T01:15Z","src":"oddsapi","book":"FanDuel","mkt":"spread","sel":"away","point":5.5,"price":-105}
 {"ts":"2026-12-23T02:28:13.938Z","gid":"401873155","ko":"2026-12-29T01:15Z","src":"oddsapi","book":"FanDuel","mkt":"total","sel":"over","point":49.5,"price":-115}
 {"ts":"2026-12-23T02:28:13.938Z","gid":"401873155","ko":"2026-12-29T01:15Z","src":"oddsapi","book":"FanDuel","mkt":"total","sel":"under","point":49.5,"price":-105}
+{"ts":"2026-12-23T03:20:42.989Z","gid":"401873141","ko":"2026-12-25T18:00Z","src":"espn","book":"DraftKings","mkt":"total","sel":"over","point":48.5,"price":-104}
+{"ts":"2026-12-23T03:20:42.989Z","gid":"401873141","ko":"2026-12-25T18:00Z","src":"espn","book":"DraftKings","mkt":"total","sel":"under","point":48.5,"price":-115}
+{"ts":"2026-12-23T03:20:42.989Z","gid":"401873141","ko":"2026-12-25T18:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":-183}
+{"ts":"2026-12-23T03:20:42.989Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":151}
+{"ts":"2026-12-23T03:20:42.989Z","gid":"401873146","ko":"2026-12-27T18:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":126}
+{"ts":"2026-12-23T03:20:42.989Z","gid":"401873146","ko":"2026-12-27T18:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"away","point":null,"price":-149}
+{"ts":"2026-12-23T03:20:42.989Z","gid":"401873147","ko":"2026-12-27T01:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":-320}
+{"ts":"2026-12-23T03:20:42.989Z","gid":"401873144","ko":"2026-12-27T18:00Z","src":"espn","book":"DraftKings","mkt":"spread","sel":"home","point":3,"price":-112}
+{"ts":"2026-12-23T03:20:42.989Z","gid":"401873144","ko":"2026-12-27T18:00Z","src":"espn","book":"DraftKings","mkt":"spread","sel":"away","point":-3,"price":-107}
+{"ts":"2026-12-23T03:20:42.989Z","gid":"401873144","ko":"2026-12-27T18:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":127}
+{"ts":"2026-12-23T03:20:42.989Z","gid":"401873144","ko":"2026-12-27T18:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"away","point":null,"price":-150}
+{"ts":"2026-12-23T03:20:42.989Z","gid":"401873150","ko":"2026-12-27T18:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":166}
+{"ts":"2026-12-23T03:20:42.989Z","gid":"401873150","ko":"2026-12-27T18:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"away","point":null,"price":-198}
