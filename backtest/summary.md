@@ -1,6 +1,6 @@
 # Walk-forward backtest
 
-Generated 2026-12-23T14:28:13.588Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; tuning < 2025 <= holdout. Weeks 3+ of the regular season. Lower is better for every column.
+Generated 2026-12-23T23:36:37.379Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; tuning < 2025 <= holdout. Weeks 3+ of the regular season. Lower is better for every column.
 
 ## tuning
 
@@ -157,15 +157,15 @@ Generated 2026-12-23T14:28:13.588Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; 
 | passYds | sim | 96 | – | – | 0.1900 | 0.5505 | 0.109 |
 | passYds:value | baseline | 31 | 74.75 | 84.98 | – | – | – |
 | passYds:value | v2 | 31 | 66.25 | 77.50 | – | – | – |
-| pop:anytimeTD | v2 | 311 | – | – | 0.1609 | 0.4935 | 0.024 |
-| pop:passYds | baseline | 90 | – | – | 0.2389 | 0.6774 | 0.170 |
-| pop:passYds | v2 | 90 | – | – | 0.2029 | 0.5897 | 0.089 |
+| pop:anytimeTD | v2 | 310 | – | – | 0.1592 | 0.4892 | 0.022 |
+| pop:passYds | baseline | 87 | – | – | 0.2394 | 0.6786 | 0.174 |
+| pop:passYds | v2 | 87 | – | – | 0.2047 | 0.5948 | 0.088 |
 | pop:rec | baseline | 783 | – | – | 0.1242 | 0.4002 | 0.068 |
 | pop:rec | v2 | 783 | – | – | 0.1104 | 0.3415 | 0.014 |
 | pop:recYds | baseline | 783 | – | – | 0.1159 | 0.3815 | 0.072 |
 | pop:recYds | v2 | 783 | – | – | 0.1063 | 0.3340 | 0.026 |
-| pop:rushYds | baseline | 420 | – | – | 0.0948 | 0.3344 | 0.100 |
-| pop:rushYds | v2 | 420 | – | – | 0.0771 | 0.2525 | 0.032 |
+| pop:rushYds | baseline | 417 | – | – | 0.0951 | 0.3348 | 0.099 |
+| pop:rushYds | v2 | 417 | – | – | 0.0776 | 0.2538 | 0.033 |
 | rec | baseline | 693 | – | – | 0.1371 | 0.4309 | 0.050 |
 | rec | v1 | 693 | – | – | 0.2053 | 0.6029 | 0.227 |
 | rec | v2 | 693 | – | – | 0.1255 | 0.3852 | 0.018 |
@@ -185,7 +185,7 @@ Generated 2026-12-23T14:28:13.588Z. Seasons 2021, 2022, 2023, 2024, 2025, 2026; 
 | rushYds:value | baseline | 109 | 16.90 | 23.04 | – | – | – |
 | rushYds:value | v2 | 109 | 17.00 | 22.19 | – | – | – |
 | shown:anytimeTD | v2 | 68 | – | – | 0.2412 | 0.6759 | 0.039 |
-| shown:passYds | v2 | 23 | – | – | 0.2031 | 0.5975 | 0.094 |
+| shown:passYds | v2 | 22 | – | – | 0.2058 | 0.6030 | 0.081 |
 | shown:rec | v2 | 130 | – | – | 0.1948 | 0.5762 | 0.028 |
 | shown:recYds | v2 | 94 | – | – | 0.2245 | 0.6405 | 0.054 |
 | shown:rushYds | v2 | 45 | – | – | 0.2076 | 0.6051 | 0.037 |
