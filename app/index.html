@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>The Falcons Nest Sportsbook</title>
+<style>
+:root{
+  --bg:#05070c; --panel:#0c1119; --panel2:#111826; --line:#1d2636;
+  --txt:#e9eef6; --dim:#8794a8; --mute:#56627a;
+  --live:#ff3b3b; --gold:#ffc93c; --green:#2fd27a; --red:#ff5a5a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;cursor:none}
+body{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color:var(--txt)}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:radial-gradient(1200px 600px at 20% -10%,#14203a 0%,var(--bg) 60%);padding:22px 28px 0;display:grid;grid-template-rows:64px 1fr 86px;gap:14px}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+header{position:relative;display:flex;align-items:center;gap:22px;border-bottom:2px solid var(--line);padding-bottom:12px}
+.brand{font-size:40px;font-weight:800;letter-spacing:2px}
+.brand b{color:var(--gold)}
+.week{font-size:26px;color:var(--dim);font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.counts{margin-left:auto;display:flex;gap:20px;font-size:24px;color:var(--dim);font-weight:600}
+.counts span b{color:var(--txt);font-size:28px;margin-right:6px}
+.counts .lv b{color:var(--live)}
+.clock{font-size:34px;font-weight:700;min-width:170px;text-align:right}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--live);margin-right:8px;animation:pulse 1.4s infinite;vertical-align:2px}
+@keyframes pulse{50%{opacity:.25}}
+
+main{display:grid;grid-template-columns:1150px 1fr;gap:20px;min-height:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ph{font-size:20px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);font-weight:700;padding:12px 18px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+
+/* featured */
+#feat{display:grid;grid-template-rows:auto auto 1fr;grid-template-columns:minmax(0,1fr);min-height:0}
+.score{display:grid;grid-template-columns:minmax(0,1fr) 230px minmax(0,1fr);align-items:center;padding:20px 26px 14px;position:relative}
+.tm{display:flex;align-items:center;gap:16px;min-width:0}
+.tm>div:not(.pts){min-width:0;flex:1}
+.tm.home{flex-direction:row-reverse;text-align:right}
+.tm img{width:100px;height:100px;flex:none;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.tm .nm{font-size:40px;font-weight:800;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm .rec{font-size:22px;color:var(--dim);margin-top:6px}
+.tm .pts{font-size:104px;font-weight:800;line-height:.9;flex:none}
+.tm.lose .pts{color:var(--mute)}
+.tm .pos{display:inline-block;width:0;height:0;border:11px solid transparent;border-left:16px solid var(--gold);margin:0 4px;vertical-align:6px}
+.tm.home .pos{border-left:none;border-right:16px solid var(--gold);border-left:11px solid transparent;border-left-width:0;border-right-width:16px}
+.mid{text-align:center}
+.mid .st{font-size:34px;font-weight:800}
+.mid .st.live{color:var(--live)}
+.mid .sub{font-size:22px;color:var(--dim);margin-top:6px}
+.mid .net{font-size:18px;color:var(--mute);margin-top:6px;letter-spacing:1px}
+.pin{position:absolute;top:10px;right:16px;font-size:16px;color:var(--gold);letter-spacing:2px;display:none}
+.pin.on{display:block}
+
+.sit{padding:0 26px 16px}
+.dd{display:flex;justify-content:space-between;align-items:baseline;font-size:26px;font-weight:700;margin-bottom:10px}
+.dd .rz{color:var(--red);font-size:20px;letter-spacing:2px;margin-left:12px}
+.dd .lp{font-size:20px;color:var(--dim);font-weight:400;max-width:720px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field{position:relative;height:34px;border-radius:6px;background:repeating-linear-gradient(90deg,#1b5e33 0 9.09%,#1f6a3a 9.09% 18.18%);overflow:hidden}
+.field .ez{position:absolute;top:0;bottom:0;width:9.09%}
+.field .ball{position:absolute;top:5px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.field .fd{position:absolute;top:0;bottom:0;width:3px;background:#ffd400}
+.wp{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:20px;color:var(--dim)}
+.wp .bar{flex:1;height:14px;border-radius:7px;overflow:hidden;display:flex;background:var(--line)}
+.wp .bar i{display:block;height:100%}
+
+.box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border-top:1px solid var(--line);min-height:0}
+.stats{padding:12px 22px;border-right:1px solid var(--line)}
+.srow{display:grid;grid-template-columns:90px 1fr 90px;align-items:center;font-size:25px;height:52px}
+.srow .l{text-align:center;color:var(--dim);font-size:19px;letter-spacing:1px;text-transform:uppercase}
+.srow .a{font-weight:700}
+.srow .h{font-weight:700;text-align:right}
+.srow .lbl{position:relative}
+.srow .bars{display:flex;height:6px;margin-top:4px;gap:4px}
+.srow .bars i{display:block;height:100%;border-radius:3px}
+.leaders{padding:12px 22px}
+.ld{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:center;height:136px;border-bottom:1px solid var(--line)}
+.ld:last-child{border-bottom:none}
+.ld .cat{font-size:18px;color:var(--dim);letter-spacing:2px;text-transform:uppercase}
+.ld .who{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ld .p{font-size:24px;font-weight:700;min-width:0;overflow:hidden}
+.ld .p .nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld .p small{display:block;font-size:19px;font-weight:400;color:var(--dim);margin-top:4px;line-height:1.25}
+
+/* games grid */
+#games{display:grid;grid-template-rows:auto 1fr;min-height:0}
+#grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:10px;padding:12px;min-height:0}
+.g{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:grid;grid-template-rows:1fr 1fr auto;gap:2px;position:relative;min-height:0}
+.g.sel{outline:3px solid var(--gold);outline-offset:-1px}
+.g.live{border-color:#4a1c22}
+.g .r{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;font-size:24px;font-weight:700;line-height:1}
+.g .r img{width:30px;height:30px;object-fit:contain}
+.g .r.lose{color:var(--mute)}
+.g .r .s{font-size:27px}
+.g .r .ps{color:var(--gold);font-size:16px;margin-left:6px}
+.g .st{font-size:17px;color:var(--dim);display:flex;justify-content:space-between;letter-spacing:.5px}
+.g.live .st .t{color:var(--live);font-weight:700}
+.g .rzt{color:var(--red);font-weight:700}
+.g.empty{visibility:hidden}
+
+/* crawl */
+footer{border-top:2px solid var(--line);display:flex;align-items:center;overflow:hidden;font-size:24px;white-space:nowrap}
+footer .tag{background:var(--live);color:#fff;font-weight:800;padding:6px 14px;letter-spacing:2px;margin-right:16px;flex:none;border-radius:4px}
+#crawl{display:inline-block;padding-left:100%;animation:crawl linear infinite}
+#crawl span{margin-right:70px}
+#crawl b{color:var(--gold)}
+@keyframes crawl{to{transform:translateX(-100%)}}
+.wrap{overflow:hidden;flex:1}
+#err{position:absolute;right:28px;top:90px;background:#3a2a00;color:var(--gold);padding:6px 14px;border-radius:6px;font-size:18px;display:none}
+.none{display:flex;align-items:center;justify-content:center;height:100%;color:var(--dim);font-size:30px}
+
+
+.nm .ab{display:none}
+.tm .rec{white-space:nowrap}
+body.bx .nm .full{display:none}
+body.bx .nm .ab{display:inline}
+/* box-score mode: featured column narrows, right side shows player stats */
+body.bx main{grid-template-columns:780px 1fr}
+body.bx #games{display:none}
+#lbox{display:none;grid-template-rows:auto 1fr;min-height:0}
+body.bx #lbox{display:grid}
+body.bx .leaders{display:none}
+body.bx .box{grid-template-columns:minmax(0,1fr)}
+body.bx .stats{border-right:none}
+body.bx .score{grid-template-columns:minmax(0,1fr) 168px minmax(0,1fr);padding:16px 14px 12px}
+body.bx .tm{gap:9px}
+body.bx .tm .pos{border-width:9px;border-left-width:12px}
+body.bx .tm.home .pos{border-left-width:0;border-right-width:12px}
+body.bx .tm .pts{font-size:80px}
+body.bx .tm img{width:72px;height:72px}
+body.bx .tm .nm{font-size:30px}
+body.bx .tm .rec{font-size:19px}
+body.bx .tm .pts{font-size:84px}
+body.bx .mid .st{font-size:28px}
+body.bx .sit{padding:0 18px 14px}
+body.bx .dd{font-size:23px}
+body.bx .dd .lp{max-width:430px;font-size:18px}
+body.bx .srow{height:58px;font-size:27px}
+.bxcols{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:10px 16px;min-height:0}
+.bxcol{display:flex;flex-direction:column;gap:18px;min-width:0}
+.bt{width:100%;border-collapse:collapse;font-size:25px}
+.bt caption{text-align:left;font-size:20px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:800;padding:2px 0 4px}
+.bt th{font-size:16px;color:var(--mute);font-weight:700;text-align:right;padding:2px 4px;letter-spacing:1px;border-bottom:1px solid var(--line)}
+.bt th:first-child{text-align:left}
+.bt td{text-align:right;padding:6px 5px;font-variant-numeric:tabular-nums;border-bottom:1px solid #151d2b;white-space:nowrap}
+.bt td:first-child{text-align:left;font-weight:700;max-width:205px;overflow:hidden;text-overflow:ellipsis}
+.bt td.td{color:var(--gold);font-weight:800}
+.bt td .jn{color:var(--mute);font-weight:400;font-size:16px;margin-right:6px}
+.bt tr.tot td{color:var(--dim);font-weight:700;border-bottom:none}
+.ph .hint{color:var(--mute);letter-spacing:1px}
+.ph img{width:26px;height:26px;vertical-align:-6px;margin-right:8px}
+
+footer{padding:8px 0 10px}
+#swrap{overflow:hidden;height:100%;position:relative}
+#strip{display:flex;gap:8px;height:100%;transition:transform .35s ease}
+.ch{flex:none;width:200px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:5px 11px;display:grid;grid-template-rows:1fr 1fr;align-content:center}
+.ch .l1{display:flex;justify-content:space-between;font-size:22px;font-weight:700;white-space:nowrap}
+.ch .l1 .lose{color:var(--mute)}
+.ch .l2{display:flex;justify-content:space-between;font-size:16px;color:var(--dim);white-space:nowrap}
+.ch.live{border-color:#4a1c22}.ch.live .l2 .t{color:var(--live);font-weight:700}
+.ch.feat{background:#1a2438;border-color:#2f3d58}
+.ch.foc{outline:3px solid var(--gold);outline-offset:-2px;background:#232f47}
+.ch .rz{color:var(--red);font-weight:700}
+.week,.counts span,.clock{white-space:nowrap;flex:none}
+.counts{flex:none!important}
+.upd{flex:1;min-width:0;overflow:hidden;margin-left:6px;padding-left:22px;border-left:2px solid var(--line);line-height:1.25;white-space:nowrap}
+.upd .cur{font-size:18px;color:var(--mute);letter-spacing:1px}
+.upd.new .t{font-size:18px;color:var(--gold);font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.upd.new .u{font-size:19px;color:var(--txt);font-weight:700;letter-spacing:.3px}
+header .logo{height:64px;width:384px;image-rendering:pixelated;flex:none}
+
+/* season screen */
+#season{display:none;grid-column:1/-1;grid-template-columns:640px 1fr;gap:20px;min-height:0}
+body.season #season{display:grid}
+body.season main>section:not(#season){display:none}
+body.season main{grid-template-columns:1fr}
+#season>.none{grid-column:1/-1}
+.sl,.sr{min-height:0;overflow:hidden}
+.recs{display:flex;justify-content:space-around;padding:14px 10px 6px;text-align:center}
+.recs b{display:block;font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+.recs.sm b{font-size:28px}
+.recs small{font-size:15px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase}
+.tt{width:calc(100% - 36px);margin:10px 18px 12px;border-collapse:collapse;font-size:23px}
+.tt th{font-size:15px;color:var(--mute);letter-spacing:1.5px;text-transform:uppercase;text-align:right;padding:4px 6px;border-bottom:1px solid var(--line)}
+.tt th:first-child,.tt td:first-child{text-align:left;color:var(--dim)}
+.tt td{text-align:right;padding:5px 6px;font-variant-numeric:tabular-nums;border-bottom:1px solid #151d2b}
+.gd{color:var(--green)!important}.bd{color:var(--red)!important}
+.gms{display:flex;gap:6px;padding:10px 14px}
+.gm{flex:1;display:flex;flex-direction:column;align-items:center;background:var(--panel2);border-radius:8px;padding:6px 0;font-variant-numeric:tabular-nums}
+.gm i{font-style:normal;font-weight:800;font-size:22px}
+.gm.w i{color:var(--green)}.gm.l i{color:var(--red)}
+.gm small{font-size:15px;color:var(--dim);line-height:1.35}
+.sr{padding:6px 16px 10px;display:flex;flex-direction:column;gap:10px}
+.st{width:100%;border-collapse:collapse;font-size:23px}
+.st caption{text-align:left;font-size:19px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:800;padding:6px 0 2px}
+.st caption span{float:right;font-size:14px;color:var(--mute);letter-spacing:1px;font-weight:700;margin-right:4px}
+.st th{font-size:14px;color:var(--mute);font-weight:700;text-align:right;padding:2px 6px;letter-spacing:1px;border-bottom:1px solid var(--line);white-space:nowrap}
+.st td{text-align:right;padding:4px 6px;font-variant-numeric:tabular-nums;border-bottom:1px solid #151d2b;white-space:nowrap}
+.st td.b{font-weight:800}
+.st td.pn{text-align:left;font-weight:700;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.st td.pn .jn{color:var(--mute);font-weight:400;font-size:16px;margin-right:6px}
+.st .lg{width:50px;color:var(--dim);font-size:20px;padding:4px 3px}
+.st th.lg{font-size:13px}
+.st th.lg:first-of-type,.st td.lg:first-of-type{border-left:1px solid var(--line)}
+.st td.lg.up{color:var(--green)}.st td.lg.dn{color:var(--red)}.st td.lg.dnp{color:var(--mute)}
+.one{font-size:21px;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.one span{display:inline-block;width:110px;font-size:16px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:800}
+.one b{font-weight:700}
+.note{margin-top:auto;font-size:15px;color:var(--mute)}
+.ch.sea{background:#2a1430;border-color:#5a2a5e}
+.ch.sea .l1{color:#ffb3e6}
+.ch.sea.on{background:#4a1f52}
+
+.vh{position:absolute;top:8px;left:18px;font-size:16px;color:var(--mute);letter-spacing:1px}
+.ch.pz{background:#14302a;border-color:#2a5e4f}.ch.pz .l1{color:#9ff0cf}.ch.pz.on{background:#1f4a3f}
+.ph img{width:28px;height:28px;vertical-align:-7px;margin-right:8px;object-fit:contain}
+/* matchup page */
+body[data-screen=match] #season{grid-template-columns:600px 590px 1fr}
+.mh{display:grid;grid-template-columns:1fr 50px 1fr;align-items:center;padding:20px 16px 10px;text-align:center}
+.mt img{width:96px;height:96px;object-fit:contain}
+.mt b{display:block;font-size:34px;font-weight:800;margin-top:4px}
+.mt small{font-size:17px;color:var(--dim)}
+.at{font-size:22px;color:var(--mute)}
+.ob,.pj{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 18px}
+.ob>div,.pj>div{background:var(--panel2);border-radius:10px;padding:10px 14px}
+.ob>div:last-child{grid-column:1/-1}.pj>div:first-child{grid-column:1/-1}
+.ob small,.pj small{display:block;font-size:15px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase}
+.ob b,.pj b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.cmp{width:calc(100% - 32px);margin:6px 16px;border-collapse:collapse;font-size:24px;font-variant-numeric:tabular-nums}
+.cmp td{padding:7px 6px;border-bottom:1px solid #151d2b;width:30%}
+.cmp td:first-child{text-align:left}.cmp td:last-child{text-align:right}
+.cmp td.m{width:40%;text-align:center;font-size:17px;color:var(--dim);letter-spacing:1px;text-transform:uppercase}
+.cmp i{font-style:normal;font-size:16px;color:var(--mute);margin:0 4px}
+.mc .ph span:nth-child(2){color:var(--mute)}
+.ml{display:flex;flex-direction:column}
+.legs{display:flex;flex-direction:column;gap:8px;padding:10px 14px}
+.leg{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.leg .lt{display:flex;justify-content:space-between;gap:10px;font-size:22px}
+.leg .lt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.leg .px{font-weight:800;color:var(--gold);flex:none}.leg .px i{font-style:normal;color:var(--mute);font-weight:400;font-size:17px}
+.leg .lw{display:flex;justify-content:space-between;gap:10px;font-size:16px;color:var(--dim);margin-top:3px}
+.leg .lw span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.leg .pe{flex:none;color:var(--txt);font-weight:700}
+.val{margin-left:8px;background:#163a2a;color:var(--green);border-radius:5px;padding:1px 7px;font-size:14px;letter-spacing:1px;text-transform:uppercase}
+.ml .note{margin-top:auto}
+/* parlays page */
+body[data-screen=parlays] #season{grid-template-columns:1fr}
+.pk{display:flex;flex-direction:column;min-height:0}
+.tkl{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tkr{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:hidden}.tkr .panel{min-height:0;overflow:hidden}
+.tkc{width:calc(100% - 36px);height:150px;margin:6px 18px}.tkc polyline{fill:none;stroke-width:3}.tkc .up{stroke:var(--green)}.tkc .dn{stroke:var(--red)}.tkc .z{stroke:var(--line);stroke-dasharray:4 4}
+.tkempty{font-size:18px;color:var(--mute);padding:14px 18px}
+.tkm td{font-size:19px}.tkm b{font-weight:700}.tkm b.mvd{color:var(--gold)}
+.dpg{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:14px;flex:1;min-height:0}
+.dpc{display:flex;flex-direction:column;min-height:0}
+.dprs{flex:1;min-height:0;overflow:hidden;padding:4px 14px;display:flex;flex-direction:column;justify-content:flex-start}
+.dpr{display:flex;align-items:center;gap:10px;font-size:19px;height:27px;border-bottom:1px solid #151d2b}
+.dpr b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.dpt{flex:none;width:46px;font-size:15px;font-weight:800;color:var(--mute);letter-spacing:1px}
+.dpx{flex:none;width:58px;text-align:right;color:var(--gold);font-weight:800;font-size:17px}
+.dpp{flex:none;width:48px;text-align:right;font-weight:800}
+.dpn{font-size:14px;color:var(--mute);align-self:center;max-width:220px;line-height:1.2}
+.pkh{border:none;padding:4px 4px 10px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:16px;flex:1;min-height:0}
+.pcard{display:flex;flex-direction:column;min-height:0}
+.pn2{font-size:24px;font-weight:800;color:var(--gold);padding:12px 16px 2px;display:flex;justify-content:space-between}
+.pn2 span{font-size:16px;color:var(--mute);font-weight:700;letter-spacing:1px}
+.pd{font-size:15px;color:var(--dim);padding:0 16px;line-height:1.3}
+.pcard .legs{padding:8px 12px;gap:6px;flex:1;min-height:0;overflow:hidden}
+.pcard .leg{padding:6px 10px}.pcard .leg .lt{font-size:20px}.pcard .leg .lw{font-size:14px}
+.pf{display:flex;gap:18px;align-items:flex-end;padding:8px 16px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.pf small{display:block;font-size:13px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase}
+.pf b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.val.big{margin-left:auto;font-size:13px;padding:4px 8px}
+.pk .note{padding:8px 4px 0}
+
+/* home menu */
+#home{display:none;position:absolute;left:28px;right:28px;top:96px;bottom:14px;flex-direction:column}
+body.home #home{display:flex}
+body.home main,body.home footer{visibility:hidden}
+.hm-head{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 0 20px}
+.hm-logo{width:768px;height:128px;image-rendering:pixelated}
+.hm-title{font-size:30px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--dim)}
+.hm-tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:22px;flex:1;min-height:0;padding:10px 6px 0}
+body.home header .logo{visibility:hidden}
+.ht{background:var(--panel);border:2px solid var(--line);border-radius:18px;display:flex;flex-direction:column;padding:18px;transition:transform .15s}
+.ht.foc{border-color:var(--gold);background:#1a2438;transform:scale(1.04);box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.hb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0}
+.hb img{width:120px;height:120px;object-fit:contain}
+.hb .big{font-size:64px;font-weight:800;font-variant-numeric:tabular-nums}
+.hb .sm{font-size:19px;color:var(--dim);text-align:center}
+.htt{font-size:34px;font-weight:800;margin-top:10px}
+.hts{font-size:19px;color:var(--dim)}
+.minis{display:flex;flex-direction:column;gap:8px;width:100%}
+.mini{display:grid;grid-template-columns:1fr 1fr;background:var(--panel2);border-radius:8px;padding:6px 10px;font-size:22px;font-weight:700}
+.mini small{grid-column:1/-1;font-size:15px;color:var(--dim);font-weight:400}
+.lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.lgrid img{width:72px;height:72px}
+.vs{display:flex;align-items:center;gap:12px;font-size:26px;color:var(--mute)}.vs img{width:96px;height:96px}
+.hm-teams{display:grid;grid-template-columns:repeat(8,1fr);gap:12px;flex:1;min-height:0}
+/* bet detail, live tracker, performance, methodology (new optional screens; existing screens untouched) */
+.leg.sel{outline:3px solid var(--gold);outline-offset:-1px}
+body[data-screen=detail] #season{grid-template-columns:900px 1fr}
+body[data-screen=live] #season,body[data-screen=perf] #season,body[data-screen=method] #season,body[data-screen=daily] #season{grid-template-columns:1fr}
+body[data-screen=tracker] #season{grid-template-columns:900px 1fr}
+.dl,.dr,.lv2,.pf2,.mt2{display:flex;flex-direction:column;min-height:0}
+.dbig{display:flex;justify-content:space-around;padding:14px 10px 6px;text-align:center}
+.dbig b{display:block;font-size:46px;font-weight:800;font-variant-numeric:tabular-nums}.dbig div:first-child b{color:var(--gold)}
+.dbig small,.rng small,.dsum small{font-size:15px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase}
+.rng{padding:8px 24px 4px}
+.rb{position:relative;height:22px;margin-top:8px;background:var(--line);border-radius:11px}
+.rb .iq{position:absolute;top:0;bottom:0;background:#2a3a58;border-radius:11px}
+.rb .md{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:var(--txt);border-radius:2px}
+.rb .ln{position:absolute;top:-8px;bottom:-8px;width:4px;margin-left:-2px;background:var(--gold);border-radius:2px}
+.rl{display:flex;justify-content:space-between;font-size:17px;color:var(--dim);margin-top:6px}.rl span:nth-child(2){color:var(--gold)}
+.sc{width:calc(100% - 36px);margin:8px 18px;border-collapse:collapse;font-size:22px;font-variant-numeric:tabular-nums}
+.sc th{font-size:15px;color:var(--mute);letter-spacing:1.5px;text-transform:uppercase;text-align:right;padding:4px 6px;border-bottom:1px solid var(--line)}
+.sc th:first-child,.sc td:first-child{text-align:left}.sc td:first-child{color:var(--dim)}
+.sc td{text-align:right;padding:5px 6px;border-bottom:1px solid #151d2b;white-space:nowrap}
+.sc td i{font-style:normal;font-size:14px;color:var(--mute)}
+.sc tr.bs td{color:var(--txt);font-weight:700}.sc tr.mi td:first-child{color:var(--gold)}
+.sc td.bar{position:relative;width:160px}.sc td.bar i{position:absolute;top:9px;bottom:9px;border-radius:3px}
+.sc td.bar i.up{background:var(--green)}.sc td.bar i.dn{background:var(--red)}
+.dh td:last-child{color:var(--txt)}
+.why{padding:6px 18px;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
+.wy{font-size:19px;color:var(--dim);display:flex;gap:12px;line-height:1.25}.wy span{flex:none;width:70px;text-align:right;font-weight:800;color:var(--txt)}
+.dsum{display:flex;justify-content:space-around;padding:10px;text-align:center;border-top:1px solid var(--line)}
+.dsum b{display:block;font-size:24px;font-weight:800;margin-top:4px}
+.lt2 td{font-size:24px}
+.mcol{display:grid;grid-template-columns:1fr 1fr;gap:30px;padding:10px 26px}
+.mcol h3{font-size:18px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin:14px 0 4px}
+.mcol p{font-size:20px;color:var(--dim);line-height:1.35;margin:0}
+.tt{background:var(--panel);border:2px solid var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px}
+.tt img{width:84px;height:84px;object-fit:contain}.tt b{font-size:24px}.tt small{font-size:16px;color:var(--dim)}
+.tt.foc,.gt.foc{border-color:var(--gold);background:#1a2438}
+.hm-games{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(0,1fr);gap:12px;flex:1;min-height:0}
+.gt{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px 14px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.gr{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;font-size:26px}.gr img{width:38px;height:38px;object-fit:contain}
+.gt small{font-size:16px;color:var(--dim)}.gt small.lv{color:var(--live);font-weight:700}
+.hm-foot{text-align:center;font-size:19px;color:var(--mute);padding:14px 0 4px;letter-spacing:1px}
+.hm-foot .exit{display:inline-block;margin-left:24px;background:var(--gold);color:#000;font-weight:800;padding:4px 14px;border-radius:6px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <img class="logo" src="falcons-nest.png" alt="The Falcons Nest Sportsbook">
+    <div class="week" id="week"></div>
+    <div class="upd" id="appver"><span class="cur">App build 50</span></div>
+    <div class="counts" id="counts"></div>
+    <div class="clock num" id="clock"></div>
+  </header>
+  <main>
+    <section class="panel" id="feat"><div class="none">Loading…</div></section>
+    <section class="panel" id="games">
+      <div class="ph"><span>All games</span><span id="upd"></span></div>
+      <div id="grid"></div>
+    </section>
+    <section id="season"></section>
+    <section class="panel" id="lbox"><div class="ph"><span id="lbh"></span><span class="hint" id="lbhint">▼ other team</span></div><div class="bxcols" id="lbc"></div></section>
+  </main>
+  <section id="home"></section>
+  <footer><div class="wrap" id="swrap"><div id="strip"></div></div></footer>
+  <div id="err">Data feed not updating</div>
+</div>
+<script src="odds.js"></script>
+<script src="core.js"></script>
+<script>
+const API = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl';
+const FAV = 'DET';                // shown first when it's playing
+const ROTATE_MS = 40000;          // rotate featured game among live games
+let view = 0; // index into viewList() for the featured game
+let board = null, events = [], featId = null, pinned = false, lastOk = 0, rotT = 0, summary = null;
+
+/* ---------- scaling ---------- */
+function fit(){const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight;const s=Math.min(W/1920,H/1080);const st=document.getElementById('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
+addEventListener('resize',fit);fit();addEventListener('load',fit);setTimeout(fit,500);setTimeout(fit,2500);
+
+/* ---------- helpers ---------- */
+// Names: show the full name, and switch to first initial + last name only where it doesn't fit
+const shortOf=(full,short)=>{if(short&&short!==full)return short;const w=String(full||'').split(' ');return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):full};
+const nameHTML=(full,short)=>`<span class="nm" data-short="${esc(shortOf(full,short))}">${esc(full||short)}</span>`;
+window.fitNames=(root)=>requestAnimationFrame(()=>{
+  // shortening one name can narrow a column and cut off another, so check again until nothing changes
+  for(let pass=0;pass<4;pass++){
+    let changed=false;
+    (root||document).querySelectorAll('[data-short]').forEach(el=>{
+      const box=el.clientWidth?el:el.closest('td,.p,.lt,b')||el.parentElement;
+      if(box&&box.scrollWidth>box.clientWidth+1&&el.textContent!==el.dataset.short){el.textContent=el.dataset.short;changed=true}
+    });
+    if(!changed)break;
+  }
+});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lum=h=>{h=(h||'').replace('#','');if(h.length!==6)return 0;const [r,g,b]=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255);return .2126*r+.7152*g+.0722*b};
+const col=c=>c?('#'+c.replace('#','')):'#555';
+// a team color that stays visible on the dark board
+const tcol=t=>{const c=t.team?.color,alt=t.team?.alternateColor;if(lum(c)>.12)return col(c);if(alt&&lum(alt)>.12)return col(alt);return '#c9ced8'};
+function teams(ev){const c=ev.competitions[0];const a=c.competitors.find(x=>x.homeAway==='away');const h=c.competitors.find(x=>x.homeAway==='home');return {c,a,h}}
+const state=ev=>ev.status?.type?.state||'pre';  // pre | in | post
+const rec=t=>(t.records||t.record||[]).find?.(r=>r.type==='total'||r.name==='overall')?.summary||(t.records?.[0]?.summary)||'';
+const logo=t=>t.team?.logo||`https://a.espncdn.com/i/teamlogos/nfl/500/${(t.team?.abbreviation||'').toLowerCase()}.png`;
+async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
+function closeness(ev){const {a,h}=teams(ev);return Math.abs((+a.score||0)-(+h.score||0))}
+
+/* ---------- data ---------- */
+async function loadBoard(){
+  try{
+    board = await getJSON(API+'/scoreboard');
+    events = (board.events||[]).slice().sort((x,y)=>{
+      const o={in:0,pre:1,post:2};const d=o[state(x)]-o[state(y)];return d||new Date(x.date)-new Date(y.date)});
+    lastOk=Date.now();
+    if(!featId||!events.find(e=>e.id===featId)) featId=pickFeatured();
+    renderHeader();renderGrid();renderStrip();applyView();window.Home&&Home.isOpen()&&Home.render();
+    await loadSummary();
+  }catch(e){console.warn(e)}
+  setTimeout(loadBoard, events.some(e=>state(e)==='in')?15000:120000);
+}
+function pickFeatured(){
+  const live=events.filter(e=>state(e)==='in');
+  const fav=events.find(e=>teams(e).c.competitors.some(t=>t.team.abbreviation===FAV)&&state(e)!=='post');
+  if(fav&&(state(fav)==='in'||!live.length))return fav.id;
+  if(live.length)return live.slice().sort((x,y)=>closeness(x)-closeness(y))[0].id;
+  const next=events.find(e=>state(e)==='pre');if(next)return next.id;
+  return events[events.length-1]?.id||null;
+}
+let lastSummaryAt=0;
+async function loadSummary(){
+  if(!featId){renderFeat();return}
+  try{summary=await getJSON(API+'/summary?event='+featId);lastSummaryAt=Date.now()}catch(e){summary=null}
+  renderFeat();applyView();
+}
+function rotate(){
+  if(!pinned&&!(window.Screens&&Screens.isOpen())&&view===0){
+    const live=events.filter(e=>state(e)==='in');
+    const favLive=live.find(e=>teams(e).c.competitors.some(t=>t.team.abbreviation===FAV));
+    if(live.length>1&&!favLive){const i=live.findIndex(e=>e.id===featId);feature(live[(i+1)%live.length].id)}
+  }
+  rotT=setTimeout(rotate,ROTATE_MS);
+}
+
+/* ---------- render: header ---------- */
+function renderHeader(){
+  const w=board.week?.number, lbl=board.season?.type===3?'Postseason':(board.season?.type===1?'Preseason':'Week '+w);
+  $('week').textContent=lbl;
+  const n={in:0,pre:0,post:0};events.forEach(e=>n[state(e)]++);
+  $('counts').innerHTML=`<span class="lv"><b>${n.in}</b>${n.in?'<i class="dot"></i>':''}Live</span><span><b>${n.post}</b>Final</span><span><b>${n.pre}</b>Upcoming</span>`;
+  $('upd').textContent='Updated '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+}
+function tick(){
+  $('clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET';
+  const stale=Date.now()-lastOk>90000&&events.some(e=>state(e)==='in');
+  $('err').style.display=stale?'block':'none';
+}
+setInterval(tick,1000);tick();
+
+/* ---------- render: grid ---------- */
+function gTime(ev){const d=new Date(ev.date),today=d.toDateString()===new Date().toDateString();return (today?'Today ':d.toLocaleDateString('en-US',{weekday:'short'})+' ')+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
+function favGame(){const ev=events.find(e=>e.id===featId);if(!ev||state(ev)==='pre')return null;const {a,h}=teams(ev);const f=[a,h].find(t=>t.team.abbreviation===FAV)||a;return {ev,f,o:f===a?h:a}}
+function featEv(){return events.find(e=>e.id===featId)}
+function viewList(){ // what ▼ steps through for the featured game
+  const ev=featEv(); if(!ev)return ['grid'];
+  const {a,h}=teams(ev);
+  const base=state(ev)==='pre'?['grid']:['boxF','boxO','grid'];
+  const lv=state(ev)==='in'&&Screens.data()?.pregame?.[ev.id]?.length?['live']:[];
+  return [...base,...lv,'match','team:'+a.team.abbreviation,'team:'+h.team.abbreviation];
+}
+const VNAME=v=>{if(v==='boxF'||v==='boxO'){const g=favGame();return g?(v==='boxF'?g.f:g.o).team.abbreviation+' box score':'box score'}
+  if(v==='grid')return 'all games';if(v==='live')return 'live tracker';if(v==='match')return 'matchup & bets';if(v.startsWith('team:'))return Screens.teamName(v.slice(5))+' season';return v};
+function nextHint(){const L=viewList();return '▼ '+VNAME(L[(view+1)%L.length])}
+function applyView(){
+  const L=viewList(); if(view>=L.length)view=0;
+  const v=L[view], g=favGame(), cur=Screens.current();
+  // a page opened from the bottom row (Parlays, Lions season) stays up until Back
+  if(cur&&!cur.fromGame){const vh=$('vhint');if(vh)vh.textContent=nextHint();return}
+  if(v==='match'||v==='live'||v.startsWith('team:')){
+    document.body.classList.remove('bx');
+    const ev=featEv(), kind=v==='match'||v==='live'?v:'team', arg=kind==='team'?v.slice(5):ev.id;
+    if(kind==='live'&&cur&&cur.kind==='live'&&cur.arg===arg){Screens.show('live',arg,nextHint());Screens.current().fromGame=true}
+    else if(!(cur&&cur.kind===kind&&cur.arg===arg)){Screens.show(kind,arg,nextHint());Screens.current().fromGame=true}
+    renderStrip();return;
+  }
+  if(Screens.isOpen())Screens.close();
+  const on=!!g&&(v==='boxF'||v==='boxO');
+  document.body.classList.toggle('bx',on);
+  if(on){renderBox(v==='boxF'?g.f:g.o);$('lbhint').textContent=nextHint()}
+  const vh=$('vhint');if(vh)vh.textContent=nextHint();
+}
+const PICK={ // columns to show per category, by ESPN label, in this order
+  passing:['C/ATT','YDS','TD','INT','SACKS','RTG'],
+  rushing:['CAR','YDS','AVG','TD','LONG'],
+  receiving:['REC','TGTS','YDS','AVG','TD','LONG'],
+  defensive:['TOT','SOLO','SACKS','TFL','PD','QB HTS'],
+  interceptions:['INT','YDS','TD'],
+  kicking:['FG','PCT','LONG','XP','PTS'],
+  punting:['NO','YDS','AVG','LONG']};
+const TITLE={passing:'Passing',rushing:'Rushing',receiving:'Receiving',defensive:'Defense',interceptions:'Interceptions',kicking:'Kicking',punting:'Punting'};
+const MAXR={passing:3,rushing:6,receiving:10,defensive:7,interceptions:3,kicking:2,punting:1};
+function boxTable(cat){
+  if(!cat||!cat.athletes?.length)return '';
+  const want=PICK[cat.name]||cat.labels; const idx=want.map(l=>cat.labels.indexOf(l)).filter(i=>i>=0);
+  const tdCol=cat.labels.indexOf('TD');
+  const rows=cat.athletes.slice(0,MAXR[cat.name]||8).map(x=>`<tr><td>${x.athlete?.jersey?`<span class="jn">${esc(x.athlete.jersey)}</span>`:''}${nameHTML(x.athlete?.displayName,x.athlete?.shortName)}</td>${idx.map(i=>`<td class="${i===tdCol&&+x.stats[i]>0?'td':''}">${esc(x.stats[i])}</td>`).join('')}</tr>`).join('');
+  const tot=cat.totals&&cat.athletes.length>1&&['passing','rushing','receiving'].includes(cat.name)?`<tr class="tot"><td>Team</td>${idx.map(i=>`<td>${esc(cat.totals[i]??'')}</td>`).join('')}</tr>`:'';
+  return `<table class="bt"><caption>${TITLE[cat.name]||cat.name}</caption><tr><th></th>${idx.map(i=>`<th>${esc(cat.labels[i])}</th>`).join('')}</tr>${rows}${tot}</table>`;
+}
+function renderBox(t){
+  const p=summary?.boxscore?.players?.find(x=>x.team?.id===t.id);
+  $('lbh').innerHTML=`<img src="${logo(t)}" alt="">${esc(t.team.shortDisplayName||t.team.name)} box score`;
+  if(!p){$('lbc').innerHTML='<div class="none" style="grid-column:1/-1">Player stats not available yet</div>';return}
+  const c=n=>p.statistics.find(x=>x.name===n);
+  $('lbc').innerHTML=`<div class="bxcol">${boxTable(c('passing'))}${boxTable(c('rushing'))}${boxTable(c('kicking'))}${boxTable(c('punting'))}</div>
+    <div class="bxcol">${boxTable(c('receiving'))}${boxTable(c('defensive'))}${boxTable(c('interceptions'))}</div>`;
+  fitNames($('lbc'));
+}
+function renderGrid(){
+  const cells=events.slice(0,16).map(ev=>{
+    const {c,a,h}=teams(ev),s=state(ev),sit=c.situation||{};
+    const row=t=>{const lose=s==='post'&&!t.winner;const has=sit.possession&&sit.possession===t.id&&s==='in';
+      return `<div class="r ${lose?'lose':''}"><img src="${logo(t)}" alt=""><span>${esc(t.team.abbreviation)}${has?'<span class="ps">◀</span>':''}</span><span class="s num">${s==='pre'?'':esc(t.score)}</span></div>`};
+    let left=esc(ev.status.type.shortDetail), right='';
+    if(s==='pre'){left=gTime(ev);right=esc(c.broadcasts?.[0]?.names?.[0]||'')}
+    if(s==='in'){right=sit.isRedZone?'<span class="rzt">RED ZONE</span>':esc(sit.shortDownDistanceText||'')}
+    return `<div class="g ${s==='in'?'live':''} ${ev.id===featId?'sel':''}">${row(a)}${row(h)}<div class="st"><span class="t">${left}</span><span>${right}</span></div></div>`;
+  });
+  if(cells.length%2)cells.push('<div class="g empty"></div>');
+  $('grid').style.gridTemplateRows=`repeat(${Math.max(4,cells.length/2)},minmax(0,1fr))`;
+  $('grid').innerHTML=cells.join('');
+}
+
+/* ---------- render: featured ---------- */
+const STAT_ROWS=[['totalYards','Total yds'],['netPassingYards','Passing'],['rushingYards','Rushing'],['firstDowns','1st downs'],['thirdDownEff','3rd down'],['turnovers','Turnovers'],['totalPenaltiesYards','Penalties'],['possessionTime','Possession']];
+function statVal(team,name){return team?.statistics?.find(s=>s.name===name)?.displayValue??'–'}
+function numOf(v){if(v==null)return 0;const s=String(v);if(s.includes(':')){const [m,x]=s.split(':');return +m*60+ +x}if(s.includes('-')){const [m,x]=s.split('-');return +x? +m/ +x : +m}return parseFloat(s)||0}
+function renderFeat(){
+  const ev=events.find(e=>e.id===featId);
+  if(!ev){$('feat').innerHTML='<div class="none">No games on the schedule</div>';return}
+  const {c,a,h}=teams(ev),s=state(ev),sit=c.situation||{};
+  const ac=tcol(a),hc=tcol(h);
+  const side=(t,cls)=>{const lose=s==='post'&&!t.winner;const has=s==='in'&&sit.possession===t.id;
+    return `<div class="tm ${cls} ${lose?'lose':''}"><img src="${logo(t)}" alt=""><div><div class="nm"><span class="full">${esc(t.team.shortDisplayName||t.team.name)}</span><span class="ab">${esc(t.team.abbreviation)}</span></div><div class="rec">${esc(rec(t))}</div></div><div class="pts num">${s==='pre'?'':esc(t.score)}</div>${has?'<i class="pos"></i>':''}</div>`};
+  const stTxt=s==='pre'?gTime(ev):esc(ev.status.type.shortDetail);
+  const net=esc(c.broadcasts?.[0]?.names?.join(' / ')||'');
+  const venue=esc(c.venue?.fullName||'');
+
+  // situation / field
+  let sitHTML='';
+  if(s==='in'){
+    // possessionText looks like "DET 35" (that team's own 35) or "50". Field: away goal on the left, home goal on the right.
+    let ballPct=null, fdPct=null;
+    const m=/^([A-Z]{2,4})\s+(\d{1,2})$/.exec(sit.possessionText||'');
+    let fromLeft=null; // yards from the left (away) goal line
+    if(m){const n=+m[2];fromLeft=(m[1]===a.team.abbreviation)?n:100-n}
+    else if(/^50$/.test(sit.possessionText||''))fromLeft=50;
+    if(fromLeft!=null){
+      ballPct=9.09+fromLeft/100*81.82;
+      if(sit.distance&&sit.possession){const dir=sit.possession===a.id?1:-1;const f=fromLeft+dir*sit.distance;if(f>0&&f<100)fdPct=9.09+f/100*81.82}
+    }
+    const lp=sit.lastPlay?.text||'';
+    sitHTML=`<div class="sit"><div class="dd"><span>${esc(sit.downDistanceText||'')}${sit.isRedZone?'<span class="rz">RED ZONE</span>':''}</span><span class="lp">${esc(lp)}</span></div>
+      <div class="field"><div class="ez" style="left:0;background:${ac}"></div><div class="ez" style="right:0;background:${hc}"></div>${fdPct!=null?`<div class="fd" style="left:${fdPct}%"></div>`:''}${ballPct!=null?`<div class="ball" style="left:${ballPct}%"></div>`:''}</div>
+      ${wpHTML(a,h,ac,hc)}</div>`;
+  }else if(s==='post'){
+    const lp=summary?.scoringPlays?.slice(-1)[0];
+    sitHTML=`<div class="sit"><div class="dd"><span>Final${ev.status.type.shortDetail.includes('OT')?' / OT':''}</span><span class="lp">${lp?esc('Last score: '+lp.text):''}</span></div>${wpHTML(a,h,ac,hc)}</div>`;
+  }else{
+    const odds=c.odds?.[0]?.details||summary?.pickcenter?.[0]?.details||'';
+    const ou=c.odds?.[0]?.overUnder||summary?.pickcenter?.[0]?.overUnder||'';
+    sitHTML=`<div class="sit"><div class="dd"><span>${venue}</span><span class="lp">${odds?'Line: '+esc(odds):''}${ou?' · O/U '+esc(ou):''}</span></div></div>`;
+  }
+
+  // box score
+  const bt=summary?.boxscore?.teams||[];
+  const ba=bt.find(t=>t.team?.id===a.id)||bt[0], bh=bt.find(t=>t.team?.id===h.id)||bt[1];
+  let stats='';
+  if(ba&&bh&&s!=='pre'){
+    stats=STAT_ROWS.map(([k,l])=>{const av=statVal(ba,k),hv=statVal(bh,k);let x=numOf(av),y=numOf(hv);
+      if(k==='turnovers'){const t=x;x=y;y=t} // fewer is better: give the bar to the other side
+      const tot=(x+y)||1;
+      return `<div class="srow"><span class="a num">${esc(av)}</span><div class="lbl"><div class="l">${l}</div><div class="bars"><i style="flex:${x/tot};background:${ac}"></i><i style="flex:${y/tot};background:${hc}"></i></div></div><span class="h num">${esc(hv)}</span></div>`}).join('');
+  }else{
+    stats=`<div class="none" style="font-size:24px">Team stats start at kickoff</div>`;
+  }
+  // leaders
+  const L=summary?.leaders||[];
+  const findL=(tid,cat)=>{const g=L.find(x=>x.team?.id===tid);const ct=g?.leaders?.find(x=>x.name===cat);return ct?.leaders?.[0]};
+  const pl=(x)=>x?`<div class="p">${nameHTML(x.athlete?.displayName,x.athlete?.shortName)}<small>${esc(x.displayValue)}</small></div>`:'<div class="p">–</div>';
+  const cats=[['passingYards','Passing'],['rushingYards','Rushing'],['receivingYards','Receiving']];
+  const leaders=cats.map(([k,l])=>`<div class="ld"><div class="cat">${l}</div><div class="who">${pl(findL(a.id,k))}${pl(findL(h.id,k))}</div></div>`).join('');
+
+  $('feat').innerHTML=`
+    <div class="score"><div class="vh" id="vhint">${nextHint()}</div><div class="pin ${pinned?'on':''}">PINNED ●</div>${side(a,'away')}
+      <div class="mid"><div class="st ${s==='in'?'live':''}">${s==='in'?'<i class="dot"></i>':''}${stTxt}</div><div class="sub">${s==='pre'?venue:esc(c.notes?.[0]?.headline||'')}</div><div class="net">${net}</div></div>
+      ${side(h,'home')}</div>
+    ${sitHTML}
+    <div class="box"><div class="stats"><div class="ph" style="padding:0 0 8px;border:none"><span>Team stats</span></div>${stats}</div>
+      <div class="leaders"><div class="ph" style="padding:0 0 8px;border:none"><span>Leaders</span><span>${esc(a.team.abbreviation)} · ${esc(h.team.abbreviation)}</span></div>${leaders}</div></div>`;
+  fitNames($('feat'));
+}
+function wpHTML(a,h,ac,hc){
+  const wp=summary?.winprobability; if(!wp||!wp.length)return '';
+  const p=wp[wp.length-1].homeWinPercentage; if(p==null)return '';
+  const hp=Math.round(p*100), ap=100-hp;
+  return `<div class="wp"><span>${esc(a.team.abbreviation)} ${ap}%</span><div class="bar"><i style="width:${ap}%;background:${ac}"></i><i style="width:${hp}%;background:${hc}"></i></div><span>${hp}% ${esc(h.team.abbreviation)}</span><span style="margin-left:8px">Win prob.</span></div>`;
+}
+
+/* ---------- score strip ---------- */
+let focIdx=-1, focT=0, pageT=0, pageOff=0;
+const PER=9; // chips that fit across
+function items(){return [{_chip:'parlays'},{_chip:'team',team:'DET'},...events]}
+const NSPECIAL=2;
+function chipHTML(ev,k){
+  const scr=Screens.current();
+  if(ev._chip==='parlays')return `<div class="ch sea pz ${scr?.kind==='parlays'?'on':''} ${k===focIdx?'foc':''}"><div class="l1"><span>PARLAYS</span></div><div class="l2"><span class="t">Suggested bets</span></div></div>`;
+  if(ev._chip==='team')return `<div class="ch sea ${scr?.kind==='team'&&scr.arg===ev.team&&!scr.fromGame?'on':''} ${k===focIdx?'foc':''}"><div class="l1"><span>LIONS SEASON</span></div><div class="l2"><span class="t">Averages &amp; trends</span></div></div>`;
+  const {c,a,h}=teams(ev),s=state(ev),sit=c.situation||{};
+  const lose=t=>s==='post'&&!t.winner?'lose':'';
+  const sc=t=>s==='pre'?'':' '+esc(t.score);
+  let l2=`<span class="t">${esc(ev.status.type.shortDetail)}</span><span>${s==='in'&&sit.isRedZone?'<span class="rz">RZ</span>':''}</span>`;
+  if(s==='pre')l2=`<span class="t">${gTime(ev)}</span><span>${esc(c.broadcasts?.[0]?.names?.[0]||'')}</span>`;
+  return `<div class="ch ${s==='in'?'live':''} ${ev.id===featId?'feat':''} ${k===focIdx?'foc':''}"><div class="l1"><span class="${lose(a)}">${esc(a.team.abbreviation)}${sc(a)}</span><span class="${lose(h)}">${esc(h.team.abbreviation)}${sc(h)}</span></div><div class="l2">${l2}</div></div>`;
+}
+function renderStrip(){
+  const its=items();
+  $('strip').innerHTML=its.map(chipHTML).join('');
+  const anchor=focIdx>=0?focIdx:-1;
+  if(anchor>=0){ if(anchor<pageOff)pageOff=anchor; if(anchor>=pageOff+PER)pageOff=anchor-PER+1; }
+  pageOff=Math.max(0,Math.min(pageOff,Math.max(0,its.length-PER)));
+  $('strip').style.transform=`translateX(${-pageOff*208}px)`;
+}
+function autoPage(){ // when idle, page through the chips so every score comes around
+  const L=events.length+NSPECIAL;if(focIdx<0&&L>PER){pageOff=pageOff+PER>=L?0:pageOff+PER;renderStrip()}
+  pageT=setTimeout(autoPage,9000);
+}
+function focusIdle(){clearTimeout(focT);focT=setTimeout(()=>{focIdx=-1;renderStrip()},10000)}
+function feature(id){Screens.close();featId=id;view=0;summary=null;renderGrid();renderStrip();loadSummary()}
+
+/* ---------- app updates: show the download link for a newer build ---------- */
+const BUILD=parseInt('50')||0;
+async function checkUpdate(){
+  try{
+    const r=await getJSON('https://api.github.com/repos/ztfalconer/nfl-gameday/releases/latest');
+    const m=/build\s+(\d+)/i.exec(r.name||''); const latest=m?+m[1]:0;
+    const el=$('appver');
+    if(BUILD&&latest>BUILD){
+      el.className='upd new';
+      el.innerHTML=`<div class="t">Update ready · build ${latest} <span style="color:var(--mute);font-weight:400">(you have ${BUILD})</span></div><div class="u">ztfalconer.github.io/nfl-gameday/fn.apk</div>`;
+    }else{el.className='upd';el.innerHTML=`<span class="cur">App build ${BUILD||'dev'} · up to date</span>`}
+  }catch(err){}
+}
+checkUpdate();setInterval(checkUpdate,30*60000);
+
+/* ---------- remote control ---------- */
+// called by the app for the remote's Back button; true = handled here
+window.toggleSeason=()=>{focIdx=-1;Home.clearReturn();Screens.close();view=0;Home.open()};
+function closeAll(){Screens.close();view=0;applyView();renderStrip()}
+window.handleBack=()=>{
+  if(Home.isOpen())return Home.back();
+  if(focIdx>=0){focIdx=-1;renderStrip();return true}
+  if(Screens.back())return true;
+  if(Home.hasReturn()){view=0;document.body.classList.remove('bx');return Home.backFromApp()}
+  if(Screens.isOpen()||view!==0){closeAll();return true}
+  Home.open();return true;
+};
+addEventListener('keydown',e=>{
+  const k=e.key;
+  if(k==='Escape'||k==='Backspace'){if(handleBack())e.preventDefault();return}
+  if(window.Home&&Home.isOpen()){if(Home.key(k))e.preventDefault();return}
+  if(!events.length&&k!=='Enter')return;
+  if(focIdx<0&&Screens.key(k)){e.preventDefault();return}
+  if((k==='ArrowDown'||k==='ArrowUp')&&featEv()&&!(Screens.current()&&!Screens.current().fromGame)){const L=viewList().length;view=(view+(k==='ArrowDown'?1:L-1))%L;applyView();e.preventDefault();return}
+  if((k==='ArrowDown'||k==='ArrowUp')&&Screens.isOpen()){closeAll();e.preventDefault();return}
+  if(k==='ArrowRight'||k==='ArrowLeft'){
+    const L=events.length+NSPECIAL;
+    if(focIdx<0)focIdx=Math.max(0,events.findIndex(x=>x.id===featId)+NSPECIAL);
+    focIdx=(focIdx+(k==='ArrowRight'?1:L-1))%L;
+    renderStrip();focusIdle();e.preventDefault();return}
+  if(k==='Enter'||k===' '){
+    const it=focIdx>=0?items()[focIdx]:null;
+    const sc=Screens.current();
+    if(it&&it._chip==='parlays'){sc?.kind==='parlays'?closeAll():Screens.show('parlays')}
+    else if(it&&it._chip==='team'){sc?.kind==='team'&&!sc.fromGame?closeAll():Screens.show('team',it.team,'Back to return')}
+    else if(it&&(it.id!==featId||Screens.isOpen())){pinned=true;feature(it.id);view=0;applyView()}
+    else{pinned=!pinned;renderFeat()}
+    focIdx=-1;renderStrip();e.preventDefault();
+  }
+});
+
+loadBoard();
+rotT=setTimeout(rotate,ROTATE_MS);
+pageT=setTimeout(autoPage,9000);
+// reload once overnight so updates and stuck states clear
+setTimeout(()=>location.reload(), ((24*60+240)-(new Date().getHours()*60+new Date().getMinutes()))%(24*60)*60000+60000);
+</script>
+<script src="screens.js"></script>
+<script src="home.js"></script>
+<script>Home.open()</script>
+<script src="web.js"></script>
+</body>
+</html>
