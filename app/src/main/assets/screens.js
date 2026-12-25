@@ -251,7 +251,11 @@ function renderDaily(){
 const pc=x=>x==null?'–':Math.round(x*100)+'%';
 const fmtV=(x,stat)=>x==null?'–':(stat==='rec.rec'?(Math.round(x*10)/10).toFixed(1):Math.round(x));
 function renderDetail(leg){
-  const D=leg.detail, st=leg.rule?.stat;
+  const st=leg.rule?.stat, under=leg.rule?.kind==='under';
+  // saved details hold the chance of going over the line; an under bet needs the other side
+  const flip=x=>x==null?x:1-x, neg=x=>x==null?x:-x;
+  const D=leg.detail&&under?{...leg.detail,base:{...leg.detail.base,p:flip(leg.detail.base.p)},sensWorkload:neg(leg.detail.sensWorkload),sensScript:neg(leg.detail.sensScript),
+    scen:leg.detail.scen.map(x=>({...x,name:x.name.replace(/^Line (\S+)\+$/,'Under $1'),p:flip(x.p),dp:neg(x.dp)}))}:leg.detail;
   const head=`<div class="ph"><span>${e(leg.label)}</span><span>${leg.price!=null?'Price '+am(leg.price):'Milestone · no price'} · ${e((leg.v||'v1').toUpperCase())}</span></div>`;
   if(!D){el().innerHTML=`<div class="dl panel">${head}<div class="dbig"><div><small>Estimated chance</small><b>${pc(leg.p)}</b></div></div><div class="note" style="padding:14px 18px">${e(leg.why||'')}</div><div class="note" style="padding:0 18px">Detailed projections and scenarios are available for yardage and reception milestones from Model V2.</div></div><div class="dr panel"></div>`;return}
   const b=D.base, lo=b.p10, hi=b.p90, span=Math.max(1,hi-lo);
@@ -261,7 +265,7 @@ function renderDetail(leg){
   const rows=D.scen.map(x=>{const w=Math.min(50,Math.abs(x.dp)*100);return `<tr class="${x.name===D.mostInfluential?'mi':''}"><td>${e(x.name)}</td><td>${fmtV(x.mean,st)}</td><td>${pc(x.p)}</td><td class="${x.dp>0.005?'gd':x.dp<-0.005?'bd':''}">${(x.dp>0?'+':'')+(x.dp*100).toFixed(0)}</td><td class="bar"><i style="${x.dp>=0?'left:50%':'right:50%'};width:${w}%" class="${x.dp>=0?'up':'dn'}"></i></td></tr>`}).join('');
   el().innerHTML=`
   <div class="dl panel">${head}
-    <div class="dbig"><div><small>Chance of ${e(String(leg.rule.line))}+</small><b>${pc(b.p)}</b></div><div><small>Projection (mean)</small><b>${fmtV(b.mean,st)}</b></div><div><small>Median</small><b>${fmtV(b.median,st)}</b></div></div>
+    <div class="dbig"><div><small>Chance ${under?'under '+e(String(leg.rule.line)):leg.rule.kind==='over'?'over '+e(String(leg.rule.line)):'of '+e(String(leg.rule.line))+'+'}</small><b>${pc(b.p)}</b></div><div><small>Projection (mean)</small><b>${fmtV(b.mean,st)}</b></div><div><small>Median</small><b>${fmtV(b.median,st)}</b></div></div>
     <div class="rng"><small>Likely range (10th–90th percentile)</small><div class="rb"><div class="iq" style="left:${pos(b.p25)}%;width:${pos(b.p75)-pos(b.p25)}%"></div><div class="ln" style="left:${pos(leg.rule.line)}%"></div><div class="md" style="left:${pos(b.median)}%"></div></div>
       <div class="rl"><span>${fmtV(lo,st)}</span><span>line ${e(String(leg.rule.line))}</span><span>${fmtV(hi,st)}</span></div></div>
     <table class="sc dh"><tr><th>History</th><th></th></tr>
@@ -318,7 +322,9 @@ function renderLive(id){
       const s=teamMargin>=14?pick(`${l.team} wins by 14+`):teamMargin>=7?pick(`${l.team} wins by 7+`):teamMargin<=-14?pick(`${l.team} loses by 14+`):teamMargin<=-7?pick(`${l.team} loses by 7+`):null;
       const script=s&&b.mean>0?s.mean/b.mean:1;
       const remMean=b.mean*rem*Math.pow(r,w)*script, remSd=Math.max(1,b.sd*Math.sqrt(rem));
-      proj=x+remMean; pNow=x>=t?1:rem<=0?0:1-C.Phi((t-0.5-x-remMean)/remSd);
+      proj=x+remMean;
+      if(l.rule.kind==='under')pNow=x>=t?0:rem<=0?1:C.Phi((Math.ceil(t)-0.5-x-remMean)/remSd);
+      else{const need=l.rule.kind==='over'?Math.floor(t)+1:t; pNow=x>=need?1:rem<=0?0:1-C.Phi((need-0.5-x-remMean)/remSd)}
     }else return '';
     const d=pNow-l.p;
     return `<tr><td>${e(l.label)}</td><td>${pc(l.p)}</td><td>${fmtV(x,l.rule.stat)}</td><td>${l.type==='TD'?'–':fmtV(proj,l.rule.stat)}</td><td><b>${pc(pNow)}</b></td><td class="${d>0.005?'gd':d<-0.005?'bd':''}">${(d>0?'+':'')+(d*100).toFixed(0)}</td></tr>`}).join('');
