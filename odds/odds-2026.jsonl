@@ -8353,3 +8353,173 @@
 {"ts":"2026-12-25T13:57:18.423Z","gid":"401873154","ko":"2026-12-28T01:20Z","src":"espn","book":"DraftKings","mkt":"total","sel":"over","point":54.5,"price":-117}
 {"ts":"2026-12-25T13:57:18.423Z","gid":"401873154","ko":"2026-12-28T01:20Z","src":"espn","book":"DraftKings","mkt":"total","sel":"under","point":54.5,"price":-102}
 {"ts":"2026-12-25T13:57:18.423Z","gid":"401873154","ko":"2026-12-28T01:20Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":171}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"espn","book":"DraftKings","mkt":"spread","sel":"home","point":3,"price":-107}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"espn","book":"DraftKings","mkt":"spread","sel":"away","point":-3,"price":-112}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"espn","book":"DraftKings","mkt":"total","sel":"over","point":53.5,"price":-105}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"espn","book":"DraftKings","mkt":"total","sel":"under","point":53.5,"price":-114}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":142}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"away","point":null,"price":-169}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873145","ko":"2026-12-26T21:30Z","src":"espn","book":"DraftKings","mkt":"spread","sel":"home","point":8.5,"price":-114}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873145","ko":"2026-12-26T21:30Z","src":"espn","book":"DraftKings","mkt":"spread","sel":"away","point":-8.5,"price":-105}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873145","ko":"2026-12-26T21:30Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":320}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873145","ko":"2026-12-26T21:30Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"away","point":null,"price":-405}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"James Cook","sel":"yes","point":null,"price":-170}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"Josh Allen","sel":"yes","point":null,"price":-145}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"Jonah Coleman","sel":"yes","point":null,"price":-130}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"DJ Moore","sel":"yes","point":null,"price":150}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"Pat Bryant","sel":"yes","point":null,"price":175}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"RJ Harvey","sel":"yes","point":null,"price":215}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"Dalton Kincaid","sel":"yes","point":null,"price":225}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"Khalil Shakir","sel":"yes","point":null,"price":255}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"Jaylen Waddle","sel":"yes","point":null,"price":265}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"Courtland Sutton","sel":"yes","point":null,"price":310}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"Keon Coleman","sel":"yes","point":null,"price":360}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"Bo Nix","sel":"yes","point":null,"price":400}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"Troy Franklin","sel":"yes","point":null,"price":750}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"Adam Trautman","sel":"yes","point":null,"price":750}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"Marvin Mims Jr.","sel":"yes","point":null,"price":900}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"Skyler Bell","sel":"yes","point":null,"price":1100}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"Tyrell Shavers","sel":"yes","point":null,"price":1100}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"Tyler Badie","sel":"yes","point":null,"price":1300}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"Jackson Hawes","sel":"yes","point":null,"price":1500}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"Adam Prentice","sel":"yes","point":null,"price":1800}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_anytime_td","player":"Ray Davis","sel":"yes","point":null,"price":2200}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_pass_yds","player":"Bo Nix","sel":"over","point":240.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_pass_yds","player":"Bo Nix","sel":"under","point":240.5,"price":-111}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_pass_yds","player":"Josh Allen","sel":"over","point":238.5,"price":-111}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_pass_yds","player":"Josh Allen","sel":"under","point":238.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Pat Bryant","sel":"over","point":60.5,"price":-111}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Pat Bryant","sel":"under","point":60.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"DJ Moore","sel":"over","point":55.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"DJ Moore","sel":"under","point":55.5,"price":-111}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Khalil Shakir","sel":"over","point":53.5,"price":-111}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Khalil Shakir","sel":"under","point":53.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Dalton Kincaid","sel":"over","point":41.5,"price":-114}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Dalton Kincaid","sel":"under","point":41.5,"price":-110}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Jaylen Waddle","sel":"over","point":39.5,"price":-111}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Jaylen Waddle","sel":"under","point":39.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"RJ Harvey","sel":"over","point":34.5,"price":-110}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"RJ Harvey","sel":"under","point":34.5,"price":-114}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Courtland Sutton","sel":"over","point":21.5,"price":-108}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Courtland Sutton","sel":"under","point":21.5,"price":-116}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Keon Coleman","sel":"over","point":20.5,"price":-110}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Keon Coleman","sel":"under","point":20.5,"price":-114}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Evan Engram","sel":"over","point":15.5,"price":-112}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Evan Engram","sel":"under","point":15.5,"price":-112}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Ty Johnson","sel":"over","point":14.5,"price":-117}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Ty Johnson","sel":"under","point":14.5,"price":-107}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Jonah Coleman","sel":"over","point":11.5,"price":-115}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Jonah Coleman","sel":"under","point":11.5,"price":-110}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Dawson Knox","sel":"over","point":9.5,"price":-107}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Dawson Knox","sel":"under","point":9.5,"price":-117}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"James Cook","sel":"over","point":8.5,"price":-109}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"James Cook","sel":"under","point":8.5,"price":-115}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Troy Franklin","sel":"over","point":6.5,"price":-116}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_reception_yds","player":"Troy Franklin","sel":"under","point":6.5,"price":-108}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Pat Bryant","sel":"over","point":4.5,"price":-127}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Pat Bryant","sel":"under","point":4.5,"price":100}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Khalil Shakir","sel":"over","point":4.5,"price":-108}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Khalil Shakir","sel":"under","point":4.5,"price":-118}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"RJ Harvey","sel":"over","point":4.5,"price":114}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"RJ Harvey","sel":"under","point":4.5,"price":-146}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Jaylen Waddle","sel":"over","point":3.5,"price":-118}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Jaylen Waddle","sel":"under","point":3.5,"price":-108}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Dalton Kincaid","sel":"over","point":3.5,"price":103}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Courtland Sutton","sel":"under","point":2.5,"price":-176}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Ty Johnson","sel":"over","point":1.5,"price":-158}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Ty Johnson","sel":"under","point":1.5,"price":124}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Evan Engram","sel":"over","point":1.5,"price":-152}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Evan Engram","sel":"under","point":1.5,"price":119}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Jonah Coleman","sel":"over","point":1.5,"price":-140}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Jonah Coleman","sel":"under","point":1.5,"price":110}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Keon Coleman","sel":"over","point":1.5,"price":-133}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Keon Coleman","sel":"under","point":1.5,"price":104}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"James Cook","sel":"over","point":1.5,"price":107}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"James Cook","sel":"under","point":1.5,"price":-137}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Dawson Knox","sel":"over","point":1.5,"price":114}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Dawson Knox","sel":"under","point":1.5,"price":-145}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Adam Trautman","sel":"over","point":1.5,"price":142}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Adam Trautman","sel":"under","point":1.5,"price":-182}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Troy Franklin","sel":"over","point":0.5,"price":-213}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_receptions","player":"Troy Franklin","sel":"under","point":0.5,"price":165}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_rush_yds","player":"James Cook","sel":"over","point":95.5,"price":-111}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_rush_yds","player":"James Cook","sel":"under","point":95.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_rush_yds","player":"Jonah Coleman","sel":"over","point":48.5,"price":-112}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_rush_yds","player":"Jonah Coleman","sel":"under","point":48.5,"price":-112}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_rush_yds","player":"Josh Allen","sel":"over","point":41.5,"price":-109}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_rush_yds","player":"Josh Allen","sel":"under","point":41.5,"price":-115}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_rush_yds","player":"RJ Harvey","sel":"over","point":17.5,"price":-107}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_rush_yds","player":"RJ Harvey","sel":"under","point":17.5,"price":-117}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_rush_yds","player":"Bo Nix","sel":"over","point":8.5,"price":-109}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_rush_yds","player":"Bo Nix","sel":"under","point":8.5,"price":-115}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_rush_yds","player":"Ty Johnson","sel":"over","point":2.5,"price":-110}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_rush_yds","player":"Ty Johnson","sel":"under","point":2.5,"price":-114}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_rush_yds","player":"Ray Davis","sel":"over","point":2.5,"price":-105}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"DraftKings","mkt":"player_rush_yds","player":"Ray Davis","sel":"under","point":2.5,"price":-119}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_anytime_td","player":"James Cook","sel":"yes","point":null,"price":-165}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_anytime_td","player":"Josh Allen","sel":"yes","point":null,"price":-140}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_anytime_td","player":"DJ Moore","sel":"yes","point":null,"price":155}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_anytime_td","player":"Pat Bryant","sel":"yes","point":null,"price":175}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_anytime_td","player":"Khalil Shakir","sel":"yes","point":null,"price":240}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_anytime_td","player":"Jaylen Waddle","sel":"yes","point":null,"price":250}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_anytime_td","player":"Dalton Kincaid","sel":"yes","point":null,"price":260}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_anytime_td","player":"Courtland Sutton","sel":"yes","point":null,"price":320}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_anytime_td","player":"Keon Coleman","sel":"yes","point":null,"price":370}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_anytime_td","player":"Dawson Knox","sel":"yes","point":null,"price":550}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_anytime_td","player":"Ty Johnson","sel":"yes","point":null,"price":650}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_anytime_td","player":"Nate Adkins","sel":"yes","point":null,"price":850}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_anytime_td","player":"Troy Franklin","sel":"yes","point":null,"price":900}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_anytime_td","player":"Skyler Bell","sel":"yes","point":null,"price":1000}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_anytime_td","player":"Tyrell Shavers","sel":"yes","point":null,"price":1000}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_anytime_td","player":"Tyler Badie","sel":"yes","point":null,"price":1200}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_anytime_td","player":"Ray Davis","sel":"yes","point":null,"price":2000}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_anytime_td","player":"Greg Dortch","sel":"yes","point":null,"price":3000}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_pass_yds","player":"Bo Nix","sel":"over","point":233.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_pass_yds","player":"Bo Nix","sel":"under","point":233.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_pass_yds","player":"Josh Allen","sel":"over","point":236.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_pass_yds","player":"Josh Allen","sel":"under","point":236.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_reception_yds","player":"Khalil Shakir","sel":"over","point":53.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_reception_yds","player":"Khalil Shakir","sel":"under","point":53.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_reception_yds","player":"RJ Harvey","sel":"over","point":33.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_reception_yds","player":"RJ Harvey","sel":"under","point":33.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_reception_yds","player":"Jonah Coleman","sel":"over","point":10.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_reception_yds","player":"Jonah Coleman","sel":"under","point":10.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_receptions","player":"RJ Harvey","sel":"over","point":4.5,"price":116}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_receptions","player":"RJ Harvey","sel":"under","point":4.5,"price":-154}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_receptions","player":"Khalil Shakir","sel":"over","point":4.5,"price":-114}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_receptions","player":"Khalil Shakir","sel":"under","point":4.5,"price":-114}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_receptions","player":"Courtland Sutton","sel":"over","point":2.5,"price":148}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_receptions","player":"Courtland Sutton","sel":"under","point":2.5,"price":-200}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_receptions","player":"Jonah Coleman","sel":"over","point":1.5,"price":-130}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_receptions","player":"Jonah Coleman","sel":"under","point":1.5,"price":-102}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_rush_yds","player":"Josh Allen","sel":"over","point":41.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_rush_yds","player":"Josh Allen","sel":"under","point":41.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_rush_yds","player":"Ray Davis","sel":"over","point":3.5,"price":102}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_rush_yds","player":"Ray Davis","sel":"under","point":3.5,"price":-130}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_rush_yds","player":"Jonah Coleman","sel":"over","point":47.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_rush_yds","player":"Jonah Coleman","sel":"under","point":47.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_rush_yds","player":"RJ Harvey","sel":"over","point":17.5,"price":-106}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_rush_yds","player":"RJ Harvey","sel":"under","point":17.5,"price":-120}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_rush_yds","player":"James Cook","sel":"over","point":92.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873142","ko":"2026-12-25T21:30Z","src":"oddsapi","book":"FanDuel","mkt":"player_rush_yds","player":"James Cook","sel":"under","point":92.5,"price":-113}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873143","ko":"2026-12-26T01:15Z","src":"espn","book":"DraftKings","mkt":"total","sel":"over","point":38.5,"price":-104}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873143","ko":"2026-12-26T01:15Z","src":"espn","book":"DraftKings","mkt":"total","sel":"under","point":38.5,"price":-115}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873143","ko":"2026-12-26T01:15Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":-196}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873143","ko":"2026-12-26T01:15Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"away","point":null,"price":164}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873146","ko":"2026-12-27T18:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":130}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873146","ko":"2026-12-27T18:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"away","point":null,"price":-153}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873148","ko":"2026-12-27T18:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":-271}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873148","ko":"2026-12-27T18:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"away","point":null,"price":222}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873151","ko":"2026-12-27T18:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":-152}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873151","ko":"2026-12-27T18:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"away","point":null,"price":128}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873144","ko":"2026-12-27T18:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":127}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873149","ko":"2026-12-27T18:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":-162}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873149","ko":"2026-12-27T18:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"away","point":null,"price":136}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873152","ko":"2026-12-27T21:05Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":-153}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873152","ko":"2026-12-27T21:05Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"away","point":null,"price":129}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873154","ko":"2026-12-28T01:20Z","src":"espn","book":"DraftKings","mkt":"total","sel":"over","point":55.5,"price":-102}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873154","ko":"2026-12-28T01:20Z","src":"espn","book":"DraftKings","mkt":"total","sel":"under","point":55.5,"price":-118}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873154","ko":"2026-12-28T01:20Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":172}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873154","ko":"2026-12-28T01:20Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"away","point":null,"price":-206}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873155","ko":"2026-12-29T01:15Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":-274}
+{"ts":"2026-12-25T19:54:23.241Z","gid":"401873155","ko":"2026-12-29T01:15Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"away","point":null,"price":225}
