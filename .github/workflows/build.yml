@@ -1,6 +1,9 @@
 name: Build APK
 on:
-  push: { branches: [main] }
+  push:
+    branches: [main]
+    # phone-website changes publish through web.yml and never create a new Fire TV build
+    paths-ignore: ['web/**', 'mock/**', '**/*.md', '.github/workflows/web.yml', '.github/workflows/build.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -46,6 +49,8 @@ jobs:
           touch site/.nojekyll
           # web version for PC and phone: the same pages the app uses, served at /app/
           mkdir -p site/app && cp -r app/src/main/assets/. site/app/
+          # portrait-phone layer: website only, not in the APK
+          cp web/phone.css web/phone-icon.png site/app/ && sed "s/__WEBV__/${GITHUB_SHA::7}/" web/phone.js >> site/app/web.js
           printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=app/start.html"><title>Falcons Nest Sportsbook</title><body style="background:#05070c;color:#e9eef6;font:20px sans-serif"><p><a style="color:#ffc93c" href="app/start.html">Open Falcons Nest Sportsbook</a> &middot; <a style="color:#8794a8" href="fn.apk">Fire TV app (build ${{ github.run_number }})</a></p>' > site/index.html
           cd site && git init -q -b site
           git config user.name "nfl-gameday build" && git config user.email "actions@users.noreply.github.com"
