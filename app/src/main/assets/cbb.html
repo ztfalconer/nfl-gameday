@@ -131,7 +131,7 @@ const isTop=ev=>comp(ev).competitors.some(t=>rank(t));
 const rec=t=>(t.records||[]).find(r=>r.type==='total')?.summary||'';
 const logo=t=>t.team?.logo||`https://a.espncdn.com/i/teamlogos/ncaa/500/${t.id}.png`;
 const short=t=>t.team?.shortDisplayName||t.team?.abbreviation;
-const gTime=ev=>new Date(ev.date).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'});
+const gTime=ev=>{const d=new Date(ev.date),today=d.toDateString()===new Date().toDateString();return (today?'Today ':d.toLocaleDateString('en-US',{weekday:'short'})+' ')+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
 const net=ev=>comp(ev).broadcasts?.[0]?.names?.[0]||comp(ev).broadcast||'';
 const shortOf=(full,sh)=>{if(sh&&sh!==full)return sh;const w=String(full||'').split(' ');return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):full};
 const nameHTML=(full,sh)=>`<span class="nm" data-short="${esc(shortOf(full,sh))}">${esc(full||sh)}</span>`;

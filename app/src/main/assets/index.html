@@ -456,7 +456,7 @@ function tick(){
 setInterval(tick,1000);tick();
 
 /* ---------- render: grid ---------- */
-function gTime(ev){return new Date(ev.date).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})}
+function gTime(ev){const d=new Date(ev.date),today=d.toDateString()===new Date().toDateString();return (today?'Today ':d.toLocaleDateString('en-US',{weekday:'short'})+' ')+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
 function favGame(){const ev=events.find(e=>e.id===featId);if(!ev||state(ev)==='pre')return null;const {a,h}=teams(ev);const f=[a,h].find(t=>t.team.abbreviation===FAV)||a;return {ev,f,o:f===a?h:a}}
 function featEv(){return events.find(e=>e.id===featId)}
 function viewList(){ // what ▼ steps through for the featured game
