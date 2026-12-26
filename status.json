@@ -1,0 +1,52 @@
+{
+ "started": "2026-12-26T13:15:30.583Z",
+ "notes": [
+  "season 2026 type 2 week 16",
+  "240 games found, 32 teams",
+  "228 completed, 0 new box scores to fetch",
+  "V2 fitted on 1657 games; active: {\"margin\":\"v1\",\"winner\":\"v1\",\"spread\":\"v1\",\"total\":\"v2\",\"rushYds\":\"v2\",\"recYds\":\"v2\",\"rec\":\"v2\",\"passYds\":\"v2\",\"anytimeTD\":\"v2\"}",
+  "12 upcoming games; parlay day 2026-12-26",
+  "odds api: nothing to fetch this run",
+  "sim TB@ATL: 25000 games in 782 ms",
+  "sim LAC@MIA: 25000 games in 732 ms",
+  "sim CIN@IND: 25000 games in 1038 ms",
+  "sim WSH@MIN: 25000 games in 1056 ms",
+  "sim ARI@NO: 25000 games in 877 ms",
+  "sim NE@NYJ: 25000 games in 842 ms",
+  "sim CAR@PIT: 25000 games in 845 ms",
+  "sim CLE@BAL: 25000 games in 878 ms",
+  "sim TEN@LV: 25000 games in 915 ms",
+  "sim SF@KC: 25000 games in 873 ms",
+  "sim JAX@DAL: 25000 games in 866 ms",
+  "sim NYG@DET: 25000 games in 608 ms",
+  "daily parlays: 2 games, 99 candidates, 732 ms",
+  "odds archive: 20 new quotes",
+  "portfolio: 1251 priced bets, 73 settled"
+ ],
+ "errors": [],
+ "season": 2026,
+ "week": 16,
+ "seasonType": 2,
+ "v2": {
+  "loaded": true,
+  "active": {
+   "margin": "v1",
+   "winner": "v1",
+   "spread": "v1",
+   "total": "v2",
+   "rushYds": "v2",
+   "recYds": "v2",
+   "rec": "v2",
+   "passYds": "v2",
+   "anytimeTD": "v2"
+  },
+  "historyGames": 1657
+ },
+ "espnOnly": false,
+ "oddsRemaining": "268",
+ "finished": "2026-12-26T13:15:42.757Z",
+ "games": 228,
+ "slate": 12,
+ "parlays": 4,
+ "bytes": 3152491
+}
