@@ -11075,3 +11075,10 @@
 {"ts":"2026-12-26T22:51:24.446Z","gid":"401873153","ko":"2026-12-27T21:25Z","src":"oddsapi","book":"FanDuel","mkt":"player_rush_yds","player":"Brock Purdy","sel":"under","point":17.5,"price":-113}
 {"ts":"2026-12-26T22:51:24.446Z","gid":"401873153","ko":"2026-12-27T21:25Z","src":"oddsapi","book":"FanDuel","mkt":"player_rush_yds","player":"Emmett Johnson","sel":"over","point":9.5,"price":-113}
 {"ts":"2026-12-26T22:51:24.446Z","gid":"401873153","ko":"2026-12-27T21:25Z","src":"oddsapi","book":"FanDuel","mkt":"player_rush_yds","player":"Emmett Johnson","sel":"under","point":9.5,"price":-113}
+{"ts":"2026-12-26T23:43:23.396Z","gid":"401873147","ko":"2026-12-27T01:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":-323}
+{"ts":"2026-12-26T23:43:23.396Z","gid":"401873147","ko":"2026-12-27T01:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"away","point":null,"price":261}
+{"ts":"2026-12-26T23:43:23.396Z","gid":"401873148","ko":"2026-12-27T18:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":-273}
+{"ts":"2026-12-26T23:43:23.396Z","gid":"401873148","ko":"2026-12-27T18:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"away","point":null,"price":224}
+{"ts":"2026-12-26T23:43:23.396Z","gid":"401873151","ko":"2026-12-27T18:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":-139}
+{"ts":"2026-12-26T23:43:23.396Z","gid":"401873154","ko":"2026-12-28T01:20Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":169}
+{"ts":"2026-12-26T23:43:23.396Z","gid":"401873154","ko":"2026-12-28T01:20Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"away","point":null,"price":-202}
