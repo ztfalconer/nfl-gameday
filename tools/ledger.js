@@ -42,24 +42,24 @@ function newParlays(existingIds,daily,{now,kickoff,season}){
   return out;
 }
 /* actual value of a forecast's statistic from derived game records; null = not final / not available; 'void' = did not play */
-function actualFor(pred,recs){
+function actualFor(pred,recs,snaps){
   const team=recs.find(r=>r.gid===pred.gid&&r.abbr===pred.team), any=recs.find(r=>r.gid===pred.gid);
   if(!any)return null;
   if(pred.stat==='total')return any.pf+any.pa;
   if(pred.stat==='win'||pred.stat==='margin')return team?team.pf-team.pa:null;
   if(!team)return null;
   const p=team.players?.[pred.pid];
-  if(!p)return 'void'; // no recorded participation: void, not a zero
+  if(!p)return snaps?.[pred.gid]?.[pred.pid]>0?0:'void'; // took a snap but no box-score line = zero; no snap = void
   if(pred.stat==='td')return (p.rush?.td||0)+(p.rec?.td||0);
   const [cat,k]=pred.stat.split('.');
   const v=p[cat]?.[k];
   return v==null?0:v; // played, but no line in that category = zero (e.g. a RB with no catches)
 }
-function settleAll(preds,recs,prevSettlements){
+function settleAll(preds,recs,prevSettlements,snaps){
   const last=new Map();for(const s of prevSettlements)last.set(s.id,s);
   const out=[];
   for(const pr of preds){
-    const a=actualFor(pr,recs); if(a==null)continue;
+    const a=actualFor(pr,recs,snaps); if(a==null)continue;
     const result=a==='void'?'void':Odds.settle(a,pr.kind,pr.line);
     const prev=last.get(pr.id);
     if(prev&&prev.result===result&&prev.actual===a)continue;
@@ -85,7 +85,7 @@ if(require.main===module){
     const recs=fs.readdirSync(path.join(src,'games')).filter(f=>/^\d{4}\.json$/.test(f)).flatMap(f=>JSON.parse(fs.readFileSync(path.join(src,'games',f),'utf8')));
     const preds=fs.readdirSync(dir).filter(f=>/^predictions-\d{4}\.jsonl$/.test(f)).flatMap(f=>readJsonl(path.join(dir,f)));
     const sf=path.join(dir,'settlements.jsonl');
-    const add=settleAll(preds,recs,readJsonl(sf));
+    const add=settleAll(preds,recs,readJsonl(sf),require('./participation.js').load(src));
     if(add.length)fs.appendFileSync(sf,add.map(x=>JSON.stringify(x)).join('\n')+'\n');
     console.log(`ledger: ${add.length} settlements (${add.filter(x=>x.correction).length} corrections)`);
   }else{console.log('usage: snapshot|settle');process.exit(1)}

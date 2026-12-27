@@ -2,11 +2,14 @@
    Bets = forecasts in the immutable ledger that carried a real sportsbook price when first recorded before kickoff
    (one bet per game/market/player: the first recorded line), plus daily parlays that had a quotable book price.
    Settlement uses the final box scores (void if the player has no box-score entry; sportsbook push rules).
-   Closing-line value (CLV) compares the bet price with the last pre-kickoff quote at the same book and line. */
+   Closing-line value (CLV) = change in the bet's margin-free chance from bet time to the close, same book and side.
+   Zero means the market did not move; positive means it moved toward the bet. If the line moved, the closing market is
+   converted to the bet's own line first (lib/line-shift.js), so those bets are counted too. */
 const fs=require('fs'),path=require('path');
 const Odds=require('../app/src/main/assets/odds.js');
 const Ledger=require('./ledger.js');
 const OH=require('./lib/odds-history.js');
+const Shift=require('./lib/line-shift.js');
 const STAKE=100;
 const readJsonl=f=>fs.existsSync(f)?fs.readFileSync(f,'utf8').split('\n').filter(Boolean).map(x=>JSON.parse(x)):[];
 const PROP={'rush.yds':'player_rush_yds','rec.yds':'player_reception_yds','rec.rec':'player_receptions','pass.yds':'player_pass_yds',td:'player_anytime_td'};
@@ -36,25 +39,29 @@ function clvOf(p,close){
   if(!close||close.price==null||p.price==null)return null;
   // bet line on the same footing as the quote: spreads are stored as the side's own number (+3.5), the rule as margin > -3.5
   const betPoint=p.market==='SPR'?-p.line:p.market==='ML'?null:p.line;
-  const dec=Odds.americanToDecimal(p.price);
-  if(betPoint!=null&&close.point!=null&&close.point!==betPoint){
-    // points gained versus the close (+ = we hold the better number)
-    const pts=p.market==='SPR'?betPoint-close.point:(p.kind==='under'?betPoint-close.point:close.point-betPoint);
-    return {moved:true,points:pts};
+  const moved=betPoint!=null&&close.point!=null&&close.point!==betPoint;
+  // points gained versus the close (+ = we hold the better number)
+  const pts=!moved?undefined:p.market==='SPR'?betPoint-close.point:(p.kind==='under'?betPoint-close.point:close.point-betPoint);
+  const f=close.otherPrice!=null?Odds.devig(close.price,close.otherPrice):null;
+  if(f&&p.fairMarket!=null){
+    let q=f.a;
+    if(moved)q=p.market==='SPR'?Shift.shiftNormal(q,pts/13.5):p.market==='TOT'?Shift.shiftNormal(q,pts/10.5):p.kind==='under'?1-Shift.propOver(p.stat,1-q,close.point,betPoint):Shift.propOver(p.stat,q,close.point,betPoint);
+    return {moved,points:pts,clv:q-p.fairMarket};
   }
-  if(close.otherPrice!=null){const f=Odds.devig(close.price,close.otherPrice);if(f)return {moved:false,clv:f.a*dec-1}}
-  return {moved:false,clv:dec/Odds.americanToDecimal(close.price)-1,oneSided:true};
+  if(moved)return {moved,points:pts,clv:null};
+  if(p.stat==='td')return {moved,clv:1/Odds.americanToDecimal(close.price)-1/Odds.americanToDecimal(p.price),oneSided:true}; // one-sided market: change in the quoted chance
+  return {moved,clv:null};
 }
-function settleSingle(p,recs){
-  const a=Ledger.actualFor(p,recs); if(a==null)return null;
+function settleSingle(p,recs,snaps){
+  const a=Ledger.actualFor(p,recs,snaps); if(a==null)return null;
   if(a==='void')return {result:'void',actual:null,pnl:0};
   const r=Odds.settle(a,p.kind,p.line);
   return {result:r,actual:a,pnl:r==='win'?STAKE*(Odds.americanToDecimal(p.price)-1):r==='loss'?-STAKE:0};
 }
-function settleParlay(par,recs){
+function settleParlay(par,recs,snaps){
   let dec=1,anyOpen=false,lost=false,live=0;
   for(const l of par.legs){
-    const a=Ledger.actualFor({gid:l.gid,team:l.team,pid:l.pid,stat:l.stat},recs);
+    const a=Ledger.actualFor({gid:l.gid,team:l.team,pid:l.pid,stat:l.stat},recs,snaps);
     if(a==null){anyOpen=true;continue}
     if(a==='void')continue;                                    // void leg drops out (book rule)
     const r=Odds.settle(a,l.kind,l.line);
@@ -71,7 +78,7 @@ function summarize(name,bets){
   const staked=(w+l)*STAKE, profit=s.reduce((a,b)=>a+b.settle.pnl,0);
   const ord=s.slice().sort((a,b)=>new Date(a.ko)-new Date(b.ko));let cum=0,peak=0,dd=0;const curve=[];
   for(const b of ord){cum+=b.settle.pnl;peak=Math.max(peak,cum);dd=Math.max(dd,peak-cum);const d=String(b.ko).slice(0,10);if(curve.length&&curve[curve.length-1].d===d)curve[curve.length-1].pnl=cum;else curve.push({d,pnl:cum})}
-  const vb=bets.filter(b=>b.close?.verified&&b.clv), cl=vb.filter(b=>!b.clv.moved&&b.clv.clv!=null), mv=vb.filter(b=>b.clv.moved);
+  const vb=bets.filter(b=>b.close?.verified&&b.clv), cl=vb.filter(b=>b.clv.clv!=null), mv=vb.filter(b=>b.clv.moved);
   // 95% interval for ROI from the per-bet returns (normal approximation; shown only with 30+ settled bets)
   const r=ord.filter(b=>b.settle.result!=='push').map(b=>b.settle.pnl/STAKE), m=r.length?r.reduce((a,b)=>a+b,0)/r.length:null;
   const sd=r.length>1?Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/(r.length-1)):null;
@@ -91,7 +98,7 @@ function espnClose(p,recs){
   return null;
 }
 const NEW=b=>b.config===Ledger.CONFIG_VERSION;
-function compute({ledgerDir,recs,oddsRows,closes,slate,games,active}){
+function compute({ledgerDir,recs,oddsRows,closes,slate,games,active,snaps}){
   let preds=fs.existsSync(ledgerDir||'')?fs.readdirSync(ledgerDir).filter(f=>/^predictions-\d{4}\.jsonl$/.test(f)).flatMap(f=>readJsonl(path.join(ledgerDir,f))):[];
   const parlays=fs.existsSync(ledgerDir||'')?fs.readdirSync(ledgerDir).filter(f=>/^parlays-\d{4}\.jsonl$/.test(f)).flatMap(f=>readJsonl(path.join(ledgerDir,f))):[];
   // closing quote index: last pre-kickoff row per (gid, book, market, player, selection)
@@ -116,9 +123,9 @@ function compute({ledgerDir,recs,oddsRows,closes,slate,games,active}){
     const raw=['ML','SPR','TOT'].includes(p.market)?(p.pRaw??p.p):p.p, dec=Odds.americanToDecimal(p.price);
     const adj=p.fairMarket!=null?W_ADJ*raw+(1-W_ADJ)*p.fairMarket:null;
     const evRaw=raw*dec-1-(p.pPush||0)*(dec-1), evAdj=adj!=null?adj*dec-1-(p.pPush||0)*(dec-1):null;
-    singles.push({...p,ko:p.kickoff,mlabel:MKT_LABEL(p),pModel:raw,pAdj:adj,evRaw,evAdj,settle:settleSingle(p,recs),close,clv:clvOf(p,close)});
+    singles.push({...p,ko:p.kickoff,mlabel:MKT_LABEL(p),pModel:raw,pAdj:adj,evRaw,evAdj,settle:settleSingle(p,recs,snaps),close,clv:clvOf(p,close)});
   }
-  const pars=parlays.map(x=>({...x,ko:x.kickoff,settle:settleParlay(x,recs),clv:null}));
+  const pars=parlays.map(x=>({...x,ko:x.kickoff,settle:settleParlay(x,recs,snaps),clv:null}));
   const props=singles.filter(b=>b.market==='PLY'||b.market==='TD'), gameBets=singles.filter(b=>['ML','SPR','TOT'].includes(b.market));
   const strategies=[
     // main portfolio: two-sided markets only (vig removable), +EV after market adjustment; long-shot TDs never in it
@@ -135,7 +142,7 @@ function compute({ledgerDir,recs,oddsRows,closes,slate,games,active}){
   const byMarket=[...new Set(singles.map(b=>b.mlabel))].map(m=>summarize(m,singles.filter(b=>b.mlabel===m))).sort((a,b)=>b.bets-a.bets);
   const recent=[...singles,...pars.map(x=>({...x,label:`${x.size}-leg ${x.set==='td'?'TD':'yards'} parlay`,mlabel:'Parlay'}))]
     .filter(b=>b.settle).sort((a,b)=>new Date(b.ko)-new Date(a.ko)).slice(0,14)
-    .map(b=>({label:b.label,mlabel:b.mlabel,price:b.price,p:b.p,result:b.settle.result,actual:b.settle.actual??null,pnl:b.settle.pnl,ko:b.ko,clv:b.close?.verified&&b.clv&&!b.clv.moved?b.clv.clv:null,book:b.book||null}));
+    .map(b=>({label:b.label,mlabel:b.mlabel,price:b.price,p:b.p,result:b.settle.result,actual:b.settle.actual??null,pnl:b.settle.pnl,ko:b.ko,clv:b.close?.verified&&b.clv?b.clv.clv:null,book:b.book||null}));
   const upcoming=(slate||[]).filter(g=>g&&new Date(g.date)>Date.now()).sort((a,b)=>new Date(a.date)-new Date(b.date));
   const movement=OH.movement(oddsRows||[],upcoming.slice(0,8));
   const nextProps=upcoming.length?OH.propCompare(oddsRows||[],upcoming[0].id).map(x=>({...x,gap:Math.abs(Odds.americanToDecimal(x.dk)-Odds.americanToDecimal(x.fd))})).sort((a,b)=>b.gap-a.gap).slice(0,8):[];

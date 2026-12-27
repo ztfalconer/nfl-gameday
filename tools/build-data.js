@@ -247,7 +247,7 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
   let tracker=null;
   try{
     const games={};for(const r of HIST?.recs||[])if(r.home)games[r.gid]={home:r.abbr,away:r.opp};for(const g of slate)if(g)games[g.id]={home:g.home,away:g.away};
-    tracker=Portfolio.compute({ledgerDir:process.env.LEDGER_DIR,recs:HIST?.recs||[],oddsRows:OH.load(process.env.LEDGER_DIR),closes:OH.loadCloses(process.env.LEDGER_DIR),slate:slate.filter(Boolean),games,active});
+    tracker=Portfolio.compute({ledgerDir:process.env.LEDGER_DIR,recs:HIST?.recs||[],oddsRows:OH.load(process.env.LEDGER_DIR),closes:OH.loadCloses(process.env.LEDGER_DIR),slate:slate.filter(Boolean),games,active,snaps:require('./participation.js').load(process.env.HISTORY_DIR)});
     note(`portfolio: ${tracker.counts.pricedBets} priced bets, ${tracker.strategies[0].settled} settled`);
   }catch(e){warn('portfolio: '+e.message)}
   for(const g of slate)if(g){delete g._inj;delete g.legs;delete g.v1legs}

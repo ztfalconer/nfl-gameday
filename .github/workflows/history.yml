@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['tools/history.js', 'tools/lib/**', 'tools/backtest.js', 'tools/ledger.js', 'app/src/main/assets/core.js', 'app/src/main/assets/odds.js', '.github/workflows/history.yml']
+    paths: ['tools/history.js', 'tools/lib/**', 'tools/backtest.js', 'tools/ledger.js', 'tools/participation.js', 'app/src/main/assets/core.js', 'app/src/main/assets/odds.js', '.github/workflows/history.yml']
 permissions:
   contents: write
 concurrency: { group: store, cancel-in-progress: false }
@@ -27,6 +27,8 @@ jobs:
           fi
       - name: Update the historical store
         run: node tools/history.js history-out
+      - name: Snap counts for grading
+        run: node tools/participation.js history-out
       - name: Check out the ledger branch
         run: |
           if git ls-remote --exit-code --heads origin ledger >/dev/null; then

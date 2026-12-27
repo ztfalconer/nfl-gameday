@@ -14,11 +14,27 @@ test('parlay: a void leg drops out and the price is recomputed from the remainin
   par.legs.push({gid:'g1',team:'DET',pid:'p2',stat:'rec.rec',kind:'over',line:4.5,price:150});
   assert.equal(P.settleParlay(par,recs).pnl,-100);
 });
-test('closing-line value: same line uses the no-vig close; a moved line reports points gained',()=>{
-  const c1=P.clvOf(pred({price:110}),{point:65.5,price:-120,otherPrice:100});
-  const fair=(120/220)/((120/220)+(100/200));assert.ok(Math.abs(c1.clv-(fair*2.1-1))<1e-9);
-  const c2=P.clvOf(pred({line:65.5}),{point:68.5,price:-110,otherPrice:-110});assert.equal(c2.moved,true);assert.equal(c2.points,3,'over 65.5 vs close 68.5 = 3 points better');
-  const c3=P.clvOf(pred({market:'SPR',stat:'margin',line:-3.5,kind:'over'}),{point:2.5,price:-110,otherPrice:-110});assert.equal(c3.points,1,'+3.5 taken, +2.5 at close');
+test('closing-line value: zero when the market does not move, whatever the margin',()=>{
+  const same=P.clvOf(pred({price:-115,fairMarket:0.5}),{point:65.5,price:-115,otherPrice:-115});assert.ok(Math.abs(same.clv)<1e-9);
+  const up=P.clvOf(pred({price:110,fairMarket:0.46}),{point:65.5,price:-120,otherPrice:100});
+  const fair=(120/220)/((120/220)+(100/200));assert.ok(Math.abs(up.clv-(fair-0.46))<1e-9);
+});
+test('closing-line value: a moved line is converted to the bet line and signed for the side held',()=>{
+  const c=(o,l)=>P.clvOf(pred({fairMarket:0.5,...o}),l);
+  const a=c({line:65.5},{point:68.5,price:-110,otherPrice:-110});assert.equal(a.points,3);assert.ok(a.clv>0&&a.clv<0.1);
+  assert.ok(c({line:65.5,kind:'under'},{point:68.5,price:-110,otherPrice:-110}).clv<0);
+  assert.ok(c({stat:'rec.rec',line:3.5},{point:4.5,price:-110,otherPrice:-110}).clv>0.05);
+  const s=c({market:'SPR',stat:'margin',line:-3.5},{point:2.5,price:-110,otherPrice:-110});assert.equal(s.points,1,'+3.5 taken, +2.5 at close');assert.ok(s.clv>0.02&&s.clv<0.04);
+  assert.ok(c({market:'TOT',stat:'total',line:45.5,kind:'under'},{point:43.5,price:-110,otherPrice:-110}).clv>0);
+  assert.equal(P.clvOf(pred({fairMarket:null}),{point:65.5,price:-110,otherPrice:null}).clv,null);
+});
+test('a snap with no box-score line is graded as zero; no snap stays void',()=>{
+  const sn={g1:{p9:12}};
+  assert.equal(P.settleSingle(pred({pid:'p9',stat:'td',kind:'atLeast',line:1}),recs,sn).result,'loss');
+  assert.equal(P.settleSingle(pred({pid:'p9',stat:'rec.rec',kind:'under',line:0.5}),recs,sn).result,'win');
+  assert.equal(P.settleSingle(pred({pid:'p8'}),recs,sn).result,'void');
+  const Part=require('../tools/participation.js');
+  assert.deepEqual(Part.build(Part.parseCSV('game_id,pfr_player_id,position,offense_snaps\nA,x,WR,5\nA,y,WR,0\nA,z,CB,3\n'),[{pfr_id:'x',espn_id:'11'},{pfr_id:'y',espn_id:'12.0'},{pfr_id:'z',espn_id:'13'}],[{game_id:'A',espn:'99'}]),{99:{11:5}});
 });
 test('portfolio bets only the model-favoured side of a game line, once',()=>{
   const d=fs.mkdtempSync(path.join(os.tmpdir(),'pf'));
