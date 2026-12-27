@@ -1,0 +1,46 @@
+rows 745 games 23 {14: 31, 15: 507, 16: 207}
+
+ALL n=745 over rate 0.503  Brier {'mkt': np.float64(0.2449), 'prod': np.float64(0.2622), 'ens': np.float64(0.2561), 'lgbm': np.float64(0.2567), 'struct': np.float64(0.2585), 'xgb': np.float64(0.2557)} logloss {'mkt': np.float64(0.6828), 'prod': np.float64(0.723), 'ens': np.float64(0.7066)}
+  prod-mkt Brier diff [np.float64(0.0173), np.float64(0.0074), np.float64(0.026), 23]
+  ens-mkt Brier diff [np.float64(0.0113), np.float64(0.002), np.float64(0.0188), 23]
+  ens-prod Brier diff [np.float64(-0.006), np.float64(-0.0127), np.float64(0.0008), 23]
+  mean abs gap to market: prod 0.088 v3 0.080 | corr of gaps with result: prod -0.037 v3 -0.004 | mean prod 31.69 v3 31.91 actual 31.71 line 29.96
+
+pass_yds n=41 over rate 0.488  Brier {'mkt': np.float64(0.2496), 'prod': np.float64(0.277), 'ens': np.float64(0.2393), 'lgbm': np.float64(0.2372), 'struct': np.float64(0.2513), 'xgb': np.float64(0.2408)} logloss {'mkt': np.float64(0.6924), 'prod': np.float64(0.7514), 'ens': np.float64(0.6697)}
+  prod-mkt Brier diff [np.float64(0.0273), np.float64(-0.0048), np.float64(0.0558), 23]
+  ens-mkt Brier diff [np.float64(-0.0103), np.float64(-0.03), np.float64(0.0099), 23]
+  ens-prod Brier diff [np.float64(-0.0376), np.float64(-0.0723), np.float64(0.0004), 23]
+  mean abs gap to market: prod 0.108 v3 0.070 | corr of gaps with result: prod -0.130 v3 0.206 | mean prod 214.68 v3 232.64 actual 220.27 line 229.23
+
+rec n=288 over rate 0.517  Brier {'mkt': np.float64(0.2375), 'prod': np.float64(0.265), 'ens': np.float64(0.2506), 'lgbm': np.float64(0.2505), 'struct': np.float64(0.2534), 'xgb': np.float64(0.2478)} logloss {'mkt': np.float64(0.6678), 'prod': np.float64(0.7288), 'ens': np.float64(0.6949)}
+  prod-mkt Brier diff [np.float64(0.0275), np.float64(0.014), np.float64(0.0394), 23]
+  ens-mkt Brier diff [np.float64(0.0131), np.float64(0.0016), np.float64(0.0238), 23]
+  ens-prod Brier diff [np.float64(-0.0144), np.float64(-0.0279), np.float64(-0.0012), 23]
+  mean abs gap to market: prod 0.094 v3 0.079 | corr of gaps with result: prod -0.103 v3 -0.011 | mean prod 2.88 v3 2.76 actual 2.89 line 2.70
+
+rec_yds n=288 over rate 0.507  Brier {'mkt': np.float64(0.25), 'prod': np.float64(0.2574), 'ens': np.float64(0.2622), 'lgbm': np.float64(0.2626), 'struct': np.float64(0.2651), 'xgb': np.float64(0.2624)} logloss {'mkt': np.float64(0.6931), 'prod': np.float64(0.7087), 'ens': np.float64(0.7182)}
+  prod-mkt Brier diff [np.float64(0.0075), np.float64(-0.003), np.float64(0.0167), 23]
+  ens-mkt Brier diff [np.float64(0.0122), np.float64(0.0007), np.float64(0.0233), 23]
+  ens-prod Brier diff [np.float64(0.0048), np.float64(-0.0049), np.float64(0.0153), 23]
+  mean abs gap to market: prod 0.076 v3 0.078 | corr of gaps with result: prod 0.021 v3 -0.026 | mean prod 33.04 v3 31.40 actual 31.80 line 27.93
+
+rush_yds n=128 over rate 0.469  Brier {'mkt': np.float64(0.2484), 'prod': np.float64(0.2616), 'ens': np.float64(0.2603), 'lgbm': np.float64(0.2633), 'struct': np.float64(0.257), 'xgb': np.float64(0.2631)} logloss {'mkt': np.float64(0.69), 'prod': np.float64(0.733), 'ens': np.float64(0.7187)}
+  prod-mkt Brier diff [np.float64(0.0132), np.float64(-0.0076), np.float64(0.0359), 23]
+  ens-mkt Brier diff [np.float64(0.0119), np.float64(-0.0086), np.float64(0.0342), 23]
+  ens-prod Brier diff [np.float64(-0.0013), np.float64(-0.0147), np.float64(0.0111), 23]
+  mean abs gap to market: prod 0.094 v3 0.090 | corr of gaps with result: prod 0.010 v3 -0.018 | mean prod 34.87 v3 34.37 actual 35.94 line 32.03
+
+blend weight on model (min log loss; week 15 -> scored on week 16)
+prod fit wk<=15: 0.05 | wk16 logloss at w: 0.6878, market only 0.6857, 35%: 0.7028 | best in hindsight on all 0.0
+   bootstrap 95% range of best weight [0.   0.   0.15]
+ens fit wk<=15: 0.15 | wk16 logloss at w: 0.6891, market only 0.6857, 35%: 0.6953 | best in hindsight on all 0.0
+   bootstrap 95% range of best weight [0.      0.      0.40125]
+
+biggest disagreements: hit rate vs predicted (production side)
+                n  model  market    hit
+gap                                    
+(-1.0, 0.02]  151  0.528   0.535  0.689
+(0.02, 0.05]  133  0.546   0.512  0.481
+(0.05, 0.1]   215  0.580   0.505  0.488
+(0.1, 0.15]   115  0.632   0.510  0.426
+(0.15, 1.0]   131  0.703   0.491  0.519

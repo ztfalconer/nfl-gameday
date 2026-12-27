@@ -1,0 +1,59 @@
+name: V3 research shadow
+# Copies each new production player forecast into the V3 experiment before kickoff, grades both models, and writes a weekly report.
+# Reads production's ledger; writes only to the separate "v3" branch. The app, its data and the production model are never touched.
+on:
+  workflow_run:
+    workflows: ['Update stats & bets data']
+    types: [completed]
+  schedule:
+    - cron: '40 13 * * *'    # grade finished games; the report is rewritten daily and archived by date on Tuesdays
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: v3-shadow, cancel-in-progress: false }
+env: { OMP_NUM_THREADS: '1', OPENBLAS_NUM_THREADS: '1' }
+jobs:
+  shadow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - name: Get the ledger and the V3 record
+        run: |
+          U="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git clone -q --depth 1 --branch ledger "$U" /tmp/ledger
+          if git ls-remote --exit-code --heads origin v3 >/dev/null; then git clone -q --depth 1 --branch v3 "$U" /tmp/v3; else mkdir /tmp/v3 && cd /tmp/v3 && git init -q -b v3; fi
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13', cache: pip, cache-dependency-path: research/requirements.txt }
+      - run: pip install -q -r research/requirements.txt
+      - name: Anything to do?
+        id: todo
+        run: |
+          n=$(python research/shadow.py pending /tmp/ledger /tmp/v3); echo "$n new production forecasts"; echo "n=$n" >> $GITHUB_OUTPUT
+          [ "$n" -gt 0 ] || [ "${{ github.event_name }}" != workflow_run ] && echo "run=1" >> $GITHUB_OUTPUT || true
+      - name: Season of past data (cached)
+        if: steps.todo.outputs.run == '1'
+        uses: actions/cache@v4
+        with: { path: /tmp/nv-old, key: nflverse-old-v1-${{ hashFiles('research/fetch.sh') }} }
+      - if: steps.todo.outputs.run == '1'
+        run: bash research/fetch.sh /tmp/nv-old /tmp/nv
+      - name: Checks
+        if: steps.todo.outputs.run == '1'
+        run: python research/test_shadow.py
+      - name: V3 forecasts before kickoff
+        if: steps.todo.outputs.n != '0'
+        run: python -W ignore research/shadow.py predict /tmp/nv /tmp/nv/games.csv /tmp/ledger /tmp/v3
+      - name: Grade and report
+        if: github.event_name != 'workflow_run'
+        run: |
+          python -W ignore research/shadow.py grade /tmp/nv /tmp/nv/games.csv /tmp/ledger /tmp/v3
+          python -W ignore research/shadow.py report /tmp/ledger /tmp/v3
+      - name: Save (append-only)
+        if: steps.todo.outputs.run == '1'
+        run: |
+          cd /tmp/v3
+          for f in $(git ls-files '*.jsonl'); do git show HEAD:$f > /tmp/old; head -c $(stat -c %s /tmp/old) $f | cmp - /tmp/old || { echo "::error::$f was rewritten, refusing to save"; exit 1; }; done
+          git config user.name "nfl-gameday v3" && git config user.email "actions@users.noreply.github.com"
+          git add -A && git diff --cached --quiet && exit 0
+          git commit -qm "v3 $(date -u +%FT%TZ)"
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:v3

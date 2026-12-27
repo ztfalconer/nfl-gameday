@@ -1,0 +1,9 @@
+main portfolio         same line  n   52 games  6 | market moved toward the bet +0.45 pts [+0.02, +1.01] | EV at close -4.5% of which margin -5.5%
+main portfolio         line moved n   39 games  6 | market moved toward the bet +1.11 pts [+0.20, +2.10] | EV at close -3.2% of which margin -5.4%
+main portfolio         all        n   91 games  6 | market moved toward the bet +0.73 pts [+0.14, +1.31] | EV at close -4.0% of which margin -5.4%
+all two-sided props    same line  n  283 games 16 | market moved toward the bet +0.05 pts [-0.16, +0.28] | EV at close -5.4% of which margin -5.6%
+all two-sided props    line moved n  232 games 16 | market moved toward the bet +0.40 pts [+0.08, +0.77] | EV at close -4.6% of which margin -5.4%
+all two-sided props    all        n  515 games 16 | market moved toward the bet +0.21 pts [+0.01, +0.41] | EV at close -5.0% of which margin -5.5%
+  model gap > 10 pts   same line  n  102 games 16 | market moved toward the bet +0.40 pts [-0.02, +0.85] | EV at close -4.7% of which margin -5.5%
+  model gap > 10 pts   line moved n   74 games 16 | market moved toward the bet +0.45 pts [-0.34, +1.41] | EV at close -4.5% of which margin -5.4%
+  model gap > 10 pts   all        n  176 games 16 | market moved toward the bet +0.42 pts [-0.07, +0.94] | EV at close -4.6% of which margin -5.5%

@@ -3,3 +3,6 @@ build/
 local.properties
 *.png.tmp
 data-out/
+
+__pycache__/
+research/data/
