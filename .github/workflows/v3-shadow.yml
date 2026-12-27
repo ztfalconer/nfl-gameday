@@ -34,7 +34,9 @@ jobs:
       - name: Season of past data (cached)
         if: steps.todo.outputs.run == '1'
         uses: actions/cache@v4
-        with: { path: /tmp/nv-old, key: nflverse-old-v1-${{ hashFiles('research/fetch.sh') }} }
+        with:
+          path: /tmp/nv-old
+          key: nflverse-old-v1-2026
       - if: steps.todo.outputs.run == '1'
         run: bash research/fetch.sh /tmp/nv-old /tmp/nv
       - name: Checks
