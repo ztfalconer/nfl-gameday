@@ -1,0 +1,12 @@
+name: OddsPapi check
+# Manual research job. Tests one finished game; prints a summary only.
+on: { workflow_dispatch: }
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 research/oddspapi_probe.py
+        env: { ODDSPAPI_KEY: '${{ secrets.ODDSPAPI_KEY }}' }
