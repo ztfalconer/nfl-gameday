@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     # phone-website changes publish through web.yml and never create a new Fire TV build
-    paths-ignore: ['tools/**', 'tests/**', '.gitignore', '.github/workflows/data.yml', '.github/workflows/history.yml', '.github/workflows/tests.yml', '.github/workflows/audit.yml', 'web/**', 'mock/**', '**/*.md', 'research/**', '.github/workflows/v3-shadow.yml', '.github/workflows/oddspapi.yml', '.github/workflows/web.yml', '.github/workflows/build.yml']
+    paths-ignore: ['tools/**', 'tests/**', '.gitignore', '.github/workflows/data.yml', '.github/workflows/history.yml', '.github/workflows/tests.yml', '.github/workflows/audit.yml', 'web/**', 'mock/**', '**/*.md', 'research/**', '.github/workflows/v3-shadow.yml', '.github/workflows/oddspapi.yml', '.github/workflows/props-pull.yml', '.github/workflows/web.yml', '.github/workflows/build.yml']
   workflow_dispatch:
 permissions:
   contents: write
