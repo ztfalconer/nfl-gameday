@@ -9,7 +9,7 @@ r = []; tot = 0
 for g in map(json.loads, open(sys.argv[1])):
     for bk, sn, pid, st, line, ot, o, u in g['odds']:
         tot += 1; a = A.get((g['game_id'], names.get(pid), st))
-        if a is None or line % 1 == 0: continue
+        if a is None or line % 1 == 0 or not ot: continue   # see quote_check.py
         if u is not None and not .97 <= 1 / o + 1 / u <= 1.25: continue
         f = lambda t: np.nan if t not in a else (1 - np.exp(-a[t])) if st == 'td' else float(np.interp(line + .5, GRID[st], a[t]))
         r.append((g['game_id'], a['week'], names[pid], a['pos'], st, sn, bk, line, ot, o, u or np.nan, int(a['y'] > line), f('v3'), f('v3s')))
