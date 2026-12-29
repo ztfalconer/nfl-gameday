@@ -4,7 +4,6 @@ on:
   workflow_dispatch:
     inputs:
       games: { description: 'most games to pull this run', default: '9999' }
-      probe: { description: 'only list which books have props', type: boolean, default: false }
       fresh: { description: 'ignore saved prices and start over', type: boolean, default: false }
 permissions: { contents: write }
 concurrency: { group: oddspapi, cancel-in-progress: false }
@@ -12,14 +11,12 @@ env: { ODDSPAPI_KEY: '${{ secrets.ODDSPAPI_KEY }}', OMP_NUM_THREADS: '2' }
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with: { python-version: '3.13', cache: pip, cache-dependency-path: research/requirements.txt }
       - run: pip install -q -r research/requirements.txt
-      - if: ${{ inputs.probe }}
-        run: python -u research/books_probe.py && exit 1
       - run: |
           curl -sfL --retry 4 -o /tmp/games.csv https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv
           mkdir -p /tmp/v && touch /tmp/v/props.jsonl
@@ -28,6 +25,7 @@ jobs:
             git fetch -q --depth 1 origin odds-vault-free && git show FETCH_HEAD:props.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:ODDSPAPI_KEY | tar xz -C /tmp/v
           fi
       - run: python -u research/oddspapi_pull.py /tmp/games.csv /tmp/v/props.jsonl ${{ inputs.games }}
+      - run: python -u research/books_pull.py /tmp/games.csv /tmp/v/books.jsonl ${{ inputs.games }}
       - name: Save encrypted
         if: always()
         run: |
