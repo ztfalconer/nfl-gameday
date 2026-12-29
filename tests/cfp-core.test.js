@@ -21,3 +21,6 @@ test('ordinary bowls are ignored',()=>{assert.equal(CFP.parseNote('Pop-Tarts Bow
 test('2026 March Madness, real ESPN data: all 63 games land in the right place',()=>{const m=MM.build(real('mm-2026'));
   assert.equal(m.lost.length,0);assert.equal(m.done,63);assert.equal(m.opening.length,4);assert.equal(m.champion.abbr,'MICH');
   for(let r=1;r<6;r++)m.G[r].forEach(x=>[0,1].forEach(k=>{const f=m.G[r-1][2*x.g+k];assert.equal(x.teams[k].id,f.teams[f.win].id)}))});
+test('bowl logos: picked from ESPN\'s name, sponsors don\'t confuse it, unknown bowls keep their text',()=>{const C=require('../app/src/main/assets/cfp-core.js'),b=n=>C.bowlLogo(n)?.replace(/.*\/|\.png/g,'')??null,fs=require('fs');
+  assert.deepEqual(['Valero Alamo Bowl','Liberty Mutual Music City Bowl','AutoZone Liberty Bowl','College Football Playoff Quarterfinal at the Rose Bowl Game Pres. by Prudential','College Football Playoff Quarterfinal at the Goodyear Cotton Bowl Classic','Pop-Tarts Bowl','SERVPRO First Responder Bowl','Las Vegas Bowl',''].map(b),['alamo','music-city','liberty','rose','cotton','pop-tarts','first-responder',null,null]);
+  for(const n of ['Sun','Texas','Gator','Peach','Sugar','Orange','Fiesta','Citrus','Arizona','ReliaQuest'])assert.ok(fs.existsSync('app/src/main/assets/'+C.bowlLogo('X '+n+' Bowl')),n)});
