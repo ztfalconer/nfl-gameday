@@ -76,7 +76,7 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue,hoops})
     const d=P.archive(rows);
     // this week and the playoffs: fresher lines and more prop types from PropLine (display only, the model keeps its own source)
     if(pl)try{let old={};try{old=JSON.parse(fs.readFileSync(path.join(OUT,'nfl.json')))}catch(e){}
-      const y=new Date(Date.now()-180*864e5).getUTCFullYear(),F=`${ES}football/nfl/scoreboard`,all=(await Promise.all([F,...[1,2,3,5].map(w=>`${F}?seasontype=3&week=${w}&dates=${y}`)].map(u=>J(u).catch(()=>({}))))).flatMap(j=>j.events||[]);
+      const y=new Date(Date.now()-180*864e5).getUTCFullYear(),F=`${ES}football/nfl/scoreboard`,now=await J(F).catch(()=>({})),nx=P.nextWeek(now),all=(await Promise.all([F,...(nx?[F+nx]:[]),...[1,2,3,5].map(w=>`${F}?seasontype=3&week=${w}&dates=${y}`)].map(u=>J(u).catch(()=>({}))))).flatMap(j=>j.events||[]);
       const ev=[...new Map(all.map(e=>[e.id,e])).values()].filter(e=>pre(e)&&teams(e).every(t=>+t.id>0));d.at={};
       for(const e of ev){const t=old.at?.[e.id];if(t){d.at[e.id]=t;if(old.games?.[e.id])d.games[e.id]=old.games[e.id];if(old.props?.[e.id])d.props[e.id]=old.props[e.id]}}
       const ask=ev.filter(e=>stale(e,d.at[e.id])),list=ask.length?await pl.events('football_nfl'):[];let n=0;

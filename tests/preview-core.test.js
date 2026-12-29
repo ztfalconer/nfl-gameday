@@ -16,3 +16,5 @@ test('player props: both books on one row, newest line kept, matched to season l
   assert.equal(L.length,2);assert.deepEqual(L[0].fd,[57.5,-110,-118]);assert.deepEqual(L[0].dk,[52.5,-110,null]);
   const G=P.teamProps(L,[{d:'2026-10-10',p:{'Mark Fletcher Jr.':[null,90,null,null,1]}},{d:'2026-09-05',p:{'Mark Fletcher Jr.':[null,30,null,null,0]}},{d:'2026-10-03',p:{'Mark Fletcher Jr.':[null,60,null,null,0]}},{d:'2026-10-17',p:{'Mark Fletcher Jr.':[null,60,null,null,2]}}]);
   assert.equal(G.rush[0].avg,60);assert.equal(G.rush[0].l3,70);assert.equal(G.rush[0].hit,3);assert.equal(G.td[0].hit,2);assert.deepEqual(G.pass,[])});
+test('next NFL week once this one is finished',()=>{const b=(t,w,s)=>({season:{year:2026,type:t},week:{number:w},events:[{status:{type:{state:s}}}]});
+  assert.equal(P.nextWeek(b(2,16,'post')),'?seasontype=2&week=17&dates=2026');assert.equal(P.nextWeek(b(2,16,'pre')),null);assert.equal(P.nextWeek(b(2,18,'post')),'?seasontype=3&week=1&dates=2026');assert.equal(P.nextWeek(b(3,3,'post')),'?seasontype=3&week=5&dates=2026');assert.equal(P.nextWeek(b(3,5,'post')),null)});

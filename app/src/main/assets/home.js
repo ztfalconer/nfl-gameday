@@ -63,7 +63,7 @@ function isOpen(){return document.body.classList.contains('home')}
 function choose(){
   if(level==='menu'){
     const id=['board','parlays','daily','tracker','lions','teams','props','games'][foc.menu];
-    if(id==='props'){const g=events.filter(x=>state(x)==='pre').sort((x,y)=>new Date(x.date)-new Date(y.date))[0];if(g)location.href='preview.html?sport=nfl&event='+g.id;return}
+    if(id==='props'){const g=events.filter(x=>state(x)==='pre').sort((x,y)=>new Date(x.date)-new Date(y.date))[0];location.href='preview.html?sport=nfl'+(g?'&event='+g.id:'');return}
     if(id==='teams'||id==='games'){level=id;render();return}
     close();
     if(id==='board'){returnTo=null;Screens.close();view=0;applyView();renderStrip();return}

@@ -84,10 +84,12 @@ const poGame=k=>{const x=po?.G[k];return x&&x.state==='pre'&&x.teams.every(Boole
 const poTrack=x=>`index.html?po=${POY}&week=${PO.WEEK[x.r]}&game=${encodeURIComponent(x.id)}`;
 /* NFL: scores and seeds from ESPN, team seasons from the NFL data file, both books from the lines the NFL job already saved */
 async function loadWeek(){
-  const my=++seq, want=id;
+  const my=++seq;let want=id;
   try{
     if(!season||Date.now()-seasonAt>9e5)try{season=await get('https://raw.githubusercontent.com/ztfalconer/nfl-gameday/data/data.json?t='+Math.floor(Date.now()/9e5));seasonAt=Date.now()}catch(e){}
-    const [board,s,f]=await Promise.all([get(API+'/scoreboard'),get(API+'/summary?event='+encodeURIComponent(want)).catch(()=>null),getFile()]);
+    let board=await get(API+'/scoreboard');const nx=P.nextWeek(board);if(nx)board=await get(API+'/scoreboard'+nx);
+    if(!want){want=id=(board.events||[]).filter(e=>e.status.type.state==='pre').sort((x,y)=>new Date(x.date)-new Date(y.date))[0]?.id||null;if(!want){$('body').innerHTML='<div class="none">No upcoming NFL games</div>';return}}
+    const [s,f]=await Promise.all([get(API+'/summary?event='+encodeURIComponent(want)).catch(()=>null),getFile()]);
     if(my!==seq)return;
     evs=board.events||[];sum=s;file=f;await fresher(want);if(my!==seq)return;
     evs.forEach(e=>e.competitions[0].competitors.forEach(c=>AB[c.id]=c.team.abbreviation));if(sAt!==seasonAt){S=Object.fromEntries(Object.entries(season?.teams||{}).map(([k,t])=>[k,Core.season(t.games)]));sAt=seasonAt}

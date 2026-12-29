@@ -72,6 +72,9 @@ function teamProps(list,logs){
       return {...x,p:B.n,line,g:V.length,avg:V.reduce((a,b)=>a+b,0)/V.length,l3:V.slice(-3).reduce((a,b)=>a+b,0)/Math.min(3,V.length),hit:V.filter(v=>m==='td'?v>0:v>line).length,...(m==='td'?{first:all.td1?.[k],two:all.td2?.[k]}:{})}})
       .sort((x,y)=>m==='td'?prob(y.dk?.[1]??y.fd?.[1])-prob(x.dk?.[1]??x.fd?.[1]):y.line-x.line)}
   return out}
+/* ESPN shows the finished week until Wednesday: the query for the week after it, or null while this one still has games to play */
+function nextWeek(b){const y=b?.season?.year,t=b?.season?.type,w=b?.week?.number;if(!y||!w||(b.events||[]).some(e=>e.status.type.state==='pre'))return null;
+  const n=t===2?(w<18?[2,w+1]:[3,1]):t===3?({1:[3,2],2:[3,3],3:[3,5]})[w]:null;return n&&`?seasontype=${n[0]}&week=${n[1]}&dates=${y}`}
 /* saved line rows -> {gameId:{draftkings,fanduel}}, latest quote for each side */
 function archive(rows){
   const G={},pr={};let at=null;const K={DraftKings:'draftkings',FanDuel:'fanduel'};
@@ -81,5 +84,5 @@ function archive(rows){
     if(r.mkt==='spread')b.sp[s]=[r.point,r.price];else if(r.mkt==='ml')b.ml[s]=r.price;else b.tot[r.sel==='over'?'o':'u']=[r.point,r.price]}
   return {games:G,oddsAt:at,props:Object.fromEntries(Object.entries(pr).map(([k,L])=>[k,{at:L.reduce((a,r)=>r.ts>a?r.ts:a,''),list:propList(L)}]))};
 }
-return {archive,findGame,propList,teamProps,logLine,hoopLog,person,num,prob,fmt,pt,espnBook,better,outlook,record,rec,norm,apiGame};
+return {nextWeek,archive,findGame,propList,teamProps,logLine,hoopLog,person,num,prob,fmt,pt,espnBook,better,outlook,record,rec,norm,apiGame};
 });
