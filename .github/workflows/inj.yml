@@ -1,0 +1,15 @@
+name: Injury check
+on: { push: { branches: [inj-check] } }
+permissions: { contents: read }
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          cat > a.js <<'J'
+          (async()=>{const S='https://site.api.espn.com/apis/site/v2/sports/',g=async u=>(await fetch(u)).json();
+          for(const [k,q] of [['football/nfl',''],['football/college-football','?dates=20261230-20270101&groups=80'],['basketball/mens-college-basketball',''],['basketball/nba',''],['hockey/nhl','']]){const b=await g(S+k+'/scoreboard'+q);for(const e of (b.events||[]).slice(0,2)){const s=await g(S+k+'/summary?event='+e.id);console.log('##',k,e.name,e.date,'sum',(s.injuries||[]).map(t=>t.team?.abbreviation+':'+(t.injuries||[]).length).join(' ')||'none');const i=(s.injuries||[]).flatMap(t=>t.injuries||[]);console.log(JSON.stringify(i.slice(0,3)).slice(0,1300));const st={};i.forEach(x=>st[x.status]=(st[x.status]||0)+1);console.log(JSON.stringify(st))}
+          const L=await g(S+k+'/injuries');console.log('league list',(L.injuries||[]).length,JSON.stringify((L.injuries||[]).slice(0,1)).slice(0,700))}})()
+          J
+          node a.js
