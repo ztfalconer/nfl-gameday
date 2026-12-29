@@ -1,0 +1,7 @@
+<!DOCTYPE html><meta charset="utf-8"><title>probe</title><pre id="o">loading</pre><script>
+const B='https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball',cut=v=>Array.isArray(v)?v.slice(0,12).map(cut):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).filter(([k])=>!/^(links?|logos?|logo|headshot|href|uid|guid|images|footer|slug|alternateColor|status|description|abbreviation2)$/i.test(k)).map(([k,x])=>[k,cut(x)])):v;
+(async()=>{const s=await(await fetch(B+'/scoreboard?groups=50&limit=400')).json(),L=s.events.filter(e=>e.status.type.state==='pre'&&e.competitions[0].competitors.some(c=>(c.curatedRank?.current||99)<=25)),e=L[0];
+const d=await(await fetch(B+'/summary?event='+e.id)).json();
+document.getElementById('o').textContent=L.length+' '+e.id+' '+e.name+' '+e.date+'\nkeys '+Object.keys(d).join(' ')+'\nodds '+JSON.stringify(cut(e.competitions[0].odds||[])).slice(0,300)+'\nats '+JSON.stringify(cut(d.againstTheSpread))+'\npred '+JSON.stringify(cut(d.predictor))+'\ninj '+JSON.stringify(cut(d.injuries||null)).slice(0,500)+'\npc '+JSON.stringify(cut(d.pickcenter||[])).slice(0,1500)+'\nbox '+JSON.stringify(cut(d.boxscore?.teams?.map(t=>[t.team.abbreviation,t.statistics.map(x=>x.name+'='+x.displayValue)])))+'\nlead '+JSON.stringify(cut(d.leaders||[])).slice(0,2200)+'\nnames '+L.map(x=>x.competitions[0].competitors.map(c=>c.team.displayName).join(' v ')).join(' | ')
+})().catch(e=>document.getElementById('o').textContent='ERR '+e.stack)
+</script>
