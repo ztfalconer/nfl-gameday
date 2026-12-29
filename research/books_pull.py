@@ -1,6 +1,7 @@
 """Free multi-book prop prices (OddsPapi history; does not use the monthly quota). Every live two-sided line and touchdown price at three moments.
 Usage: python books_pull.py <games.csv> <books.jsonl> [max games]"""
 import sys, os, json, datetime as dt, csv; from zoneinfo import ZoneInfo
+from concurrent.futures import ThreadPoolExecutor
 import oddspapi_pull as O; from props_pull import NAME
 GROUPS = ['draftkings,fanduel,pinnacle', 'kalshi,novig.us,betmgm', 'caesars,bet365-nj,fanatics', 'betrivers,espnbet,circasports']; SNAPS = {'20h': 1200, '3h': 180, 'close': 15}
 def at(s, ts):
@@ -14,7 +15,7 @@ def main(gf, out, cap):
         k = dt.datetime.strptime(g['gameday'] + ' ' + g['gametime'], '%Y-%m-%d %H:%M').replace(tzinfo=ZoneInfo('America/New_York')).astimezone(O.UTC)
         if k + dt.timedelta(hours=6) < now: G[g['game_id']] = (NAME[g['home_team']], NAME[g['away_team']], k)
     print('saved', len(have), 'to pull', len(G), flush=True)
-    if not G: return
+    if not G: return names(out)
     fx = {}; days = sorted({v[2].date() for v in G.values()}); d = days[0]
     while d <= days[-1]:
         for f in O.rows(O.get('fixtures', sportId=14, tournamentId=31, **{'from': str(d - dt.timedelta(days=1)), 'to': str(d + dt.timedelta(days=8))})):
@@ -25,14 +26,14 @@ def main(gf, out, cap):
     for m in O.rows(O.get('markets', sportId=14)):
         if m.get('marketName') in ('Player To Score TD (incl. overtime)', 'Player To Score TD'):
             s = {str(o['outcomeId']): {'yes': 'over', '1+': 'over', 'no': 'under'}.get(str(o['outcomeName']).lower()) for o in m['outcomes']}; TD[str(m['marketId'])] = {k: v for k, v in s.items() if v}
-    n = 0; f = open(out, 'a')
-    for gid, (h, a, ko) in sorted(G.items(), key=lambda x: x[1][2], reverse=True):
+    n = 0; f = open(out, 'a'); ex = ThreadPoolExecutor(4)
+    for gid, (hm, aw, ko) in sorted(G.items(), key=lambda x: x[1][2], reverse=True):
         if n >= cap: break
-        z = [i for t, i in fx.get((h, a), []) if abs((t - ko).total_seconds()) < 2 * 86400]
+        z = [i for t, i in fx.get((hm, aw), []) if abs((t - ko).total_seconds()) < 2 * 86400]
         if not z: print('no fixture', gid); continue
         P = []; seen = set()
-        for grp in GROUPS:
-            for bk, d in ((O.get('historical-odds', fixtureId=z[0], bookmakers=grp) or {}).get('bookmakers') or {}).items():
+        for h in ex.map(lambda grp: O.get('historical-odds', fixtureId=z[0], bookmakers=grp), GROUPS):
+            for bk, d in ((h or {}).get('bookmakers') or {}).items():
                 seen.add(bk); best = {}
                 for mid, m in d.get('markets', {}).items():
                     if mid in M: st, line, ot, side = M[mid]
@@ -47,11 +48,12 @@ def main(gf, out, cap):
                                 if p: best.setdefault((sn, pid, st, line, int(ot)), {})[side[oid]] = p
                 for (sn, pid, st, line, ot), q in best.items():
                     if (st == 'td' and 'over' in q) or ('over' in q and 'under' in q): P.append([bk, sn, pid, st, line, ot, q['over'], q.get('under')])
+        if len(seen) < 6: print('too few books, will retry next run', gid, len(seen)); continue
         f.write(json.dumps(dict(game_id=gid, odds=P)) + '\n'); f.flush(); n += 1
         if n % 10 == 0 or n < 3: print(n, gid, 'books', len(seen), 'quotes', len(P), flush=True)
-    f.close(); nm = {}
-    for t in ((O.get('players', sportId=14) or {}).get('participants') or {}).values():
-        for q in t.get('players', []): nm[str(q['playerId'])] = q['playerName']
+    f.close(); names(out)
+def names(out):
+    nm = O.player_names()
     if nm:
-        old = json.load(open(out + '.names')) if os.path.exists(out + '.names') else {}; ids = {str(o[2]) for x in open(out) for o in json.loads(x)['odds']}; old.update({k: nm[k] for k in ids if k in nm}); json.dump(old, open(out + '.names', 'w')); print('names', len(old), 'of', len(ids))
+        old = json.load(open(out + '.names')) if os.path.exists(out + '.names') else {}; ids = {str(o[2]) for x in open(out) for o in json.loads(x)['odds']}; old.update({k: nm[k] for k in ids if k in nm}); json.dump(old, open(out + '.names', 'w')); c = [str(o[2]) for x in open(out) for o in json.loads(x)['odds']]; print('names', len(old), 'of', len(ids), '| quotes without a name %.1f%%' % (100 * sum(i not in old for i in c) / len(c)))
 if __name__ == '__main__': main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 9999)

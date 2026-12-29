@@ -1,15 +1,15 @@
 """Free 2026 prop-price history (OddsPapi) for the V3 market test. For each finished game keeps, per player, statistic and book, the balanced
 over/under line at two moments: 20 hours before kickoff (when production usually bets) and 15 minutes before kickoff (close; every line shows as suspended at 5 minutes).
 History calls do not use the monthly quota; fixture and market lists do (about 20 of 250). Usage: python oddspapi_pull.py <games.csv> <out.jsonl> [max games]"""
-import sys, os, json, time, csv, datetime as dt, urllib.request, urllib.parse, urllib.error
+import sys, os, json, time, csv, threading, datetime as dt, urllib.request, urllib.parse, urllib.error
 from zoneinfo import ZoneInfo
 from props_pull import NAME
-K = os.environ.get('ODDSPAPI_KEY', '').strip(); UTC = dt.timezone.utc; last = [0.]
+K = os.environ.get('ODDSPAPI_KEY', '').strip(); UTC = dt.timezone.utc; last = [0.]; LK = threading.Lock()
 STAT = {'Rush Yards': 'rush_yds', 'Receiving Yards': 'rec_yds', 'Receptions': 'rec', 'Pass Yards': 'pass_yds'}
 rows = lambda x: x if isinstance(x, list) else next((v for v in (x or {}).values() if isinstance(v, list)), [])
 def get(path, **q):
     for i in range(6):
-        time.sleep(max(0, 3.6 - (time.time() - last[0]))); last[0] = time.time()
+        with LK: time.sleep(max(0, 3.6 - (time.time() - last[0]))); last[0] = time.time()
         try:
             r = urllib.request.Request(f'https://api.oddspapi.io/v4/{path}?' + urllib.parse.urlencode({**q, 'apiKey': K}), headers={'User-Agent': 'nfl-gameday-research', 'Accept': 'application/json'})
             with urllib.request.urlopen(r, timeout=180) as h: return json.load(h)
@@ -20,6 +20,13 @@ def get(path, **q):
             if e.code < 500: return None
         except Exception as e: print(path, type(e).__name__)
         time.sleep(4 * (i + 1))
+def player_names():
+    nm = {}
+    for k, v in (get('participants', sportId=14) or {}).items():
+        if isinstance(v, str) and ', ' in v: nm[str(int(k) - 10 ** 12) if int(k) > 10 ** 12 else k] = v
+    for t in ((get('players', sportId=14) or {}).get('participants') or {}).values():
+        for q in t.get('players', []): nm[str(q['playerId'])] = q['playerName']
+    return nm
 def markets():
     """marketId -> (stat, line, includes overtime, {outcomeId: over|under})"""
     out = {}
@@ -74,8 +81,6 @@ def main(gf, out, cap=9999):
             f.write(json.dumps(dict(game_id=gid, fixture=fx[key], kickoff=ko.isoformat(), odds=P)) + '\n'); f.flush(); n += 1
             if n % 10 == 0 or n < 4: print(n, gid, len(P), 'balanced lines', flush=True)
     print('pulled', n, 'missing', miss)
-    ids = {str(o[2]) for x in map(json.loads, open(out)) for o in x['odds']}; nm = {}
-    for t in ((get('players', sportId=14) or {}).get('participants') or {}).values():
-        for q in t.get('players', []): nm[str(q['playerId'])] = q['playerName']
+    ids = {str(o[2]) for x in map(json.loads, open(out)) for o in x['odds']}; nm = player_names()
     json.dump({k: nm[k] for k in ids if k in nm}, open(out + '.names', 'w')); print('names', len([k for k in ids if k in nm]), 'of', len(ids))
 if __name__ == '__main__': main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 9999)
