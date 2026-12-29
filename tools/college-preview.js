@@ -1,18 +1,20 @@
 /* Data for the college preview pages: DraftKings + FanDuel lines (The Odds API, 3 credits per sport per run) and records against the spread (ESPN, free).
    node tools/college-preview.js OUTDIR   env: ODDS_API_KEY. Separate from the NFL model and its data.
    Football: playoff games, priced only within 48 hours of one. Basketball: Top 25, Spartans and Sun Devils games, priced once a day, see lib/credit-plan.js.
+   PropLine (free) prices both; The Odds API is the backup.
    Credits: the NFL model's prices come first, so basketball stops at the floor in lib/credit-plan.js and the playoff at 40. */
-const fs=require('fs'),path=require('path'),P=require('../app/src/main/assets/preview-core.js'),CFP=require('../app/src/main/assets/cfp-core.js'),Core=require('../app/src/main/assets/core.js'),OH=require('./lib/odds-history.js');
+const fs=require('fs'),path=require('path'),P=require('../app/src/main/assets/preview-core.js'),CFP=require('../app/src/main/assets/cfp-core.js'),Core=require('../app/src/main/assets/core.js'),OH=require('./lib/odds-history.js'),PL=require('./lib/propline.js');
 const OUT=process.argv[2],KEY=process.env.ODDS_API_KEY,ES='https://site.api.espn.com/apis/site/v2/sports/',OA='https://api.the-odds-api.com/v4/sports';
 const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status+' '+u.replace(/apiKey=[^&]+/,'apiKey=***'));return r}, J=async u=>(await get(u)).json();
 const pool=async(L,n,f)=>{let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<L.length)await f(L[i++])}))};
 const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
 const teams=e=>e.competitions[0].competitors, pre=e=>e.status.type.state==='pre';
+const pl=(process.env.PROPLINE_KEY||'').trim()?PL.client(process.env.PROPLINE_KEY.trim()):null;
 let credits=null;
 const bbFloor=require('./lib/credit-plan.js')(etDay(Date.now()),new Date().toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'short'}),+new Date().toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',hourCycle:'h23'}));
 
 const PROPS='player_pass_yds,player_rush_yds,player_reception_yds,player_receptions,player_anytime_td';
-async function sport({key,espn,odds,events,floor,due,props}){
+async function sport({key,espn,odds,events,floor,due,props,plSport,plDue}){
   const file=path.join(OUT,key+'.json'),old=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):{}, E=ES+espn;
   if(!events.length)return console.log(key,'no upcoming games');
   const d={games:old.games||{},props:old.props||{},logs:old.logs||{},ats:old.ats||{},seen:old.seen||{},oddsAt:old.oddsAt,checked:new Date().toISOString()};
@@ -28,7 +30,17 @@ async function sport({key,espn,odds,events,floor,due,props}){
     d.ats[id]={abbr,played:Object.keys(L).length,...P.record(Object.values(L))}});
   for(const k of Object.keys(d.seen))if(!ids.some(([id])=>id===k)&&Object.keys(d.seen).length>120){delete d.seen[k];delete d.ats[k]}
   console.log(key,Object.values(d.ats).map(r=>`${r.abbr} ${P.rec(r.w,r.l,r.p)} (${r.n} of ${r.played})`).join(', '));
-  if(KEY&&due(old)&&credits>=floor){
+  // PropLine first (free); The Odds API only fills in when it fails
+  let done=0;const ask=pl&&plDue?events.filter(e=>new Date(e.date)-Date.now()<5*864e5):[];
+  if(ask.length)try{const list=await pl.events(plSport),miss=[];
+    for(const e of ask){const c=teams(e),I={a:c.find(q=>q.homeAway==='away').id,h:c.find(q=>q.homeAway==='home').id},x=PL.find(list,I,e.date);if(!x){miss.push(e.name);continue}
+      try{const o=await pl.odds(plSport,x.id,props),b=PL.lines(o,I),ts=new Date().toISOString();if(Object.keys(b).length){d.games[e.id]=b;done++}else miss.push(e.name+' (no lines)');
+        if(props){const L=PL.props(o,e.id,e.date,ts);console.log('props',e.name,L.length,'player lines from PropLine');if(L.length)d.props[e.id]={at:ts,list:L}}}catch(err){miss.push(e.name+' ('+err.message+')')}}
+    if(done)d.oddsAt=new Date().toISOString();console.log(key,'PropLine priced',done,'of',ask.length,'| requests left today',pl.left(),miss.length?'| missing: '+miss.join('; '):'');
+  }catch(err){console.log(key,err.message)}
+  for(const k of Object.keys(d.games))if(!events.some(e=>e.id===k))delete d.games[k];
+  if(done||pl&&!plDue)console.log(key,'| Odds API credits left',credits);
+  else if(KEY&&due(old)&&credits>=floor){
     const r=await get(`${OA}/${odds}/odds?apiKey=${KEY}&regions=us&markets=h2h,spreads,totals&oddsFormat=american&bookmakers=draftkings,fanduel`), list=await r.json();
     credits=+r.headers.get('x-requests-remaining');d.games={};const miss=[];
     for(const e of events){const a=teams(e).find(q=>q.homeAway==='away'),h=teams(e).find(q=>q.homeAway==='home'),b=P.apiGame(list,a.team.displayName,h.team.displayName,e.date);
@@ -53,14 +65,14 @@ async function sport({key,espn,odds,events,floor,due,props}){
   if(KEY){const r=await get(`${OA}?apiKey=${KEY}`);credits=+r.headers.get('x-requests-remaining')}   // this call is free
   const year=CFP.season(new Date());
   if(year){const ev=((await J(CFP.feed(year))).events||[]).filter(e=>pre(e)&&teams(e).every(t=>+t.id>0));
-    await sport({key:'cfb',espn:'football/college-football',odds:'americanfootball_ncaaf',events:ev,floor:40,props:true,
+    await sport({key:'cfb',espn:'football/college-football',odds:'americanfootball_ncaaf',events:ev,floor:40,props:true,plSport:'football_ncaaf',plDue:true,
       due:o=>ev.some(e=>new Date(e.date)-Date.now()<48*36e5)&&(!o.oddsAt||Date.now()-new Date(o.oddsAt)>10*36e5||ev.some(e=>!o.games?.[e.id]))})}
   // NFL playoffs: reuse the lines the NFL job saved on the ledger branch
   const led=process.env.NFL_ODDS;if(led&&fs.existsSync(led)){const rows=fs.readFileSync(led,'utf8').trim().split('\n').map(l=>{try{return JSON.parse(l)}catch(e){return {}}}).filter(r=>r.ko&&new Date(r.ko)>Date.now());
     const d=P.archive(rows);fs.writeFileSync(path.join(OUT,'nfl.json'),JSON.stringify(d));console.log('nfl games with lines',Object.keys(d.games).length,'as of',d.oddsAt)}
   // basketball: today's Top 25 (every tournament game in March) plus my teams
   const b=(await J(ES+'basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates='+etDay(Date.now()).replace(/-/g,''))).events||[];
-  await sport({key:'cbb',espn:'basketball/mens-college-basketball',odds:'basketball_ncaab',floor:bbFloor??Infinity,
+  await sport({key:'cbb',espn:'basketball/mens-college-basketball',odds:'basketball_ncaab',floor:bbFloor??Infinity,plSport:'basketball_ncaab',plDue:bbFloor!=null,
     events:b.filter(e=>pre(e)&&(teams(e).some(t=>(t.curatedRank?.current||99)<=25||['127','9'].includes(t.id))||/NCAA.*Championship/i.test(e.competitions[0].notes?.[0]?.headline||''))),
     due:o=>bbFloor!=null&&(!o.oddsAt||etDay(o.oddsAt)!==etDay(Date.now()))});
 })().catch(e=>{console.error(String(e.message));process.exit(1)});

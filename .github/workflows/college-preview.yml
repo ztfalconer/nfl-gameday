@@ -1,12 +1,12 @@
 name: College preview data
-# DraftKings + FanDuel lines for the football playoff and Top 25 basketball (3 odds credits per sport per run) and records against the spread. Publishes to the "cfb-data" branch.
+# DraftKings + FanDuel lines for the football playoff and Top 25 basketball (PropLine, free; The Odds API as backup) and records against the spread. Publishes to the "cfb-data" branch.
 on:
   schedule:
     - cron: '40 15 * 1,2,3,4,11,12 *'
-    - cron: '40 21 * 1,2 0,5,6'   # Friday basketball, and NFL lines saved since the morning on weekends
+    - cron: '40 21 * 1,2,12 *'   # afternoon refresh: playoff props before evening kickoffs, Friday basketball, NFL lines saved since the morning
   push:
     branches: [props]
-    paths: ['tools/college-preview.js', '.github/workflows/college-preview.yml']
+    paths: ['tools/college-preview.js', 'tools/lib/propline.js', '.github/workflows/college-preview.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -28,7 +28,7 @@ jobs:
         run: |
           Y=$(date -u -d '-6 months' +%Y)
           git fetch -q --depth=1 origin ledger && git show FETCH_HEAD:odds/odds-$Y.jsonl > nfl-odds.jsonl || rm -f nfl-odds.jsonl
-      - env: { ODDS_API_KEY: '${{ secrets.ODDS_API_KEY }}', NFL_ODDS: nfl-odds.jsonl }
+      - env: { ODDS_API_KEY: '${{ secrets.ODDS_API_KEY }}', PROPLINE_KEY: '${{ secrets.PROPLINE_KEY }}', NFL_ODDS: nfl-odds.jsonl }
         run: set -o pipefail; node tools/college-preview.js out 2>&1 | tee out/log.txt
       - run: |
           cd out && ls *.json >/dev/null || exit 0
