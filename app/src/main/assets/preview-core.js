@@ -13,11 +13,11 @@ function espnBook(pc,when){
   if(when==='close'&&b.tot.o[0]==null&&pc.overUnder!=null)b.tot={o:[+pc.overUnder,num(pc.overOdds)],u:[+pc.overUnder,num(pc.underOdds)]};
   return b.sp.h[0]==null&&b.ml.h==null&&b.tot.o[0]==null?null:b;
 }
-/* which book is better for the bettor on one side: 0, 1, or -1 when equal or not comparable. Points first, then price. */
+/* which book is better for the bettor on one side: 0, 1, or -1. Only when it wins outright: better points for a worse price is a trade-off, not a better bet. */
 function better(kind,x,y){
   if(!x||!y||x[1]==null||y[1]==null)return -1;
-  if(kind!=='ml'&&x[0]!==y[0]){if(x[0]==null||y[0]==null)return -1;const hi=kind==='o'?x[0]<y[0]:x[0]>y[0];return hi?0:1}
-  return x[1]===y[1]?-1:dec(x[1])>dec(y[1])?0:1;
+  let p=0;if(kind!=='ml'){if(x[0]==null||y[0]==null)return -1;p=Math.sign(kind==='o'?y[0]-x[0]:x[0]-y[0])}
+  const c=Math.sign(dec(x[1])-dec(y[1]));return p*c<0||!p&&!c?-1:p+c>0?0:1;
 }
 const avg=L=>{L=L.filter(x=>x!=null);return L.length?L.reduce((a,b)=>a+b,0)/L.length:null};
 function outlook(books){
