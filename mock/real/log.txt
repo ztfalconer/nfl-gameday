@@ -1,0 +1,8 @@
+400 basketball/mens-college-basketball/scoreboard?groups=100&limit=200&dates=20260315-20260408
+400 football/college-football/scoreboard?groups=80&limit=200&dates=20251218-20260121
+400 football/college-football/scoreboard?groups=80&limit=200&dates=20261217-20270127
+400 football/nfl/scoreboard?limit=100&dates=20260110-20260209
+200 football/college-football/scoreboard?groups=80&limit=400
+cfb-now 47
+200 https://a.espncdn.com/i/teamlogos/ncaa/500-dark/9.png
+200 https://a.espncdn.com/i/teamlogos/ncaa/500-dark/150.png
