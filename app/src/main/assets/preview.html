@@ -183,8 +183,8 @@ function draw(ev,px){
   if(PRO&&ev?.season?.type===3){const t=$('tour');t.src=`logos/${Q.get('sport')}-playoffs.png`;t.alt=ICE?'Stanley Cup Playoffs':'NBA Playoffs'}
   const conf=px?.f==='n'?'NFC':'AFC', info=PO.SEASONS[POY]||{};
   const SPR=ICE?'puck line':'spread';
-  $('title').innerHTML=WEEK?`<span>NFL</span>${px.week?' · Week '+px.week:''}`:NFL?`<span>${px.r==='sb'?esc(info.sb||'Super Bowl'):px.r==='c'?conf+' Championship':PO.ROUND[px.r]}</span>${px.r==='w'||px.r==='d'?' · '+conf:''}${ev?'':' · if the season ended today'}`:CFY?(g.rd===3?'<span>National Championship</span>':`<span>${esc(g.bowl?g.bowl+' Bowl':CFP.ROUND[g.rd])}</span>${g.bowl?' · '+CFP.ROUND[g.rd]:''}`):
-    mm?`<span>${mm.rd<0?'Opening Round':MM.ROUND[mm.rd]}</span>${mm.region?' · '+esc(mm.region):''}`:`<span>${PRO?Q.get('sport').toUpperCase():CB?'College Basketball':'College Football'}</span>${note&&note.length<44?' · '+esc(note):''}`;
+  $('title').innerHTML=WEEK?'':NFL?`<span>${px.r==='sb'?esc(info.sb||'Super Bowl'):px.r==='c'?conf+' Championship':PO.ROUND[px.r]}</span>${px.r==='w'||px.r==='d'?' · '+conf:''}${ev?'':' · if the season ended today'}`:CFY?(g.rd===3?'<span>National Championship</span>':`<span>${esc(g.bowl?g.bowl+' Bowl':CFP.ROUND[g.rd])}</span>${g.bowl?' · '+CFP.ROUND[g.rd]:''}`):
+    mm?`<span>${mm.rd<0?'Opening Round':MM.ROUND[mm.rd]}</span>${mm.region?' · '+esc(mm.region):''}`:PRO||CB?(note&&note.length<44?`<span>${esc(note)}</span>`:''):`<span>College Football</span>${note&&note.length<44?' · '+esc(note):''}`;   // the logo top right already names the league
   const i=next.indexOf(NFL?px.k:ev.id);$('pos').textContent=next.length>1&&i>=0?`◀ ▶ game ${i+1} of ${next.length}`:'';
 
   /* lines: both books from the same pull so prices compare fairly; DraftKings straight from ESPN when that pull is missing or old */
