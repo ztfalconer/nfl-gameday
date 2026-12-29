@@ -107,12 +107,14 @@ footer{border-top:2px solid var(--line);padding:8px 0 10px;overflow:hidden}
   </main>
   <footer><div id="swrap"><div id="strip"></div></div></footer>
 </div>
-<script src="web.js"></script>
+<script src="web.js"></script><script src="cfp-core.js"></script>
 <script>
 const API='https://site.api.espn.com/apis/site/v2/sports/football/college-football';
 const FAVS=['127','9']; // Michigan State, Arizona State
 const ROTATE_MS=40000, PER=9;
-let all=[], games=[], featId=null, summary=null, view=0, pinned=false, focIdx=-1, pageOff=0, lastOk=0, mine={};
+// opened from the playoff bracket: ?cfp=2026&event=ID
+const Q=new URLSearchParams(location.search), CFY=Q.get('cfp');
+let all=[], games=[], featId=CFY?Q.get('event'):null, summary=null, view=0, pinned=!!CFY, focIdx=-1, pageOff=0, lastOk=0, mine={};
 
 /* ---------- scaling + helpers ---------- */
 function fit(){const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,s=Math.min(W/1920,H/1080),st=document.getElementById('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
@@ -145,9 +147,9 @@ function sortGames(list){
 }
 async function loadBoard(){
   try{
-    const d=await getJSON(API+'/scoreboard?groups=80&limit=400'); // FBS; ESPN returns the current week (bowls and playoff in December)
+    const d=await getJSON(CFY?CFP.feed(encodeURIComponent(CFY)):API+'/scoreboard?groups=80&limit=400'); // FBS; ESPN returns the current week (bowls and playoff in December)
     all=d.events||[];
-    games=sortGames(all.filter(ev=>isFav(ev)||isTop(ev)));
+    games=sortGames(all.filter(ev=>CFY?comp(ev).competitors.every(t=>+t.id>0):isFav(ev)||isTop(ev)));
     lastOk=Date.now();
     if(!featId||!games.find(e=>e.id===featId))featId=pickFeatured();
     renderHeader();renderStrip();
@@ -184,8 +186,9 @@ async function loadMine(){ // Spartans and Sun Devils: last result and next game
 function renderHeader(){
   const n={in:0,pre:0,post:0};games.forEach(e=>n[state(e)]++);
   $('counts').innerHTML=`<span class="lv"><b>${n.in}</b>${n.in?'<i class="dot"></i>':''}Live</span><span><b>${n.post}</b>Final</span><span><b>${n.pre}</b>Upcoming</span>`;
-  $('title').textContent="College Football · "+new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  $('title').textContent=CFY?cfpTitle():"College Football · "+new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 }
+function cfpTitle(){const p=featEv()&&CFP.parseEvent(featEv());return 'Playoff · '+(!p?'':p.rd===3?'National Championship':p.bowl?p.bowl+' Bowl '+CFP.ROUND[p.rd]:CFP.ROUND[p.rd])}
 setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET'},1000);
 
 /* ---------- views for the featured game ---------- */
@@ -296,7 +299,7 @@ function renderStrip(){
 }
 setInterval(()=>{if(focIdx<0&&games.length>PER){pageOff=pageOff+PER>=games.length?0:pageOff+PER;renderStrip()}},9000);
 let focT=0;
-function feature(id){featId=id;view=0;summary=null;renderStrip();renderFeat();renderRight();loadSummary()}
+function feature(id){featId=id;if(CFY)renderHeader();view=0;summary=null;renderStrip();renderFeat();renderRight();loadSummary()}
 setInterval(()=>{ // rotate through live games when not pinned and on the default view
   if(pinned||view!==0)return;
   const live=games.filter(e=>state(e)==='in'); if(live.some(isFav)||live.length<2)return;
@@ -308,7 +311,7 @@ setInterval(()=>{ // rotate through live games when not pinned and on the defaul
 window.handleBack=()=>{
   if(focIdx>=0){focIdx=-1;renderStrip();return true}
   if(view!==0){view=0;renderRight();return true}
-  location.href='start.html';return true;
+  location.href=CFY?'cfp.html?year='+encodeURIComponent(CFY):'start.html';return true;
 };
 window.toggleSeason=()=>{location.href='start.html'};
 addEventListener('keydown',e=>{
@@ -327,5 +330,5 @@ addEventListener('keydown',e=>{
   }
 });
 loadBoard();loadMine();
-setTimeout(()=>location.reload(),((24*60+240)-(new Date().getHours()*60+new Date().getMinutes()))%(24*60)*60000+60000);
+if(!CFY)setTimeout(()=>location.reload(),((24*60+240)-(new Date().getHours()*60+new Date().getMinutes()))%(24*60)*60000+60000);
 </script></body></html>

@@ -4,7 +4,7 @@
 if(!/^https?:$/.test(location.protocol))return;
 const H=document.documentElement; H.classList.add('web');
 const key=k=>dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));
-const page=/mm\.html/.test(location.pathname)?'mm':/c[bf]b\.html/.test(location.pathname)?'cbb':/start\.html|\/app\/?$/.test(location.pathname)?'start':'nfl';
+const page=/(mm|cfp)\.html/.test(location.pathname)?'mm':/c[bf]b\.html/.test(location.pathname)?'cbb':/start\.html|\/app\/?$/.test(location.pathname)?'start':'nfl';
 const idx=el=>[...el.parentElement.children].indexOf(el);
 
 /* toolbar: Back · ▲ · ▼ · Home (sits in the empty middle of the header) */

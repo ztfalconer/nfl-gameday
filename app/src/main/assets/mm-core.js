@@ -8,8 +8,8 @@ const ROUND=['First Round','Second Round','Sweet 16','Elite Eight','Final Four',
 /* one row per season. pairs = which regions meet in the Final Four; the committee announces it on Selection Sunday,
    and the feed corrects it by itself as soon as a semifinal has teams */
 const SEASONS={
-  2026:{from:'20260317',to:'20260406',show:['2026-03-15','2026-04-08']},
-  2027:{from:'20270316',to:'20270405',show:['2027-03-14','2027-04-08'],
+  2026:{show:['2026-03-15','2026-04-08']},
+  2027:{show:['2027-03-14','2027-04-08'],
     // shown until ESPN lists the game itself: Sweet 16 and Elite Eight day by region, then the Final Four and title game
     days:{Midwest:['Fri, Mar 26','Sun, Mar 28'],East:['Fri, Mar 26','Sun, Mar 28'],South:['Thu, Mar 25','Sat, Mar 27'],West:['Thu, Mar 25','Sat, Mar 27'],ff:['Sat, Apr 3','Mon, Apr 5']}},
 };
@@ -34,7 +34,7 @@ function parseEvent(ev){
   const n=(c.notes||[]).map(x=>parseNote(x.headline)).find(Boolean); if(!n)return null;
   const st=ev.status?.type||c.status?.type||{};
   return {id:String(ev.id),date:ev.date,rd:n.rd,region:n.region,state:st.state||'pre',detail:st.shortDetail||'',off:/postpon|cancel/i.test(st.name||''),
-    timeSet:c.timeValid!==false&&!/TBD/.test(st.shortDetail||''),net:c.broadcasts?.[0]?.names?.[0]||c.broadcast||'',teams:(c.competitors||[]).map(team)};
+    timeSet:c.timeValid!==false&&!/TBD/.test(st.shortDetail||''),net:String(c.broadcasts?.[0]?.names?.[0]||c.broadcast||'').split('/')[0],teams:(c.competitors||[]).map(team)};
 }
 
 function build(events,opts={}){

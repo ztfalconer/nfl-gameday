@@ -23,7 +23,7 @@ header .logo{width:384px;height:64px;margin-right:14px;image-rendering:pixelated
 .up{position:absolute;left:2px;bottom:56px;font-size:18px;line-height:1;font-weight:600;color:#fff;white-space:nowrap}
 .dn{position:absolute;left:8px;top:59px;font-size:18px;line-height:1;font-weight:700;color:#8794a8;white-space:nowrap}.g.live .dn{color:#ff6b6b}
 .reg{position:absolute;width:216px;font-size:32px;line-height:38px;font-weight:800}
-.mm{position:absolute;left:772px;top:0;width:320px;text-align:center;font-size:58px;line-height:.98;font-weight:800;font-style:italic;letter-spacing:-1px}.mm span{color:#ffc93c}
+.mm{position:absolute;left:762px;top:-26px;width:340px;height:146px;object-fit:contain}.mm.ff{top:-62px;height:270px}
 .semi{position:absolute;top:435px;width:260px;height:112px;border:1px solid #26324a;border-radius:10px;background:#111826;padding:6px 8px;cursor:pointer}
 .semi.live,.champ.live{border-color:#c2404c}.semi .r,.champ .r{height:34px;font-size:26px}.semi p{font-size:19px;line-height:26px;font-weight:600;color:#a5b0c2;padding-left:9px}
 .above{position:absolute;font-size:18px;line-height:1;font-weight:600;color:#fff;text-align:center;white-space:nowrap}
@@ -44,7 +44,7 @@ header .logo{width:384px;height:64px;margin-right:14px;image-rendering:pixelated
 <script src="web.js"></script><script src="mm-core.js"></script>
 <script>
 const Q=new URLSearchParams(location.search), YEAR=+Q.get('year')||MM.season(new Date())||2027, S=MM.SEASONS[YEAR]||MM.SEASONS[2027];
-const FEED=`https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=100&limit=200&dates=${S.from}-${S.to}`;
+const FEED=`https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=100&limit=200&dates=${YEAR}`;
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function fit(){const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,s=Math.min(W/1920,H/1080),st=$('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
 addEventListener('resize',fit);fit();setTimeout(fit,500);
@@ -87,7 +87,7 @@ function draw(){
   $('tabs').innerHTML=['Results',...people.map(p=>p.name)].map((n,i)=>`<div class="tab${i===view?' on':''}${isF('tab',i)}" data-t="${i}">${esc(i||!early()?n:'Bracket')}${i&&!early()?` <small>${people[i-1].right}</small>`:''}</div>`).join('');
   $('tabs').querySelector('.foc')?.scrollIntoView({inline:'nearest',block:'nearest'});
   if(!m||m.phase==='empty'){$('board').innerHTML=`<div class="none">${m?`The ${YEAR} bracket isn’t out yet<small>It fills in here on Selection Sunday.</small>`:'Loading the bracket…'}</div>`;return}
-  const e=early(), title='<div class="mm">MARCH<br><span>MADNESS</span></div>';
+  const e=early(), ff=YEAR===2027&&m.G[3].every(x=>x.win>=0), title=ff?'<img class="mm ff" src="logos/ff.png" alt="2027 Men’s Final Four, Detroit">':'<img class="mm" src="logos/mm.png" alt="March Madness">';
   const shown=m.G.slice(0,e?2:4).flat(), R=m.regions;
   let h=wires(e?1:3)+shown.map(box).join('')+title;
   h+=[0,1,2,3].map(k=>`<div class="reg" style="${k<2?`left:${e?232:696}px;text-align:${e?'center':'left'}`:`left:${e?1416:952}px;text-align:${e?'center':'right'}`};top:${(k%2)*492+(e?206:146)}px">${esc(R[k])}</div>`).join('');
@@ -136,7 +136,7 @@ function openGame(x){
   location.href=`cbb.html?mm=${YEAR}&event=${encodeURIComponent(x.id)}&date=${d}&round=${encodeURIComponent((x.rd<0?'Opening Round':MM.ROUND[x.rd])+(x.region?' · '+x.region:''))}`;
 }
 const focused=()=>foc?.z==='next'?upNext()[foc.i]:foc&&MM.toGame(foc)?(g=>m.G[g.rd][g.g])(MM.toGame(foc)):null;
-window.handleBack=()=>{try{sessionStorage.removeItem('mm-spot')}catch(e){}location.href='start.html';return true};
+window.handleBack=()=>{try{sessionStorage.removeItem('mm-spot')}catch(e){}location.href='start.html?tournaments=1';return true};
 window.toggleSeason=()=>{location.href='start.html'};
 addEventListener('keydown',e=>{
   const d={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.key];

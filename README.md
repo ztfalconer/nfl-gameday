@@ -15,7 +15,9 @@ Full-screen NFL scoreboard and live game stats for Fire TV (Fire OS). Personal u
 
 ## March Madness (branch `march-madness`)
 - `mm.html` is the full bracket; `mm-core.js` holds its logic (no network code, tested in `tests/mm-core.test.js`).
-- The tile shows on the sport picker only during the tournament window in `MM.SEASONS`. `start.html?mm=1` shows it any time.
+- `start.html` shows NFL, College Basketball and Tournaments (`?tournaments=1`: CFP, bowl games, NFL Playoffs, March Madness). College Football gets its own tile from late August to early December.
+- `cfp.html` is the playoff bracket; logic in `cfp-core.js`, tested on real scores in `mock/real/`. Games open in `cfb.html?cfp=YEAR&event=ID`.
+- ESPN rejects date ranges (`dates=A-B`). Use a season year, or `seasontype=3&week=999&dates=YEAR` for just the football playoff.
 - `mm.html?year=2026` loads last year's tournament from ESPN, to check the bracket against real data.
 - Games open in `cbb.html?mm=YEAR&event=ID&date=YYYYMMDD`; Back returns to the same spot in the bracket.
 - `python3 mock/shot_mm.py OUT` takes screenshots and walks the pages with a simulated remote, on made-up data (`mock/mm-feed.js`).
