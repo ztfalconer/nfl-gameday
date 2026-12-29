@@ -19,7 +19,8 @@ header{display:flex;align-items:center;height:64px;margin-bottom:14px}header .lo
 .dn{position:absolute;left:14px;top:calc(100% + 7px);font-size:22px;line-height:1;font-weight:700;color:#8794a8;white-space:nowrap}.dn.ln{color:#e6dcc0;font-size:21px}.g.live .dn{color:#ff6b6b}
 .top{position:absolute;left:832px;top:-68px;width:200px;height:200px;object-fit:contain}.conf{position:absolute;top:-6px;font-size:58px;line-height:1;font-weight:800}.conf small{display:block;margin-top:8px;font-size:22px;font-weight:600;color:#a5b0c2}
 .bye{position:absolute;top:34px;height:64px;border:1px solid #26324a;border-radius:12px;background:#111826;padding:5px 14px}.bye .r u{font-size:20px;color:#a5b0c2}.r u.rec{font-size:22px;font-weight:600;color:#a5b0c2}
-.hunt{position:absolute;left:640px;bottom:2px;width:584px;text-align:center;font-size:24px;line-height:1.5}.hunt h3{font-size:24px;margin-bottom:4px}.hunt b{color:#ffc93c}.hunt span{white-space:nowrap}
+.hunt{position:absolute;left:600px;bottom:0;width:664px}.hunt h3{text-align:center;font-size:24px;line-height:1.2;margin-bottom:10px}.hunt div{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:8px}.hunt b{flex:none;width:52px;font-size:22px;color:#ffc93c}
+.hunt span{display:flex;align-items:center;gap:7px;height:44px;padding:0 11px;border:1px solid #26324a;border-radius:9px;background:#111826;font-size:22px;font-weight:700;white-space:nowrap}.hunt img{width:28px;height:28px;object-fit:contain}.hunt small{font-size:19px;font-weight:600;color:#a5b0c2;margin-left:3px}
 .champ{border:2px solid #ffc93c;background:#1c1708}.champ .up{text-align:center;left:0}
 .win{position:absolute;left:742px;width:380px;height:64px;border-radius:12px;background:#ffc93c;color:#0b0d12;padding:0 22px;display:flex;align-items:center;justify-content:space-between;font-size:27px;font-weight:800;white-space:nowrap}
 .next{position:absolute;left:640px;bottom:0;width:584px}.next h3{text-align:center;font-size:24px;line-height:1.2;margin-bottom:8px}.next>div{display:flex;justify-content:center;gap:10px}
@@ -71,7 +72,7 @@ function draw(){
   if(m.champion)h+=`<div class="win" style="top:700px"><span>Champions</span><span>${m.champion.seed??''} ${esc(m.champion.name)}</span></div>`;
   const n=m.next.slice(0,4);
   if(n.length)h+=`<div class="next"><h3>Up next</h3><div>${n.map(x=>`<div class="n" data-g="${x.k}">${x.teams.map(t=>`${t.seed??''} ${esc(t.abbr)}`).join('<br>')}<small>${new Date(x.date).toLocaleDateString('en-US',{...ET,weekday:'short'})}${x.timeSet?' '+time(x.date):''}</small></div>`).join('')}</div></div>`;
-  else if(m.projected){const H=f=>m.hunt[f].slice(0,4).map(t=>`<span>${t.seed} ${esc(t.abbr)} ${esc(t.rec)}</span>`).join(' · ')||'none';h+=`<div class="hunt"><h3>Still in the hunt</h3><b>AFC</b> ${H('a')}<br><b>NFC</b> ${H('n')}</div>`}
+  else if(m.projected){const H=f=>{const L=m.hunt[f].slice(0,4);return L.length?`<div><b>${f==='a'?'AFC':'NFC'}</b>${L.map(t=>`<span>${logo(t)}${esc(L.length>3||t.name.length>8?t.abbr:t.name)}<small>${esc(t.rec)}</small></span>`).join('')}</div>`:''}, x=H('a')+H('n');if(x)h+=`<div class="hunt"><h3>Still in the hunt</h3>${x}</div>`}
   $('board').innerHTML=h;
 }
 let stand=null, standAt=0;
