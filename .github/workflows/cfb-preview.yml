@@ -1,0 +1,31 @@
+name: Playoff preview data
+# DraftKings + FanDuel playoff lines (3 odds credits, only within 48 hours of a game) and records against the spread. Publishes to the "cfb-data" branch.
+on:
+  schedule:
+    - cron: '40 15 * 12,1 *'
+  push:
+    branches: [march-madness]
+    paths: ['tools/cfb-preview.js', '.github/workflows/cfb-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: cfb-preview, cancel-in-progress: false }
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: '20' }
+      - name: Load the last file
+        run: |
+          mkdir -p out
+          git fetch -q --depth=1 origin cfb-data && git show FETCH_HEAD:cfb.json > out/cfb.json || rm -f out/cfb.json
+      - env: { ODDS_API_KEY: '${{ secrets.ODDS_API_KEY }}' }
+        run: set -o pipefail; node tools/cfb-preview.js out 2>&1 | tee out/log.txt
+      - run: |
+          cd out && [ -f cfb.json ] || exit 0
+          git init -q -b cfb-data && git config user.name "nfl-gameday data" && git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -qm "playoff preview data"
+          git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" cfb-data

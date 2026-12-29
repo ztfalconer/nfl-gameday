@@ -1,0 +1,42 @@
+/* Upcoming-game preview: turns ESPN's game summary plus our odds file into plain numbers. Pure functions, tested in Node. */
+(function(root,make){if(typeof module==='object'&&module.exports)module.exports=make();else root.Preview=make()})(this,function(){
+const num=v=>{if(v==null||v==='')return null;v=String(v).replace(/^[ou]/i,'').replace('EVEN','100').replace('PK','0');const n=parseFloat(v);return isNaN(n)?null:n};
+const prob=o=>o==null?null:o<0?-o/(-o+100):100/(o+100);
+const dec=o=>o<0?1+100/-o:1+o/100;
+const fmt=o=>o==null?'':o>0?'+'+o:String(o), pt=o=>o==null?'':o===0?'PK':fmt(o);
+/* one book: {sp:{a:[line,price],h:[..]},ml:{a,h},tot:{o:[line,price],u:[..]}} */
+function espnBook(pc,when){
+  if(!pc)return null;const g=(o,...k)=>k.reduce((x,y)=>x?.[y],o), S=pc.pointSpread, M=pc.moneyline, T=pc.total;
+  const b={sp:{a:[num(g(S,'away',when,'line')),num(g(S,'away',when,'odds'))],h:[num(g(S,'home',when,'line')),num(g(S,'home',when,'odds'))]},
+    ml:{a:num(g(M,'away',when,'odds')),h:num(g(M,'home',when,'odds'))},tot:{o:[num(g(T,'over',when,'line')),num(g(T,'over',when,'odds'))],u:[num(g(T,'under',when,'line')),num(g(T,'under',when,'odds'))]}};
+  if(when==='close'&&b.sp.h[0]==null&&pc.spread!=null){b.sp={a:[-pc.spread,num(pc.awayTeamOdds?.spreadOdds)],h:[+pc.spread,num(pc.homeTeamOdds?.spreadOdds)]}}
+  if(when==='close'&&b.tot.o[0]==null&&pc.overUnder!=null)b.tot={o:[+pc.overUnder,num(pc.overOdds)],u:[+pc.overUnder,num(pc.underOdds)]};
+  return b.sp.h[0]==null&&b.ml.h==null&&b.tot.o[0]==null?null:b;
+}
+/* which book is better for the bettor on one side: 0, 1, or -1 when equal or not comparable. Points first, then price. */
+function better(kind,x,y){
+  if(!x||!y||x[1]==null||y[1]==null)return -1;
+  if(kind!=='ml'&&x[0]!==y[0]){if(x[0]==null||y[0]==null)return -1;const hi=kind==='o'?x[0]<y[0]:x[0]>y[0];return hi?0:1}
+  return x[1]===y[1]?-1:dec(x[1])>dec(y[1])?0:1;
+}
+const avg=L=>{L=L.filter(x=>x!=null);return L.length?L.reduce((a,b)=>a+b,0)/L.length:null};
+function outlook(books){
+  const B=books.filter(Boolean), sp=avg(B.map(b=>b.sp.h[0])), tot=avg(B.map(b=>b.tot.o[0]));
+  const ph=avg(B.map(b=>{const a=prob(b.ml.a),h=prob(b.ml.h);return a&&h?h/(a+h):null}));   // the book's cut removed
+  return {spread:sp,total:tot,score:sp!=null&&tot!=null?{a:tot/2+sp/2,h:tot/2-sp/2}:null,book:ph==null?null:{a:1-ph,h:ph}};
+}
+/* season record against the spread and over/under, from finished games: {margin (team minus opponent), points, line (team's spread), total} */
+function record(games){const r={w:0,l:0,p:0,o:0,u:0,t:0,n:0};for(const g of games){
+  if(g.line!=null){r.n++;const d=g.margin+g.line;d>0?r.w++:d<0?r.l++:r.p++}if(g.total!=null){const d=g.points-g.total;d>0?r.o++:d<0?r.u++:r.t++}}return r}
+const rec=(a,b,c)=>a+'-'+b+(c?'-'+c:'');
+const norm=s=>String(s||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9]/g,'');
+/* The Odds API game -> our two-book shape, sides matched by team name (neutral-site games can list home and away the other way round) */
+function apiGame(list,away,home){
+  const same=(x,t)=>norm(x)===norm(t), g=(list||[]).find(g=>same(g.home_team,home)&&same(g.away_team,away)||same(g.home_team,away)&&same(g.away_team,home));if(!g)return null;
+  const out={};for(const bk of g.bookmakers||[]){const m=k=>bk.markets?.find(x=>x.key===k)?.outcomes||[],f=(k,n)=>m(k).find(o=>same(o.name,n));
+    const s=n=>{const o=f('spreads',n);return o?[o.point,o.price]:[null,null]},t=n=>{const o=m('totals').find(o=>o.name===n);return o?[o.point,o.price]:[null,null]};
+    out[bk.key]={sp:{a:s(away),h:s(home)},ml:{a:f('h2h',away)?.price??null,h:f('h2h',home)?.price??null},tot:{o:t('Over'),u:t('Under')},at:bk.last_update}}
+  return out;
+}
+return {num,prob,fmt,pt,espnBook,better,outlook,record,rec,norm,apiGame};
+});
