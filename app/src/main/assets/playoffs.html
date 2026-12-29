@@ -21,7 +21,7 @@ header{display:flex;align-items:center;height:64px;margin-bottom:14px}header .lo
 .bye{position:absolute;top:34px;height:64px;border:1px solid #26324a;border-radius:12px;background:#111826;padding:5px 14px}.bye .r u{font-size:20px;color:#a5b0c2}.r u.rec{font-size:22px;font-weight:600;color:#a5b0c2}
 .hunt{position:absolute;left:640px;bottom:2px;width:584px;text-align:center;font-size:24px;line-height:1.5}.hunt h3{font-size:24px;margin-bottom:4px}.hunt b{color:#ffc93c}.hunt span{white-space:nowrap}
 .champ{border:2px solid #ffc93c;background:#1c1708}.champ .up{text-align:center;left:0}
-.win{position:absolute;left:742px;width:380px;height:64px;border-radius:12px;background:#ffc93c;color:#0b0d12;padding:0 22px;display:flex;align-items:center;justify-content:space-between;font-size:30px;font-weight:800}
+.win{position:absolute;left:742px;width:380px;height:64px;border-radius:12px;background:#ffc93c;color:#0b0d12;padding:0 22px;display:flex;align-items:center;justify-content:space-between;font-size:27px;font-weight:800;white-space:nowrap}
 .next{position:absolute;left:640px;bottom:0;width:584px}.next h3{text-align:center;font-size:24px;line-height:1.2;margin-bottom:8px}.next>div{display:flex;justify-content:center;gap:10px}
 .n{flex:0 1 180px;border:1px solid #26324a;border-radius:9px;background:#111826;padding:8px 11px;font-size:23px;line-height:1.2;font-weight:700;white-space:nowrap;cursor:pointer}.n small{display:block;margin-top:2px;font-size:18px;color:#a5b0c2}
 .none{position:absolute;left:0;top:380px;width:100%;text-align:center;font-size:36px;line-height:1.4;font-weight:700}.none small{display:block;font-size:26px;font-weight:400;color:#8794a8}
@@ -53,7 +53,7 @@ function hint(x,k){
 }
 function box(x){
   const [l,t,w]=place(x), pre=x.state==='pre', conf=x.f==='n'?'NFC':'AFC', name=x.r==='sb'?(S.sb||'Super Bowl'):x.r==='c'?conf+' Championship':'';
-  const when0=x.id?when(x):x.r==='sb'?S.sbd:x.r==='c'?S[x.k]:[PO.ROUND[x.r],S[x.r]].filter(Boolean).join(' · ');
+  const when0=x.id&&(x.timeSet||x.r==='w'||x.r==='d')?when(x):x.id&&!S.sbd?when(x):x.r==='sb'?S.sbd:x.r==='c'?S[x.k]:[PO.ROUND[x.r],S[x.r]].filter(Boolean).join(' · ');
   const rows=[0,1].map(k=>{const T=x.teams[k];return T?row(T,{c:x.win>=0?(x.win===k?'w':'l'):'',p:pre?T.rec:T.score??'',rec:pre}):`<div class="r e"><b>${esc(hint(x,k))}</b></div>`}).join('');
   const bare=x.r==='sb'&&!x.teams.some(Boolean)&&!hint(x,0).includes(' or ')&&!hint(x,1).includes(' or ');
   return `<div class="g${x.state==='in'?' live':''}${x.r==='sb'?' champ':''}${foc===x.k?' foc':''}" data-g="${x.k}" style="left:${l}px;top:${t}px;width:${w}px;height:120px">

@@ -691,7 +691,8 @@ addEventListener('keydown',e=>{
   }
 });
 
-loadBoard();
+// wait for the scripts below: on the web, scores can arrive before they load
+if(document.readyState==='loading')addEventListener('DOMContentLoaded',loadBoard);else loadBoard();
 rotT=setTimeout(rotate,ROTATE_MS);
 pageT=setTimeout(autoPage,9000);
 // reload once overnight so updates and stuck states clear
