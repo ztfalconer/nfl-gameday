@@ -43,7 +43,7 @@ const T={
   tour:['start.html?tournaments=1',L('cfp')+L('mm'),'Tournaments','CFP, March Madness, NFL Playoffs'],
   cfp:['cfp.html',L('cfp'),'College Playoff','The full bracket, live'],
   mm:['mm.html',L('mm'),'March Madness','Selection Sunday is Mar 14'],
-  po:['playoffs.html',L('nfl'),'NFL Playoffs','Wild Card weekend starts Jan 16'],
+  po:['playoffs.html',L('events/nfl-playoffs'),'NFL Playoffs','Wild Card weekend starts Jan 16'],
 };
 // college football has its own tile during the season (late August to early December); bowl games sit under Tournaments after that
 const cfbSeason=MD>='08-20'&&MD<'12-07', bowls=MD>='12-07'||MD<'01-28';
@@ -56,7 +56,7 @@ let foc=0;try{foc=Math.max(0,show.indexOf(localStorage.getItem(KEY)))}catch(e){}
 let exitAt=0, upd='';
 function draw(){
   tiles.forEach((t,i)=>t.classList.toggle('foc',i===foc));
-  document.getElementById('foot').innerHTML='◀ ▶ choose · OK open · '+(TOUR?'Back to sports':'Back twice to exit')+(exitAt>Date.now()?'<span class="exit">Press Back again to exit</span>':'')+(upd?'<br>'+upd:'');
+  document.getElementById('foot').innerHTML='◀ ▶ choose · OK open · '+(TOUR?'Back to sports':'Back twice to exit')+(exitAt>Date.now()?'<span class="exit">Press Back again to exit</span>':'')+(upd?'<br>'+upd:'')+(TOUR?'<br><span style="font-size:14px">NFL Playoffs logo courtesy of <a href="https://www.sportslogos.net/" style="color:inherit">SportsLogos.Net</a></span>':'');
 }
 function go(){try{localStorage.setItem(KEY,show[foc])}catch(e){}location.href=tiles[foc].dataset.go}
 addEventListener('keydown',e=>{

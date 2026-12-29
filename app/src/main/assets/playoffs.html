@@ -17,7 +17,7 @@ header{display:flex;align-items:center;height:64px;margin-bottom:14px}header .lo
 .r.w,.r.w i{color:#3fe08a;font-weight:800}.r.l,.r.l i{color:#ff8585;font-weight:600}.r.l b{text-decoration:line-through}.r.l img{opacity:.55}.r.e{color:#8794a8;font-weight:500;font-size:25px}
 .up{position:absolute;left:4px;right:0;bottom:calc(100% + 8px);white-space:nowrap;line-height:1.15}.up b{display:block;font-size:27px;color:#ffc93c}.up span{font-size:20px;font-weight:600;color:#fff}
 .dn{position:absolute;left:14px;top:calc(100% + 7px);font-size:22px;line-height:1;font-weight:700;color:#8794a8;white-space:nowrap}.dn.ln{color:#e6dcc0;font-size:21px}.g.live .dn{color:#ff6b6b}
-.top{position:absolute;left:832px;top:-68px;width:200px;height:200px;object-fit:contain}.conf{position:absolute;top:-6px;font-size:58px;line-height:1;font-weight:800}.conf small{display:block;margin-top:8px;font-size:22px;font-weight:600;color:#a5b0c2}
+.top{position:absolute;left:832px;top:-68px;width:200px;height:200px;object-fit:contain}.conf{position:absolute;top:-6px;font-size:58px;line-height:1;font-weight:800}.conf img{height:88px;display:inline-block;vertical-align:top}.conf small{display:block;margin-top:6px;font-size:22px;font-weight:600;color:#a5b0c2}
 .bye{position:absolute;top:34px;height:64px;border:1px solid #26324a;border-radius:12px;background:#111826;padding:5px 14px}.bye .r u{font-size:20px;color:#a5b0c2}.r u.rec{font-size:22px;font-weight:600;color:#a5b0c2}
 .hunt{position:absolute;left:432px;bottom:0;width:1000px}.hunt h3{text-align:center;font-size:24px;line-height:1.2;margin-bottom:10px}.hunt div{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:8px}.hunt b{flex:none;width:52px;font-size:22px;color:#ffc93c}
 .hunt span{display:flex;align-items:center;gap:7px;height:44px;padding:0 11px;border:1px solid #26324a;border-radius:9px;background:#111826;font-size:22px;font-weight:700;white-space:nowrap}.hunt img{width:28px;height:28px;object-fit:contain}.hunt small{font-size:19px;font-weight:600;color:#a5b0c2;margin-left:3px}
@@ -28,7 +28,7 @@ header{display:flex;align-items:center;height:64px;margin-bottom:14px}header .lo
 .none{position:absolute;left:0;top:380px;width:100%;text-align:center;font-size:36px;line-height:1.4;font-weight:700}.none small{display:block;font-size:26px;font-weight:400;color:#8794a8}
 #old{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:20px;color:#ffb35c;pointer-events:none}
 </style></head><body>
-<div id="stage"><header><img class="logo" src="falcons-nest.png" alt="The Falcons Nest Sportsbook"><div id="clock"></div></header><div id="board"></div><div id="old"></div></div>
+<div id="stage"><header><img class="logo" src="falcons-nest.png" alt="The Falcons Nest Sportsbook"><div id="clock"></div></header><div id="board"></div><div id="old"></div><div style="position:absolute;right:28px;bottom:3px;font-size:13px;color:#66728a">Logos courtesy of <a href="https://www.sportslogos.net/" style="color:inherit">SportsLogos.Net</a></div></div>
 <script src="web.js"></script><script src="nfl-po-core.js"></script>
 <script>
 const Q=new URLSearchParams(location.search), YEAR=+Q.get('year')||PO.season(new Date()), S=PO.SEASONS[YEAR]||{};
@@ -66,13 +66,13 @@ function wires(){const d=`M624 ${Y.d0}H632V${Y.c}M624 ${Y.d1}H632V${Y.c}H640M912
   return `<svg width="1864" height="968" fill="none" stroke="#3a4865" stroke-width="2"><path d="${d}"/><path d="${d}" transform="matrix(-1 0 0 1 1864 0)"/></svg>`}
 function draw(){
   if(!m||m.phase==='empty'){$('board').innerHTML=`<div class="none">${m?'The playoff picture isn’t available right now':'Loading the playoffs…'}</div>`;return}
-  let h=wires()+(YEAR===2026&&m.G.sb.teams.some(Boolean)?'<img class="top" src="logos/sb-2026.png" alt="Super Bowl LXI">':'<img class="top" src="logos/nfl.png" alt="NFL">')+Object.values(m.G).map(box).join('');
+  let h=wires()+(YEAR===2026&&m.G.sb.teams.some(Boolean)?'<img class="top" src="logos/sb-2026.png" alt="Super Bowl LXI">':'<img class="top" src="logos/events/nfl-playoffs.png" alt="NFL Playoffs">')+Object.values(m.G).map(box).join('');
   const sub=m.projected?'If the season ended today':'';
-  h+=['a','n'].map(f=>`<div class="conf" style="${f==='a'?'left:322px':'right:322px;text-align:right'}">${f==='a'?'AFC':'NFC'}<small>${sub}</small></div>`+(m.bye[f]?`<div class="bye" style="${f==='a'?'left':'right'}:0;width:298px">${row(m.bye[f],{p:'Bye'})}</div>`:'')).join('');
+  h+=['a','n'].map(f=>`<div class="conf" style="${f==='a'?'left:322px':'right:322px;text-align:right'}"><img src="logos/events/${f==='a'?'afc':'nfc'}.png" alt="${f==='a'?'AFC':'NFC'}"><small>${sub}</small></div>`+(m.bye[f]?`<div class="bye" style="${f==='a'?'left':'right'}:0;width:298px">${row(m.bye[f],{p:'Bye'})}</div>`:'')).join('');
   if(m.champion)h+=`<div class="win" style="top:700px"><span>Champions</span><span>${m.champion.seed??''} ${esc(m.champion.name)}</span></div>`;
   const n=m.next.slice(0,4);
   if(n.length)h+=`<div class="next"><h3>Up next</h3><div>${n.map(x=>`<div class="n" data-g="${x.k}">${x.teams.map(t=>`${t.seed??''} ${esc(t.abbr)}`).join('<br>')}<small>${new Date(x.date).toLocaleDateString('en-US',{...ET,weekday:'short'})}${x.timeSet?' '+time(x.date):''}</small></div>`).join('')}</div></div>`;
-  else if(m.projected){const H=f=>{const L=m.hunt[f].slice(0,4);return L.length?`<div><b>${f==='a'?'AFC':'NFC'}</b>${L.map(t=>`<span>${logo(t)}${esc(t.name)}<small>${esc(t.rec)}</small></span>`).join('')}</div>`:''}, x=H('a')+H('n');if(x)h+=`<div class="hunt"><h3>Still in the hunt</h3>${x}</div>`}
+  else if(m.projected){const H=f=>{const L=m.hunt[f].slice(0,4);return L.length?`<div><b><img src="logos/events/${f==='a'?'afc':'nfc'}.png" alt="${f==='a'?'AFC':'NFC'}" style="width:44px;height:32px"></b>${L.map(t=>`<span>${logo(t)}${esc(t.name)}<small>${esc(t.rec)}</small></span>`).join('')}</div>`:''}, x=H('a')+H('n');if(x)h+=`<div class="hunt"><h3>Still in the hunt</h3>${x}</div>`}
   $('board').innerHTML=h;
 }
 let stand=null, standAt=0;

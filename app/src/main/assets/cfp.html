@@ -37,7 +37,7 @@ try{const s=JSON.parse(sessionStorage.getItem('cfp-spot')||'null');if(s&&s.year=
 const ET={timeZone:'America/New_York'};
 const day=d=>new Date(d).toLocaleDateString('en-US',{...ET,weekday:'short',month:'short',day:'numeric'}), time=d=>new Date(d).toLocaleTimeString('en-US',{...ET,hour:'numeric',minute:'2-digit'});
 const when=x=>x.date?day(x.date)+(x.timeSet?' · '+time(x.date):'')+(x.net?' · '+x.net:''):'';
-const logo=t=>`<img src="https://a.espncdn.com/i/teamlogos/ncaa/500-dark/${esc(t.id)}.png" alt="" onerror="this.onerror=()=>this.style.visibility='hidden';this.src=this.src.replace('500-dark','500')">`;
+const logo=t=>`<img src="${teamLogo(`https://a.espncdn.com/i/teamlogos/ncaa/500-dark/${esc(t.id)}.png`)}" alt="" onerror="this.onerror=()=>this.style.visibility='hidden';this.src=this.src.replace('500-dark','500')">`;
 /* column left edges and widths; the right side mirrors the left */
 const COL=[[0,298],[322,302],[640,272]], QY=[232,720], SY=560, CY=314;
 function place(x){if(x.rd===3)return [742,CY-60,380];

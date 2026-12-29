@@ -55,7 +55,7 @@ try{const s=JSON.parse(sessionStorage.getItem('mm-spot')||'null');if(s&&s.year==
 const ET={timeZone:'America/New_York'};
 const day=d=>new Date(d).toLocaleDateString('en-US',{...ET,weekday:'short',month:'short',day:'numeric'}), time=d=>new Date(d).toLocaleTimeString('en-US',{...ET,hour:'numeric',minute:'2-digit'});
 const when=x=>x.date?day(x.date)+(x.timeSet?' · '+time(x.date):''):x.rd>=4?S.days?.ff[x.rd-4]||'':x.rd>=2?S.days?.[x.region]?.[x.rd-2]||'':'';
-const logo=t=>t.id&&+t.id>0?`<img src="https://a.espncdn.com/i/teamlogos/ncaa/500-dark/${esc(t.id)}.png" alt="" onerror="this.onerror=()=>this.style.visibility='hidden';this.src=this.src.replace('500-dark','500')">`:'<img alt="" style="visibility:hidden">';
+const logo=t=>t.id&&+t.id>0?`<img src="${teamLogo(`https://a.espncdn.com/i/teamlogos/ncaa/500-dark/${esc(t.id)}.png`)}" alt="" onerror="this.onerror=()=>this.style.visibility='hidden';this.src=this.src.replace('500-dark','500')">`:'<img alt="" style="visibility:hidden">';
 const row=(t,o={})=>t?`<div class="r ${o.c||''}"><i>${t.seed??''}</i>${logo(t)}<b>${esc(t.abbr)}</b><u class="${o.s||''}">${esc(o.p??'')}</u></div>`:`<div class="r"><i></i><b></b><u class="${o.s||''}">${esc(o.p??'')}</u></div>`;
 const byId=()=>{const o={};m.G[0].forEach(x=>x.teams.forEach(t=>{if(t)o[t.id]=t}));return o};
 const isF=(z,k)=>foc&&foc.z===z&&(z==='b'?foc.c===k[0]&&foc.r===k[1]:foc.i===k)?' foc':'';

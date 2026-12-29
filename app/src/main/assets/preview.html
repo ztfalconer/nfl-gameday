@@ -74,7 +74,7 @@ const API='https://site.api.espn.com/apis/site/v2/sports/'+(PRO||(NFL?'football/
 const BOARD=PRO?API+'/scoreboard'+(DATE?'?dates='+encodeURIComponent(DATE):''):CFY?CFP.feed(CFY):MMY?API+'/scoreboard?groups=100&limit=200&dates='+MMY:API+(CB?'/scoreboard?groups=50&limit=400'+(DATE?'&dates='+encodeURIComponent(DATE):''):'/scoreboard?groups=80&limit=400');
 const HOME=WEEK?'index.html'+(Q.get('from')==='game'?'?game='+encodeURIComponent(Q.get('event')):''):NFL?'playoffs.html?year='+POY:CFY?'cfp.html?year='+CFY:MMY?'mm.html?year='+MMY:PRO?'pro.html?lg='+Q.get('sport'):CB?'cbb.html':'cfb.html', TRACK=e=>PRO?`pro.html?lg=${Q.get('sport')}&game=${e}`:CFY?`cfb.html?cfp=${CFY}&event=${e}`:MMY?`cbb.html?mm=${MMY}&event=${e}&date=${encodeURIComponent(Q.get('date')||'')}&round=${encodeURIComponent(Q.get('round')||'')}`:`${CB?'cbb':'cfb'}.html?game=${e}`;
 document.body.classList.toggle('cbb',CB||NFL||ICE);
-{const t=document.getElementById('tour'),l=NFL?'nfl':PRO?Q.get('sport'):CFY?'cfp':MMY?'mm':CB?'cbb':'';if(l){t.onload=()=>{document.getElementById('pos').style.right=t.offsetWidth+48+'px'};t.src='logos/'+l+'.png';if(l==='mm')t.style.height='84px'}else t.remove()}
+{const t=document.getElementById('tour'),l=NFL?(WEEK?'nfl':'events/nfl-playoffs'):PRO?Q.get('sport'):CFY?'cfp':MMY?'mm':CB?'cbb':'';if(l){t.onload=()=>{document.getElementById('pos').style.right=t.offsetWidth+48+'px'};t.src='logos/'+l+'.png';if(l==='mm')t.style.height='84px'}else t.remove()}
 let box=Q.get('box'), id=Q.get('event'), next=[], evs=[], file=null, sum=null, seq=0;
 const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PHONE=/^https?:/.test(location.protocol)&&Math.min(screen.width,screen.height)<=600;
@@ -83,7 +83,7 @@ function fit(){
   const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,s=Math.min(W/1920,H/1080),st=$('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
 addEventListener('resize',fit);fit();setTimeout(fit,500);
 const ET={timeZone:'America/New_York'}, dt=(d,o)=>new Date(d).toLocaleString('en-US',{...ET,...o});
-const AB={}, logo=t=>`<img src="https://a.espncdn.com/i/teamlogos/${PRO?Q.get('sport'):NFL?'nfl':'ncaa'}/500-dark/${esc(NFL||PRO?(AB[t]||'').toLowerCase():t)}.png" alt="" onerror="this.onerror=()=>this.style.visibility='hidden';this.src=this.src.replace('500-dark','500')">`;
+const AB={}, logo=t=>`<img src="${teamLogo(`https://a.espncdn.com/i/teamlogos/${PRO?Q.get('sport'):NFL?'nfl':'ncaa'}/500-dark/${esc(NFL||PRO?(AB[t]||'').toLowerCase():t)}.png`)}" alt="" onerror="this.onerror=()=>this.style.visibility='hidden';this.src=this.src.replace('500-dark','500')">`;
 const get=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()};
 
 const rk=c=>{const n=!PRO&&c.curatedRank?.current;return n&&n<=(CFY?12:MMY?16:25)?n:null}, FAV=['127','9'];
@@ -193,7 +193,7 @@ function propsHTML(a,h,ev){
 function bowlImg(src,name){let b=$('bowl');if(!src){b?.remove();return}
   if(!b){b=document.createElement('img');b.id='bowl';b.className='tour';$('stage').appendChild(b);b.onload=()=>{const t=$('tour'),w=t?t.offsetWidth+20:0;b.style.right=(document.documentElement.classList.contains('ph')?14:28)+w+'px';$('pos').style.right=28+w+b.offsetWidth+20+'px'}}
   b.alt=name.replace(/^.* at the /,'');if(b.getAttribute('src')!==src)b.src=src}
-const cred=()=>$('bowl')?CFP.CREDIT:'';
+let siteLogo=false;const cred=()=>siteLogo?CFP.CREDIT:'';
 function draw(ev,px){
   last=[ev,px];
   if(!ev&&!px){$('body').innerHTML='<div class="none">Game not found</div>';return}
@@ -202,13 +202,16 @@ function draw(ev,px){
     const x=c.competitors.find(t=>t.homeAway===k);return {id:x.id,seed:rk(x),abbr:x.team.abbreviation,name:PRO?x.team.shortDisplayName:x.team.location||x.team.shortDisplayName,rec:x.records?.find(r=>r.type==='total')?.summary||''}};
   const a=side('away'), h=side('home'), note=c?.notes?.[0]?.headline||'';
   const mm=MMY&&MM.parseNote(note);
+  const xl=PRO?eventLogo(Q.get('sport'),note):null;
   if(CFY&&g.rd===3){const t=$('tour');t.src='logos/cfp-final.png';t.alt='CFP National Championship'}   // the title game gets its own logo
   if(NFL&&!WEEK&&px.r==='sb'&&POY===2026){const t=$('tour');t.src='logos/sb-2026.png';t.alt='Super Bowl LXI'}
-  if(PRO&&ev?.season?.type===3){const t=$('tour');t.src=`logos/${Q.get('sport')}-playoffs.png`;t.alt=ICE?'Stanley Cup Playoffs':'NBA Playoffs'}
-  const bw=!NFL&&!PRO&&!CB?CFP.bowlLogo(note):null;bowlImg(bw,note);
+  if(PRO&&!xl&&ev?.season?.type===3){const t=$('tour');t.src=`logos/${Q.get('sport')}-playoffs.png`;t.alt=ICE?'Stanley Cup Playoffs':'NBA Playoffs'}
+  const bw=!NFL&&!PRO&&!CB?CFP.bowlLogo(note):null;
+  if(PRO&&xl){const t=$('tour');if(t.getAttribute('src')!==xl)t.src=xl;t.alt=note}   // an event logo already carries the league's
+  siteLogo=!!(bw||xl||NFL&&!WEEK);bowlImg(bw||(NFL&&!WEEK&&px.r!=='sb'?`logos/events/${px.f==='n'?'nfc':'afc'}.png`:null),bw?note:px?.f==='n'?'NFC':'AFC');
   const conf=px?.f==='n'?'NFC':'AFC', info=PO.SEASONS[POY]||{};
   const SPR=ICE?'puck line':'spread';
-  $('title').innerHTML=WEEK||bw?'':NFL?`<span>${px.r==='sb'?esc(info.sb||'Super Bowl'):px.r==='c'?conf+' Championship':PO.ROUND[px.r]}</span>${px.r==='w'||px.r==='d'?' · '+conf:''}${ev?'':' · if the season ended today'}`:CFY?(g.rd===3?'<span>National Championship</span>':`<span>${esc(g.bowl?g.bowl+' Bowl':CFP.ROUND[g.rd])}</span>${g.bowl?' · '+CFP.ROUND[g.rd]:''}`):
+  $('title').innerHTML=WEEK||bw||xl?'':NFL?`<span>${px.r==='sb'?esc(info.sb||'Super Bowl'):px.r==='c'?conf+' Championship':PO.ROUND[px.r]}</span>${ev?'':' · if the season ended today'}`:CFY?(g.rd===3?'<span>National Championship</span>':`<span>${esc(g.bowl?g.bowl+' Bowl':CFP.ROUND[g.rd])}</span>${g.bowl?' · '+CFP.ROUND[g.rd]:''}`):
     mm?`<span>${mm.rd<0?'Opening Round':MM.ROUND[mm.rd]}</span>${mm.region?' · '+esc(mm.region):''}`:PRO||CB?(note&&note.length<44?`<span>${esc(note)}</span>`:''):`<span>College Football</span>${note&&note.length<44?' · '+esc(note):''}`;   // the logo top right already names the league
   const i=next.indexOf(NFL?px.k:ev.id);$('pos').textContent=next.length>1&&i>=0?`◀ ▶ game ${i+1} of ${next.length}`:'';
 
