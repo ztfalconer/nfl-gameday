@@ -3,7 +3,7 @@ name: College preview data
 on:
   schedule:
     - cron: '40 15 * 1,2,3,4,11,12 *'
-    - cron: '40 21 * 1,2 0,6'   # NFL playoff weekends: pick up lines saved since the morning
+    - cron: '40 21 * 1,2 0,5,6'   # Friday basketball, and NFL lines saved since the morning on weekends
   push:
     branches: [props]
     paths: ['tools/college-preview.js', '.github/workflows/college-preview.yml']

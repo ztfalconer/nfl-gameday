@@ -1,7 +1,7 @@
 /* Data for the college preview pages: DraftKings + FanDuel lines (The Odds API, 3 credits per sport per run) and records against the spread (ESPN, free).
    node tools/college-preview.js OUTDIR   env: ODDS_API_KEY. Separate from the NFL model and its data.
    Football: playoff games, priced only within 48 hours of one. Basketball: Top 25, Spartans and Sun Devils games, priced once a day, see lib/credit-plan.js.
-   Credits: the NFL model's prices come first, so basketball stops at 150 left and the playoff at 40. */
+   Credits: the NFL model's prices come first, so basketball stops at the floor in lib/credit-plan.js and the playoff at 40. */
 const fs=require('fs'),path=require('path'),P=require('../app/src/main/assets/preview-core.js'),CFP=require('../app/src/main/assets/cfp-core.js'),Core=require('../app/src/main/assets/core.js'),OH=require('./lib/odds-history.js');
 const OUT=process.argv[2],KEY=process.env.ODDS_API_KEY,ES='https://site.api.espn.com/apis/site/v2/sports/',OA='https://api.the-odds-api.com/v4/sports';
 const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status+' '+u.replace(/apiKey=[^&]+/,'apiKey=***'));return r}, J=async u=>(await get(u)).json();
@@ -9,7 +9,7 @@ const pool=async(L,n,f)=>{let i=0;await Promise.all(Array.from({length:n},async(
 const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
 const teams=e=>e.competitions[0].competitors, pre=e=>e.status.type.state==='pre';
 let credits=null;
-const bbFloor=require('./lib/credit-plan.js')(etDay(Date.now()),new Date().toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'short'}));
+const bbFloor=require('./lib/credit-plan.js')(etDay(Date.now()),new Date().toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'short'}),+new Date().toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',hourCycle:'h23'}));
 
 const PROPS='player_pass_yds,player_rush_yds,player_reception_yds,player_receptions,player_anytime_td';
 async function sport({key,espn,odds,events,floor,due,props}){
