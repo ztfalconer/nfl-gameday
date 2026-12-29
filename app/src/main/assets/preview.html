@@ -40,7 +40,7 @@ const API='https://site.api.espn.com/apis/site/v2/sports/'+(CB?'basketball/mens-
 const BOARD=CFY?CFP.feed(CFY):MMY?API+'/scoreboard?groups=100&limit=200&dates='+MMY:API+(CB?'/scoreboard?groups=50&limit=400'+(DATE?'&dates='+encodeURIComponent(DATE):''):'/scoreboard?groups=80&limit=400');
 const HOME=CFY?'cfp.html?year='+CFY:MMY?'mm.html?year='+MMY:CB?'cbb.html':'cfb.html', TRACK=e=>CFY?`cfb.html?cfp=${CFY}&event=${e}`:MMY?`cbb.html?mm=${MMY}&event=${e}&date=${encodeURIComponent(Q.get('date')||'')}&round=${encodeURIComponent(Q.get('round')||'')}`:`${CB?'cbb':'cfb'}.html?game=${e}`;
 document.body.classList.toggle('cbb',CB);
-{const t=document.getElementById('tour'),l=CFY?'cfp':MMY?'mm':CB?'cbb':'';if(l){t.src='logos/'+l+'.png';if(l==='mm')t.style.height='84px'}else t.remove()}
+{const t=document.getElementById('tour'),l=CFY?'cfp':MMY?'mm':CB?'cbb':'';if(l){t.onload=()=>{document.getElementById('pos').style.right=t.offsetWidth+48+'px'};t.src='logos/'+l+'.png';if(l==='mm')t.style.height='84px'}else t.remove()}
 let id=Q.get('event'), next=[], evs=[], file=null, sum=null, seq=0;
 const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function fit(){const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,s=Math.min(W/1920,H/1080),st=$('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
@@ -113,7 +113,7 @@ function draw(ev){
   const leaders=lead(a)+lead(h);
 
   $('body').innerHTML=`<div class="match"><div class="tm"><div><b><i>${a.seed??''}</i>${esc(a.name)}</b><small>${esc(a.rec)}</small></div>${logo(a.id)}</div>
-    <div class="mid"><b>${dt(ev.date,{weekday:'long',month:'short',day:'numeric'})}</b><b>${g.timeSet?dt(ev.date,{hour:'numeric',minute:'2-digit'})+' ET':'Time TBD'}${g.net?' · '+esc(g.net):''}</b><span>${esc(g.venue)}</span></div>
+    <div class="mid"><b>${dt(ev.date,{weekday:'long',month:'short',day:'numeric'})}</b><b>${g.timeSet?dt(ev.date,{hour:'numeric',minute:'2-digit'})+' ET':'Time TBD'}</b><span>${[g.net,g.venue].filter(Boolean).map(esc).join(' · ')}</span></div>
     <div class="tm h"><div><b><i>${h.seed??''}</i>${esc(h.name)}</b><small>${esc(h.rec)}</small></div>${logo(h.id)}</div></div>
     <div class="cols"><section class="p"><h2>Betting lines</h2>${lines}</section><section class="p">${cmp}</section><div class="stack"><section class="p">${likely}</section><section class="p"><h2>Leaders</h2>${leaders||'<div class="note">Season leaders aren’t posted yet.</div>'}</section></div></div>`;
 }
