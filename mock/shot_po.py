@@ -10,7 +10,7 @@ def pre(e):
 def live(e,a,h):
     e=copy.deepcopy(e);e['status']['type'].update(state='in',shortDetail='6:42 - 3rd');[c.update(score=str(h if c['homeAway']=='home' else a),winner=None) for c in e['competitions'][0]['competitors']];return e
 wc=[e for e in full if 'Wild Card' in nt(e)];dv=[e for e in full if 'Divisional' in nt(e)]
-stages={'projected':([],2026),'wildcard':([live(wc[0],20,17)]+[pre(e) for e in wc[1:]],2025),'divisional':(wc+[pre(e) for e in dv],2025),'done':(full,2025)}
+stages={'projected':([],2026),'wildcard':([live(wc[0],20,17)]+[pre(e) for e in wc[1:]],2025),'divisional':(wc+[pre(e) for e in dv],2025),'done':(full,2025),'superbowl':([e for e in full if 'Super' not in nt(e)]+[pre(full[-1])],2026)}
 svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#5b7fd0"/></svg>'
 OVER="""()=>{const t=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()},L=[...document.querySelectorAll('.g,.up,.dn,.top,.next,.win,.conf,.bye,.hunt')].map(e=>[e,/^(up|dn|conf)/.test(e.className)?t(e):e.getBoundingClientRect()]).filter(x=>x[1].width),o=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const[a,A]=L[i],[b,B]=L[j];if(a.contains(b)||b.contains(a))continue;if(A.left<B.right-2&&B.left<A.right-2&&A.top<B.bottom-2&&B.top<A.bottom-2)o.push([a.className+':'+a.textContent.trim().slice(0,24),b.className+':'+b.textContent.trim().slice(0,24)])}
  document.querySelectorAll('.r b,.up span,.hunt div').forEach(e=>{if(e.scrollWidth>e.clientWidth+1&&e.clientWidth)o.push('cut '+e.textContent)});return o}"""
@@ -25,7 +25,7 @@ with sync_playwright() as p:
             if u.startswith('file:'):return r.continue_()
             m=re.search(r'nfl/scoreboard\?seasontype=3&week=(\d)',u)
             if m:return r.fulfill(json={'season':{'year':y,'type':3},'week':{'number':int(m[1])},'events':[e for e in ev if str(e['week']['number'])==m[1]]})
-            if 'standings' in u:return r.fulfill(json=rd(f'nfl-standings-{y}'))
+            if 'standings' in u:return r.fulfill(json=rd(f'nfl-standings-{2025 if stage=="superbowl" else y}'))
             if '/scoreboard' in u:return r.fulfill(json={'events':[],'week':{'number':16}})
             if '/summary' in u:return r.fulfill(json={})
             if '.png' in u:return r.fulfill(body=svg,content_type='image/svg+xml')
