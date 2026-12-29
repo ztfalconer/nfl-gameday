@@ -54,7 +54,9 @@ with sync_playwright() as p:
     pg=page(now26);pg.goto((A/'cfp.html').as_uri()+'?year=2026');pg.wait_for_selector('.g.foc');pg.keyboard.press('Enter');pg.wait_for_url('**/preview.html**');pg.wait_for_selector('.odds');pg.wait_for_timeout(300)
     pg.screenshot(path=out/'preview.png');o=pg.evaluate(OF);assert not o,o
     pg.add_style_tag(content=PCF);pg.wait_for_timeout(200);o=pg.evaluate(OF);assert not o,('pc font',o);pg.screenshot(path=out/'preview-pc.png')
-    pg.keyboard.press('ArrowDown');pg.wait_for_selector('.pt');pg.wait_for_timeout(200);o=pg.evaluate(OF.replace("'.p,","'.props,.p,"));assert not o,('props',o);pg.screenshot(path=out/'props.png');print('props rows',pg.locator('.pt tr').count());pg.keyboard.press('Escape');pg.wait_for_selector('.odds')
+    for n in range(1,5):
+        pg.keyboard.press('ArrowDown');pg.wait_for_selector('.pt');pg.wait_for_timeout(200);o=pg.evaluate(OF.replace("'.p,","'.props,.tabs,.p,"));assert not o,('props',n,o);assert pg.evaluate("document.querySelectorAll('.pt td:first-child').length"),n;pg.screenshot(path=out/f'props{n}.png');print('props page',pg.inner_text('.tabs .on'),'rows',pg.locator('.pt tr').count())
+    pg.keyboard.press('ArrowDown');assert pg.inner_text('.tabs .on')=='Touchdowns';pg.keyboard.press('Escape');pg.wait_for_selector('.odds')
     pg.keyboard.press('ArrowRight');pg.wait_for_function("document.querySelector('#title').textContent.includes('Cotton')");pg.wait_for_timeout(200);pg.screenshot(path=out/'preview-thin.png')
     pg.keyboard.press('Escape');pg.wait_for_url('**/cfp.html**');pg.wait_for_selector('.g.foc');assert spot()=='1-3',spot();pg.context.close()
     # a preview left open flips to the live tracker at kickoff
