@@ -29,7 +29,8 @@ function props(ev){const O={},alt={},at=(n,m)=>{const k=P.person(n)+'|'+m;return
         if(mile){const k=P.person(n)+'|'+t+'|'+s;(alt[k]=alt[k]||{n,t,s,L:[]}).L.push([+mile[1],o.price]);continue}
         if(m.line_type&&m.line_type!=='main'||o.point==null)continue;
         const x=at(n,t),v=x[s]=x[s]&&x[s][0]===o.point?x[s]:[o.point,null,null];v[/^over/i.test(o.name)?1:2]=o.price}}}
-  for(const {n,t,s,L} of Object.values(alt)){const x=at(n,t);if(x[s])continue;const other=x[s==='dk'?'fd':'dk'],ref=other&&!x[(s==='dk'?'fd':'dk')+'n']?other[0]:null;
+  // L = every number a book offers, flat [number, over price, ...], a number meaning that many or more
+  for(const {n,t,s,L} of Object.values(alt)){const x=at(n,t);(x.L=x.L||{})[s]=[...L].sort((a,b)=>a[0]-b[0]).flat();if(x[s])continue;const other=x[s==='dk'?'fd':'dk'],ref=other&&!x[(s==='dk'?'fd':'dk')+'n']?other[0]:null;
     const [N,price]=L.sort((a,b)=>ref!=null?Math.abs(a[0]-.5-ref)-Math.abs(b[0]-.5-ref):Math.abs(imp(a[1])-.5)-Math.abs(imp(b[1])-.5))[0];x[s]=[N-.5,price,null];x[s+'n']=N}
   return Object.values(O)}
 function find(list,ids,date){return (list||[]).find(e=>{const on=(i,n)=>isTeam(e,'home',i,n)||isTeam(e,'away',i,n);return on(ids.a,ids.an)&&on(ids.h,ids.hn)&&Math.abs(new Date(e.commence_time)-new Date(date))<36*36e5})}

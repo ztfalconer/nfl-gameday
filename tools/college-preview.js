@@ -17,6 +17,9 @@ const SH_MAX=+process.env.SH_MAX||110;
 async function backup(plSport,e,I){if(!sh||sh.used()>SH_MAX)return null;
   try{const list=shLists[plSport]=shLists[plSport]||await sh.events(plSport),x=SH.find(list,I,e.date,/ncaa/.test(plSport));if(!x){console.log('SharpAPI: not listed',e.name);return null}
     const rows=await sh.odds(plSport,x.id),b=SH.lines(rows,plSport,x.flip);console.log('SharpAPI',e.name,rows.length,'prices');return Object.keys(b).length?{lines:b,props:SH.props(rows,plSport)}:null}catch(err){console.log('SharpAPI',e.name,err.message);return null}}
+/* who's hurt, from ESPN's own list, for the teams in these games (ESPN has none for college teams) */
+async function hurt(d,E,events){try{const L=(await J(E+'/injuries')).injuries||[],ids=new Set(events.flatMap(teams).map(t=>String(t.id)));if(!L.length)return;d.inj=Object.fromEntries(L.filter(t=>ids.has(String(t.id))).map(t=>[t.id,P.injSort((t.injuries||[]).map(P.injury)).slice(0,26)]));d.injAt=new Date().toISOString()}catch(err){console.log('injuries',err.message)}}
+const evs=L=>Object.fromEntries(L.map(e=>{const c=teams(e),s=k=>{const t=c.find(q=>q.homeAway===k);return [String(t.id),t.team.abbreviation,t.team.shortDisplayName||t.team.location||t.team.displayName]};return [e.id,{d:e.date,a:s('away'),h:s('home')}]}));
 let credits=null;
 const bbFloor=require('./lib/credit-plan.js')(etDay(Date.now()),new Date().toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'short'}),+new Date().toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',hourCycle:'h23'}));
 
@@ -41,7 +44,7 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue,hoops,b
   for(const k of Object.keys(d.seen))if(!ids.some(([id])=>id===k)&&Object.keys(d.seen).length>120){delete d.seen[k];delete d.ats[k]}
   console.log(key,Object.values(d.ats).map(r=>`${r.abbr} ${P.rec(r.w,r.l,r.p)} (${r.n} of ${r.played})`).join(', '));
   // PropLine first (free); The Odds API only fills in when it fails
-  let done=0;const ask=pl&&plDue?events.filter(e=>stale(e,d.at[e.id],big?.has(e.id))):[];
+  let done=0;const ask=pl&&plDue?events.filter(e=>stale(e,old.pv>=2?d.at[e.id]:null,big?.has(e.id))):[];
   if(ask.length){let list=null;const miss=[];try{list=await pl.events(plSport)}catch(err){console.log(key,err.message)}
     for(const e of ask){const c=teams(e),I=who(c),low=pl.left()!=null&&pl.left()<RESERVE,x=list&&!low?PL.find(list,I,e.date):null;let b=null,L=[],from='PropLine';
       if(x)try{const o=await pl.odds(plSport,x.id,props);b=PL.lines(o,I);if(props)L=PL.props(o)}catch(err){miss.push(e.name+' ('+err.message+')')}
@@ -72,6 +75,7 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue,hoops,b
     }
   for(const k of Object.keys(d.props))if(!events.some(e=>e.id===k))delete d.props[k];
   for(const k of Object.keys(d.logs))if(!ids.some(([id])=>id===k))delete d.logs[k];
+  d.pv=2;d.ev=evs(events);if(big)for(const k of big)if(d.ev[k])d.ev[k].big=1;if(!/college/.test(espn))await hurt(d,E,events);
   fs.writeFileSync(file,JSON.stringify(d));
 }
 (async()=>{
@@ -91,11 +95,12 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue,hoops,b
       const y=new Date(Date.now()-180*864e5).getUTCFullYear(),F=`${ES}football/nfl/scoreboard`,now=await J(F).catch(()=>({})),nx=P.nextWeek(now),all=(await Promise.all([F,...(nx?[F+nx]:[]),...[1,2,3,5].map(w=>`${F}?seasontype=3&week=${w}&dates=${y}`)].map(u=>J(u).catch(()=>({}))))).flatMap(j=>j.events||[]);
       const ev=[...new Map(all.map(e=>[e.id,e])).values()].filter(e=>pre(e)&&teams(e).every(t=>+t.id>0));d.at={};d.sharp={};
       for(const e of ev){const t=old.at?.[e.id];if(t){d.at[e.id]=t;if(old.sharp?.[e.id])d.sharp[e.id]=1;if(old.games?.[e.id])d.games[e.id]=old.games[e.id];if(old.props?.[e.id])d.props[e.id]=old.props[e.id]}}
-      const ask=ev.filter(e=>stale(e,d.at[e.id],e.season?.type===3));let n=0,list=null;if(ask.length)try{list=await pl.events('football_nfl')}catch(err){console.log('nfl',err.message)}
+      d.pv=2;const ask=ev.filter(e=>stale(e,old.pv>=2?d.at[e.id]:null,e.season?.type===3));let n=0,list=null;if(ask.length)try{list=await pl.events('football_nfl')}catch(err){console.log('nfl',err.message)}
       for(const e of ask){const c=teams(e),I=who(c),x=list&&!(pl.left()<RESERVE)?PL.find(list,I,e.date):null;let b=null,L=[];
         if(x)try{const o=await pl.odds('football_nfl',x.id,true);b=PL.lines(o,I);L=PL.props(o)}catch(err){console.log('nfl',e.name,err.message)}
         if(!b||!Object.keys(b).length){const s=await backup('football_nfl',e,I);if(s){b=s.lines;L=s.props;d.sharp[e.id]=1}}else delete d.sharp[e.id];
         const ts=new Date().toISOString();if(b&&Object.keys(b).length){d.games[e.id]=b;d.at[e.id]=ts;d.oddsAt=ts;n++}if(L.length)d.props[e.id]={at:ts,list:L}}
+      d.ev=evs(ev);await hurt(d,ES+'football/nfl',ev);
       console.log('nfl priced',n,'of',ask.length,'due,',ev.length,'upcoming | PropLine requests left today',pl.left())
     }catch(err){console.log('nfl',err.message)}
     fs.writeFileSync(path.join(OUT,'nfl.json'),JSON.stringify(d));console.log('nfl games with lines',Object.keys(d.games).length,'as of',d.oddsAt)}
