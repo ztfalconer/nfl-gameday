@@ -18,3 +18,5 @@ test('player props: both books on one row, newest line kept, matched to season l
   assert.equal(G.rush[0].avg,60);assert.equal(G.rush[0].l3,70);assert.equal(G.rush[0].hit,3);assert.equal(G.td[0].hit,2);assert.deepEqual(G.pass,[])});
 test('next NFL week once this one is finished',()=>{const b=(t,w,s)=>({season:{year:2026,type:t},week:{number:w},events:[{status:{type:{state:s}}}]});
   assert.equal(P.nextWeek(b(2,16,'post')),'?seasontype=2&week=17&dates=2026');assert.equal(P.nextWeek(b(2,16,'pre')),null);assert.equal(P.nextWeek(b(2,18,'post')),'?seasontype=3&week=1&dates=2026');assert.equal(P.nextWeek(b(3,3,'post')),'?seasontype=3&week=5&dates=2026');assert.equal(P.nextWeek(b(3,5,'post')),null)});
+test('props: different first names still match, but never a player from the other team',()=>{const L=[{p:'Mitchell Marner',m:'sog',dk:[2.5,-110,-110]},{p:'David Moore',m:'sog',dk:[1.5,-110,-110]}],us=[{d:'1',p:{'Mitch Marner':[1,0,1,3],'DJ Moore':[0,0,0,1]}}],them=[{d:'1',p:{'David Moore':[0,0,0,2]}}];
+  const G=P.teamProps(L,us,them);assert.deepEqual(G.sog.map(x=>[x.p,x.hit]),[['Mitch Marner',1]])});

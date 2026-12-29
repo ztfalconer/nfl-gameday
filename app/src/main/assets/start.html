@@ -15,7 +15,7 @@ body{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color
 .t .ic{display:flex;gap:26px;height:200px;align-items:center}.t .ic img{height:200px;max-width:340px;object-fit:contain}.t .ic.two img{height:auto;max-height:180px;max-width:270px}
 .t b{font-size:50px;font-weight:800}
 .t small{font-size:24px;color:var(--dim)}
-.tiles.six{display:grid;grid-template-columns:repeat(3,520px);gap:26px 34px;justify-content:center}.six .t{width:520px;height:326px;gap:10px}.six .t b{font-size:42px;white-space:nowrap}.six .t .ic{height:140px}.six .t .ic img{max-height:140px}.six .t small{font-size:22px}
+.tiles.six{flex-wrap:wrap;gap:24px 34px;justify-content:center;width:1700px}.six .t{width:520px;height:304px;gap:8px}.six .t b{font-size:42px;white-space:nowrap}.six .t .ic{height:130px}.six .t .ic img{max-height:130px}.six .t small{font-size:22px}
 .tiles.four{gap:34px}.four .t{width:430px}.four .t b{font-size:44px;white-space:nowrap}
 .foot{margin-top:auto;margin-bottom:40px;font-size:21px;color:var(--mute);letter-spacing:1px;text-align:center;line-height:1.7}
 .foot .exit{display:inline-block;background:var(--gold);color:#000;font-weight:800;padding:4px 16px;border-radius:6px;margin-left:20px}
@@ -36,8 +36,8 @@ const TOUR=/[?&]tournaments=1/.test(location.search), today=new Date().toLocaleD
 const L=n=>`<img src="logos/${n}.png" alt="">`;
 const T={
   nfl:['index.html',L('nfl'),'NFL','Scores, stats, bets'],
-  nba:['pro.html?lg=nba','<img src="https://a.espncdn.com/i/teamlogos/leagues/500/nba.png" alt="">','NBA','Pistons &amp; every game'],
-  nhl:['pro.html?lg=nhl','<img src="https://a.espncdn.com/i/teamlogos/leagues/500/nhl.png" alt="">','NHL','Red Wings &amp; every game'],
+  nba:['pro.html?lg=nba',L('nba'),'NBA','Pistons &amp; every game'],
+  nhl:['pro.html?lg=nhl',L('nhl'),'NHL','Red Wings &amp; every game'],
   cbb:['cbb.html',L('cbb'),'College Basketball','Spartans, Sun Devils &amp; the Top 25'],
   cfb:['cfb.html','<img src="https://a.espncdn.com/redesign/assets/img/icons/NCAASports_Football.png" alt="">',TOUR?'Bowl Games':'College Football','Spartans, Sun Devils &amp; the Top 25'],
   tour:['start.html?tournaments=1',L('cfp')+L('mm'),'Tournaments','CFP, March Madness, NFL Playoffs'],

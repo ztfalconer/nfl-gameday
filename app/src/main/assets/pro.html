@@ -139,7 +139,7 @@ addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.src.includ
 const short=t=>t.team?.shortDisplayName||t.team?.abbreviation;
 const REG=ICE?3:4;
 const gTime=ev=>{const d=new Date(ev.date),today=d.toDateString()===new Date().toDateString();return (today?'Today ':d.toLocaleDateString('en-US',{weekday:'short'})+' ')+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
-const net=ev=>comp(ev).broadcasts?.[0]?.names?.[0]||comp(ev).broadcast||'';
+const net=ev=>(comp(ev).broadcasts?.[0]?.names?.[0]||comp(ev).broadcast||'').replace('NBA League Pass','LP').replace('Prime Video','Prime');
 const shortOf=(full,sh)=>{if(sh&&sh!==full)return sh;const w=String(full||'').split(' ');return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):full};
 const nameHTML=(full,sh)=>`<span class="nm" data-short="${esc(shortOf(full,sh))}">${esc(full||sh)}</span>`;
 function fitNames(root){requestAnimationFrame(()=>{for(let p=0;p<4;p++){let ch=false;(root||document).querySelectorAll('[data-short]').forEach(el=>{const box=el.clientWidth?el:el.closest('td')||el.parentElement;if(box&&box.scrollWidth>box.clientWidth+1&&el.textContent!==el.dataset.short){el.textContent=el.dataset.short;ch=true}});if(!ch)break}})}
@@ -173,7 +173,7 @@ async function loadSummary(){
   try{summary=await getJSON(API+'/summary?event='+featId)}catch(e){summary=null}
   renderFeat();renderRight();
 }
-async function loadMine(){ // Spartans and Sun Devils: last result and next game, from their schedules
+async function loadMine(){ // my team: last result and next game, from their schedules
   for(const id of FAVS){
     try{
       const s=await getJSON(API+'/teams/'+id+'/schedule');
@@ -190,7 +190,8 @@ async function loadMine(){ // Spartans and Sun Devils: last result and next game
 function renderHeader(){
   const n={in:0,pre:0,post:0};games.forEach(e=>n[state(e)]++);
   $('counts').innerHTML=`<span class="lv"><b>${n.in}</b>${n.in?'<i class="dot"></i>':''}Live</span><span><b>${n.post}</b>Final</span><span><b>${n.pre}</b>Upcoming</span>`;
-  $('title').textContent=MMY?'March Madness · '+(featId===Q.get('event')?Q.get('round'):'All games'):LG.toUpperCase()+' · '+new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  const po=featEv()?.season?.type===3;
+  if(!MMY)$('title').innerHTML=`<img src="logos/${LG}${po?'-playoffs':''}.png" alt="${LG.toUpperCase()}${po?' playoffs':''}" style="height:58px;vertical-align:middle;margin-right:16px">`+new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});else $('title').textContent=MMY?'March Madness · '+(featId===Q.get('event')?Q.get('round'):'All games'):LG.toUpperCase()+' · '+new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 }
 if(MMY)$('clock').innerHTML='<img src="" alt="March Madness" style="height:62px;display:block">';
 else setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET'},1000);

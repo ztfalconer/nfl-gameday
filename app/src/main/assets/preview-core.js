@@ -70,9 +70,13 @@ function hoopLog(sum,teamId){const t=sum?.boxscore?.players?.find(x=>String(x.te
   for(const a of t.athletes||[]){const s=a.stats||[];if(a.didNotPlay||!s.length||i('PTS')<0)continue;o[a.athlete?.displayName]=[n(s[i('PTS')]),n(s[i('REB')]),n(s[i('AST')]),n(s[i('3PT')])]}
   return o}
 const EV={td:1,gl:1};   // priced to happen at all: anytime touchdown, anytime goal
-function teamProps(list,logs){
+/* sportsbooks and ESPN sometimes use different first names (Mitchell / Mitch): same surname and first letter, only if one player fits and he isn't on the other team */
+const initial=n=>{const w=String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv|v)\b\.?/g,'').replace(/[^a-z ]/g,'').trim().split(/ +/);return w.length>1?w[0][0]+' '+w[w.length-1]:''};
+function teamProps(list,logs,other){
   const by={};for(const g of (logs||[]).slice().sort((a,b)=>new Date(a.d)-new Date(b.d)))for(const [n,v] of Object.entries(g.p||{})){const k=person(n);(by[k]=by[k]||{n,L:[]}).L.push(v)}
-  const all={};for(const x of list||[])(all[x.m]=all[x.m]||{})[person(x.p)]=x;
+  const them=new Set((other||[]).flatMap(g=>Object.keys(g.p||{}).map(person))),ini={};for(const [k,b] of Object.entries(by)){const i=initial(b.n);if(i)(ini[i]=ini[i]||[]).push(k)}
+  const keyOf=n=>{const k=person(n);if(by[k]||them.has(k))return k;const c=ini[initial(n)];return other&&c?.length===1?c[0]:k};
+  const all={};for(const x of list||[]){const o=all[x.m]=all[x.m]||{},k=keyOf(x.p);o[k]=o[k]?{...x,...o[k]}:x}
   const out={};for(const [m,col,sm] of [...FB.map(m=>[m,COL[m],SUM[m]]),...HB.map(m=>[m,HCOL[m],HSUM[m]])]){
     out[m]=Object.entries(all[m]||{}).filter(([k])=>by[k]).map(([k,x])=>{const B=by[k],line=(x.dkn?null:x.dk?.[0])??(x.fdn?null:x.fd?.[0])??x.dk?.[0]??x.fd?.[0]??null,V=B.L.map(v=>sm?sm.reduce((a,i)=>a+(v[i]||0),0):v[col]||0);
       return {...x,p:B.n,line,g:V.length,avg:V.reduce((a,b)=>a+b,0)/V.length,l3:V.slice(-3).reduce((a,b)=>a+b,0)/Math.min(3,V.length),hit:V.filter(v=>EV[m]?v>0:v>line).length,...(EV[m]?{first:all[m+'1']?.[k],two:all[m+'2']?.[k]}:{})}})
