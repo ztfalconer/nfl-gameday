@@ -25,6 +25,7 @@ function tiles(){
     {id:'tracker',t:'Bet tracker',s:D?.tracker?`${D.tracker.counts.pricedBets} bets tracked · $100 each`:'Simulated $100 bets',body:D?.tracker?.strategies?.[0]?.settled?`<div class="big ${D.tracker.strategies[0].profit>=0?'gd':'bd'}">${D.tracker.strategies[0].roi!=null?(D.tracker.strategies[0].roi>0?'+':'')+(D.tracker.strategies[0].roi*100).toFixed(1)+'%':'–'}</div><div class="sm">ROI · ${D.tracker.strategies[0].w}-${D.tracker.strategies[0].l}</div>`:'<div class="sm">ROI, closing-line value, DraftKings vs FanDuel</div>'},
     {id:'lions',t:'Lions season',s:'Averages & trends',body:`<img src="${logo('DET')}" alt=""><div class="big">${lions.length?W+'-'+L:''}</div>${det?`<div class="sm">${state(det)==='pre'?'Next game: '+gTime(det):e(teams(det).a.team.abbreviation+' '+teams(det).a.score+' – '+teams(det).h.team.abbreviation+' '+teams(det).h.score)}</div>`:''}`},
     {id:'teams',t:'All teams',s:'Any team’s season',body:`<div class="lgrid">${['KC','BUF','PHI','SF','GB','BAL'].map(a=>`<img src="${logo(a)}" alt="">`).join('')}</div>`},
+    {id:'props',t:'Odds & props',s:'DraftKings vs FanDuel, player props',body:'<div class="vs"><img src="logos/dk.png" alt="DraftKings" style="height:64px;width:auto"><span></span><img src="logos/fd.png" alt="FanDuel" style="height:64px;width:auto"></div>'},
     {id:'games',t:'Matchups & bets',s:'Odds, projections, best bets',body:nextUp?(()=>{const {a,h}=teams(nextUp);return `<div class="vs"><img src="${logo(a.team.abbreviation)}" alt=""><span>@</span><img src="${logo(h.team.abbreviation)}" alt=""></div><div class="sm">${gTime(nextUp)}</div>`})():'<div class="sm">This week’s games</div>'},
   ];
 }
@@ -53,7 +54,7 @@ function gamesList(){ // upcoming first, then live, then finished
   const o={pre:0,in:1,post:2};
   return events.slice().sort((x,y)=>o[state(x)]-o[state(y)]||new Date(x.date)-new Date(y.date));
 }
-function count(){return level==='menu'?7:level==='teams'?TEAMS.length:gamesList().length}
+function count(){return level==='menu'?8:level==='teams'?TEAMS.length:gamesList().length}
 
 function open(){document.body.classList.add('home');render()}
 function close(){document.body.classList.remove('home')}
@@ -61,7 +62,8 @@ function isOpen(){return document.body.classList.contains('home')}
 
 function choose(){
   if(level==='menu'){
-    const id=['board','parlays','daily','tracker','lions','teams','games'][foc.menu];
+    const id=['board','parlays','daily','tracker','lions','teams','props','games'][foc.menu];
+    if(id==='props'){const g=events.filter(x=>state(x)==='pre').sort((x,y)=>new Date(x.date)-new Date(y.date))[0];if(g)location.href='preview.html?sport=nfl&event='+g.id;return}
     if(id==='teams'||id==='games'){level=id;render();return}
     close();
     if(id==='board'){returnTo=null;Screens.close();view=0;applyView();renderStrip();return}

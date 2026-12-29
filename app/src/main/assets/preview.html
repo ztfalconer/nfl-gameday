@@ -50,14 +50,14 @@ html.ph,html.ph body{overflow:auto;height:auto}html.ph #stage{position:static;wi
 .ph .ld th{font-size:17px;height:36px}.ph .ld th:nth-child(n+2){font-size:13px}.ph .ld td{height:36px;font-size:16px}.ph .ld td small{font-size:13px;margin-left:5px}
 </style></head><body>
 <div id="stage"><header><img class="logo" src="falcons-nest.png" alt="The Falcons Nest Sportsbook"><div id="title"></div></header><img class="tour" id="tour" alt=""><div id="pos"></div><div id="body"><div class="none">Loading the matchup…</div></div></div>
-<script src="web.js"></script><script src="cfp-core.js"></script><script src="mm-core.js"></script><script src="nfl-po-core.js"></script><script src="odds.js"></script><script src="core.js"></script><script src="preview-core.js"></script>
+<script src="web.js"></script><script src="cfp-core.js"></script><script src="mm-core.js"></script><script src="nfl-po-core.js"></script><script src="odds.js"></script><script src="core.js"></script><script src="preview-core.js"></script><script src="live.js"></script>
 <script>
-/* NFL playoffs: ?sport=nfl&po=YEAR&box=nw2 (a box in the bracket, scheduled or not).
+/* NFL: ?sport=nfl&event=ID (this week's games), or the playoffs: ?sport=nfl&po=YEAR&box=nw2 (a box in the bracket, scheduled or not).
    ?sport=cfb|cbb &event=ID, plus where it was opened from: cfp=YEAR (playoff bracket), mm=YEAR&round=... (March Madness), or neither (the sport's own page) */
-const Q=new URLSearchParams(location.search), CB=Q.get('sport')==='cbb', NFL=Q.get('sport')==='nfl', POY=+Q.get('po')||PO.season(new Date()), CFY=+Q.get('cfp')||null, MMY=+Q.get('mm')||null, DATE=Q.get('date'), P=Preview;
+const Q=new URLSearchParams(location.search), CB=Q.get('sport')==='cbb', NFL=Q.get('sport')==='nfl', WEEK=NFL&&!Q.get('box'), POY=+Q.get('po')||PO.season(new Date()), CFY=+Q.get('cfp')||null, MMY=+Q.get('mm')||null, DATE=Q.get('date'), P=Preview;
 const API='https://site.api.espn.com/apis/site/v2/sports/'+(NFL?'football/nfl':CB?'basketball/mens-college-basketball':'football/college-football'), FILE=`https://raw.githubusercontent.com/ztfalconer/nfl-gameday/cfb-data/${NFL?'nfl':CB?'cbb':'cfb'}.json`;
 const BOARD=CFY?CFP.feed(CFY):MMY?API+'/scoreboard?groups=100&limit=200&dates='+MMY:API+(CB?'/scoreboard?groups=50&limit=400'+(DATE?'&dates='+encodeURIComponent(DATE):''):'/scoreboard?groups=80&limit=400');
-const HOME=NFL?'playoffs.html?year='+POY:CFY?'cfp.html?year='+CFY:MMY?'mm.html?year='+MMY:CB?'cbb.html':'cfb.html', TRACK=e=>CFY?`cfb.html?cfp=${CFY}&event=${e}`:MMY?`cbb.html?mm=${MMY}&event=${e}&date=${encodeURIComponent(Q.get('date')||'')}&round=${encodeURIComponent(Q.get('round')||'')}`:`${CB?'cbb':'cfb'}.html?game=${e}`;
+const HOME=WEEK?'index.html'+(Q.get('from')==='game'?'?game='+encodeURIComponent(Q.get('event')):''):NFL?'playoffs.html?year='+POY:CFY?'cfp.html?year='+CFY:MMY?'mm.html?year='+MMY:CB?'cbb.html':'cfb.html', TRACK=e=>CFY?`cfb.html?cfp=${CFY}&event=${e}`:MMY?`cbb.html?mm=${MMY}&event=${e}&date=${encodeURIComponent(Q.get('date')||'')}&round=${encodeURIComponent(Q.get('round')||'')}`:`${CB?'cbb':'cfb'}.html?game=${e}`;
 document.body.classList.toggle('cbb',CB||NFL);
 {const t=document.getElementById('tour'),l=NFL?'nfl':CFY?'cfp':MMY?'mm':CB?'cbb':'';if(l){t.onload=()=>{document.getElementById('pos').style.right=t.offsetWidth+48+'px'};t.src='logos/'+l+'.png';if(l==='mm')t.style.height='84px'}else t.remove()}
 let box=Q.get('box'), id=Q.get('event'), next=[], evs=[], file=null, sum=null, seq=0;
@@ -79,18 +79,44 @@ function upcoming(){
   return evs.filter(e=>e.status.type.state==='pre'&&e.competitions[0].competitors.some(c=>rk(c)||FAV.includes(c.id))).sort((x,y)=>new Date(x.date)-new Date(y.date)).map(e=>e.id);
 }
 let view=0, last=null;
-let po=null, season=null, seasonAt=0, S={};
+let po=null, season=null, seasonAt=0, sAt=0, S={};
 const poGame=k=>{const x=po?.G[k];return x&&x.state==='pre'&&x.teams.every(Boolean)?x:null};
 const poTrack=x=>`index.html?po=${POY}&week=${PO.WEEK[x.r]}&game=${encodeURIComponent(x.id)}`;
 /* NFL: scores and seeds from ESPN, team seasons from the NFL data file, both books from the lines the NFL job already saved */
+async function loadWeek(){
+  const my=++seq, want=id;
+  try{
+    if(!season||Date.now()-seasonAt>9e5)try{season=await get('https://raw.githubusercontent.com/ztfalconer/nfl-gameday/data/data.json?t='+Math.floor(Date.now()/9e5));seasonAt=Date.now()}catch(e){}
+    const [board,s,f]=await Promise.all([get(API+'/scoreboard'),get(API+'/summary?event='+encodeURIComponent(want)).catch(()=>null),getFile()]);
+    if(my!==seq)return;
+    evs=board.events||[];sum=s;file=f;await fresher(want);if(my!==seq)return;
+    evs.forEach(e=>e.competitions[0].competitors.forEach(c=>AB[c.id]=c.team.abbreviation));if(sAt!==seasonAt){S=Object.fromEntries(Object.entries(season?.teams||{}).map(([k,t])=>[k,Core.season(t.games)]));sAt=seasonAt}
+    next=evs.filter(e=>e.status.type.state==='pre').sort((x,y)=>new Date(x.date)-new Date(y.date)).map(e=>e.id);
+    const e=evs.find(e=>e.id===want);if(e&&e.status.type.state!=='pre'){location.replace('index.html?game='+encodeURIComponent(want));return}
+    const c=e?.competitions[0];
+    draw(e||null,e?{k:want,r:'week',week:board.week?.number,net:String(c.broadcasts?.[0]?.names?.[0]||'').split('/')[0],venue:c.venue?.fullName||'',timeSet:c.timeValid!==false,neutral:!!c.neutralSite,teams:c.competitors.map(t=>({id:String(t.id),abbr:t.team.abbreviation,name:t.team.shortDisplayName||t.team.name,rec:t.records?.find(r=>r.type==='total'||r.name==='overall')?.summary||''}))}:null);
+  }catch(e){console.warn(e);if(!last)$('body').innerHTML='<div class="none">Can’t reach ESPN right now<small>Trying again in a moment.</small></div>'}
+  clearTimeout(load.t);load.t=setTimeout(load,60000);
+}
+/* prices: the hourly file, then the live service for the game on screen (about a minute old) */
+const getFile=()=>get(FILE+'?t='+Math.floor(Date.now()/3e5)).catch(()=>file);
+const livePx={};
+async function fresher(id){
+  if(!file)file={};if(!id)return;
+  if(window.LIVE_URL&&!document.hidden){const at=livePx[id]?.asked||0;
+    if(Date.now()-at>45000)try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),6000),r=await fetch(`${LIVE_URL}/live?sport=${Q.get('sport')}&event=${encodeURIComponent(id)}`,{signal:ctl.signal});clearTimeout(t);const j=r.ok?await r.json():null;livePx[id]={...(j?.at?j:livePx[id]),asked:Date.now()}}catch(e){livePx[id]={...livePx[id],asked:Date.now()}}}
+  const x=livePx[id];if(!x?.at||new Date(x.at)<=new Date(file.at?.[id]||0))return;
+  file.at={...file.at,[id]:x.at};if(x.lines&&Object.keys(x.lines).length)file.games={...file.games,[id]:x.lines};if(x.props?.length)file.props={...file.props,[id]:{at:x.at,list:x.props}};
+}
 async function loadNFL(){
+  if(WEEK)return loadWeek();
   const my=++seq, want=box;
   try{
     if(!season||Date.now()-seasonAt>9e5)try{season=await get('https://raw.githubusercontent.com/ztfalconer/nfl-gameday/data/data.json?t='+Math.floor(Date.now()/9e5));seasonAt=Date.now()}catch(e){}
-    const [st,f,...W]=await Promise.all([get(PO.standings(POY)),get(FILE+'?t='+Math.floor(Date.now()/6e5)).catch(()=>file),...PO.feeds(POY).map(u=>get(u).catch(()=>({})))]);
+    const [st,f,...W]=await Promise.all([get(PO.standings(POY)),getFile(),...PO.feeds(POY).map(u=>get(u).catch(()=>({})))]);
     evs=W.flatMap(w=>w.events||[]);file=f;const m=PO.build(evs,st), x=m.G[want];
     const s=x?.id&&x.state==='pre'?await get(API+'/summary?event='+x.id).catch(()=>null):null;
-    if(my!==seq)return;
+    await fresher(x?.state==='pre'&&x.id);if(my!==seq)return;
     po=m;sum=s;id=x?.id||null;Object.values(m.teams).forEach(t=>AB[t.id]=t.abbr);S=Object.fromEntries(Object.entries(season?.teams||{}).map(([k,t])=>[k,Core.season(t.games)]));
     if(x&&x.id&&x.state!=='pre'){location.replace(poTrack(x));return}
     next=Object.keys(m.G).filter(poGame).sort((p,q)=>(new Date(m.G[p].date||'2100')-new Date(m.G[q].date||'2100'))||(p<q?-1:1));
@@ -108,9 +134,9 @@ async function load(){
   if(NFL)return loadNFL();
   const my=++seq, want=id;
   try{
-    const [board,s,f]=await Promise.all([get(BOARD),get(API+'/summary?event='+encodeURIComponent(id)).catch(()=>null),get(FILE+'?t='+Math.floor(Date.now()/6e5)).catch(()=>file)]);
+    const [board,s,f]=await Promise.all([get(BOARD),get(API+'/summary?event='+encodeURIComponent(id)).catch(()=>null),getFile()]);
     if(my!==seq)return;
-    evs=board.events||[];next=upcoming();sum=s;file=f;
+    evs=board.events||[];next=upcoming();sum=s;file=f;await fresher(want);if(my!==seq)return;
     const ev=evs.find(e=>e.id===want);
     if(ev&&ev.status.type.state!=='pre'){location.replace(TRACK(encodeURIComponent(want)));return}   // kicked off: live tracker
     draw(ev);
@@ -119,9 +145,10 @@ async function load(){
 }
 
 /* what the props pages need: the saved prices and each team's game logs */
-const FBALL=!CB, logsOf=t=>NFL?(S[t.abbr]?.games||[]).map(g=>({d:g.date,p:Object.fromEntries(Object.values(g.players||{}).filter(p=>p.pass||p.rush||p.rec).map(p=>[p.full||p.name,P.logLine(p)]))})):Object.values(file?.logs?.[t.id]||{});
-const MARK={pass:'Passing yards',ptd:'Passing touchdowns',cmp:'Completions',att:'Pass attempts',int:'Interceptions',pr:'Passing + rushing yards',rush:'Rushing yards',car:'Rushing attempts',recy:'Receiving yards',rr:'Rushing + receiving yards',rec:'Receptions',td:'Touchdowns'};
-const PAGES=[['Passing',['pass','ptd','cmp','att','int','pr']],['Rushing',['rush','car','rr']],['Receiving',['recy','rec']],['Touchdowns',['td']]];
+const logsOf=t=>NFL?(S[t.abbr]?.games||[]).map(g=>({d:g.date,p:Object.fromEntries(Object.values(g.players||{}).filter(p=>p.pass||p.rush||p.rec).map(p=>[p.full||p.name,P.logLine(p)]))})):Object.values(file?.logs?.[t.id]||{});
+const MARK={pass:'Passing yards',ptd:'Passing touchdowns',cmp:'Completions',att:'Pass attempts',int:'Interceptions',pr:'Passing + rushing yards',rush:'Rushing yards',car:'Rushing attempts',recy:'Receiving yards',rr:'Rushing + receiving yards',rec:'Receptions',td:'Touchdowns',
+  pts:'Points',reb:'Rebounds',ast:'Assists',thr:'Three-pointers made',pra:'Points + rebounds + assists',ptr:'Points + rebounds',pta:'Points + assists',rta:'Rebounds + assists'};
+const PAGES=CB?[['Points & threes',['pts','thr']],['Rebounds & assists',['reb','ast']],['Pts + reb + ast',['pra','ptr']],['Other combos',['pta','rta']]]:[['Passing',['pass','ptd','cmp','att','int','pr']],['Rushing',['rush','car','rr']],['Receiving',['recy','rec']],['Touchdowns',['td']]];
 function propsHTML(a,h,ev){
   const pr=file?.props?.[ev?.id], tabs=`<nav class="tabs"><b data-v="0">Game lines</b>${PAGES.map((g,i)=>`<b data-v="${i+1}"${view===i+1?' class="on"':''}>${g[0]}</b>`).join('')}</nav>`;
   if(!pr?.list?.length)return `<section class="p" style="height:766px"><h2>Player props</h2><div class="note">${ev?'Sportsbooks usually post these a day or so before the game. They show here once they’re out.':'Sportsbooks don’t post player props until a matchup is official.'}</div></section>`;
@@ -132,7 +159,7 @@ function propsHTML(a,h,ev){
   const tbl=t=>{const G=P.teamProps(pr.list,logsOf(t));
     if(PG[0]==='Touchdowns')return `<section class="p"><table class="pt td"><tr class="over"><td></td><td colspan="2">Anytime</td><td colspan="2">First</td><td colspan="2">2 or more</td><td></td></tr><tr>${head(t,(`<th>${DK}</th><th>${FD}</th>`).repeat(3)+'<th>Scored</th>')}</tr>${G.td.slice(0,19).map(x=>`<tr><td>${esc(x.p)}</td>${two(x)}${two(x.first)}${two(x.two)}<td>${x.hit} of ${x.g}</td></tr>`).join('')||'<tr><td>None posted yet</td></tr>'}</table></section>`;
     return `<section class="p"><table class="pt"><tr>${head(t,`<th>${DK}</th><th>${FD}</th><th>Avg</th><th>Last 3</th><th>Hit</th>`)}</tr>${
-      PG[1].filter(m=>G[m].length).map(m=>`<tr class="gp"><td colspan="6">${MARK[m]}</td></tr>`+G[m].slice(0,PG[0]==='Receiving'?9:6).map(x=>`<tr><td>${esc(x.p)}</td><td>${cell(x.dk,x.dkn)}</td><td>${cell(x.fd,x.fdn)}</td><td>${f1(x.avg)}</td><td>${f1(x.l3)}</td><td>${x.hit} of ${x.g}</td></tr>`).join('')).join('')||'<tr><td>None posted yet</td></tr>'}</table></section>`};
+      PG[1].filter(m=>G[m].length).map(m=>`<tr class="gp"><td colspan="6">${MARK[m]}</td></tr>`+G[m].slice(0,PG[1].length===2?9:6).map(x=>`<tr><td>${esc(x.p)}</td><td>${cell(x.dk,x.dkn)}</td><td>${cell(x.fd,x.fdn)}</td><td>${f1(x.avg)}</td><td>${f1(x.l3)}</td><td>${x.hit} of ${x.g}</td></tr>`).join('')).join('')||'<tr><td>None posted yet</td></tr>'}</table></section>`};
   const A_=tbl(a),H_=tbl(h),big=Math.max(...[A_,H_].map(t=>t.split('<tr').length))<=16?' big':'';
   const mile=pr.list.some(x=>x.dkn), when=`Prices as of ${dt(pr.at,{weekday:'short',hour:'numeric',minute:'2-digit'})} ET.`;
   return `${tabs}<div class="props${big}">${A_}${H_}</div><div class="pfoot">${PG[0]==='Touchdowns'?'Scored = games with a rushing or receiving touchdown this season. Green = the better price.':`Small numbers are over / under prices.${mile?' “100+” means 100 or more, no under offered.':''} Hit = games over the line this season.`} ${when} ▲▼ change page</div>`;
@@ -146,23 +173,23 @@ function draw(ev,px){
   const a=side('away'), h=side('home'), note=c?.notes?.[0]?.headline||'';
   const mm=MMY&&MM.parseNote(note);
   if(CFY&&g.rd===3){const t=$('tour');t.src='logos/cfp-final.png';t.alt='CFP National Championship'}   // the title game gets its own logo
-  if(NFL&&px.r==='sb'&&POY===2026){const t=$('tour');t.src='logos/sb-2026.png';t.alt='Super Bowl LXI'}
+  if(NFL&&!WEEK&&px.r==='sb'&&POY===2026){const t=$('tour');t.src='logos/sb-2026.png';t.alt='Super Bowl LXI'}
   const conf=px?.f==='n'?'NFC':'AFC', info=PO.SEASONS[POY]||{};
-  $('title').innerHTML=NFL?`<span>${px.r==='sb'?esc(info.sb||'Super Bowl'):px.r==='c'?conf+' Championship':PO.ROUND[px.r]}</span>${px.r==='w'||px.r==='d'?' · '+conf:''}${ev?'':' · if the season ended today'}`:CFY?(g.rd===3?'<span>National Championship</span>':`<span>${esc(g.bowl?g.bowl+' Bowl':CFP.ROUND[g.rd])}</span>${g.bowl?' · '+CFP.ROUND[g.rd]:''}`):
+  $('title').innerHTML=WEEK?`<span>NFL</span>${px.week?' · Week '+px.week:''}`:NFL?`<span>${px.r==='sb'?esc(info.sb||'Super Bowl'):px.r==='c'?conf+' Championship':PO.ROUND[px.r]}</span>${px.r==='w'||px.r==='d'?' · '+conf:''}${ev?'':' · if the season ended today'}`:CFY?(g.rd===3?'<span>National Championship</span>':`<span>${esc(g.bowl?g.bowl+' Bowl':CFP.ROUND[g.rd])}</span>${g.bowl?' · '+CFP.ROUND[g.rd]:''}`):
     mm?`<span>${mm.rd<0?'Opening Round':MM.ROUND[mm.rd]}</span>${mm.region?' · '+esc(mm.region):''}`:`<span>${CB?'College Basketball':'College Football'}</span>${note&&note.length<44?' · '+esc(note):''}`;
   const i=next.indexOf(NFL?px.k:ev.id);$('pos').textContent=next.length>1&&i>=0?`◀ ▶ game ${i+1} of ${next.length}`:'';
 
   /* lines: both books from the same pull so prices compare fairly; DraftKings straight from ESPN when that pull is missing or old */
   const pc=sum?.pickcenter?.find(p=>/draft/i.test(p.provider?.name))||sum?.pickcenter?.[0], live=P.espnBook(pc,'close'), open=P.espnBook(pc,'open');
-  const fg=file?.games?.[ev?.id], fresh=fg&&Date.now()-new Date(file.oddsAt)<30*36e5;
+  const fg=file?.games?.[ev?.id], fgAt=file?.at?.[ev?.id]||file?.oddsAt, fresh=fg&&Date.now()-new Date(fgAt)<30*36e5;
   const dk=fresh&&fg.draftkings||live, fd=fresh?fg.fanduel:null, B=[dk,fd];
   const cell=(k,f)=>{const V=B.map(b=>b?f(b):null), w=P.better(k,V[0],V[1]);return V.map((v,j)=>`<td class="${w===j?'best':''}">${!v||v[1]==null&&v[0]==null?'–':k==='ml'?P.fmt(v[1]):(k==='sp'?P.pt(v[0]):v[0])+`<em>${P.fmt(v[1])}</em>`}</td>`).join('')};
   const R=(n,cat,k,f,first)=>`<tr${first?' class="k"':''}><td>${esc(n)}<span class="cat">${cat}</span></td>${cell(k,f)}</tr>`;
   const fav=s=>s==null?'':s===0?'pick ’em':s<0?h.abbr+' '+P.pt(s):a.abbr+' '+P.pt(-s);
-  const pr=NFL?project(a,h,px.r==='sb'):null, est=pr&&{sp:-Math.round(pr.margin*2)/2||0,tot:Math.round(pr.total*2)/2,ml:p=>{const o=p>=.5?-100*p/(1-p):100*(1-p)/p;return Math.round(o/5)*5}};
+  const pr=NFL?project(a,h,px.r==='sb'||px.neutral):null, est=pr&&{sp:-Math.round(pr.margin*2)/2||0,tot:Math.round(pr.total*2)/2,ml:p=>{const o=p>=.5?-100*p/(1-p):100*(1-p)/p;return Math.round(o/5)*5}};
   const lines=dk||fd?`<table class="odds"><tr><th></th><th><img src="logos/dk.png" alt="DraftKings"></th><th><img src="logos/fd.png" alt="FanDuel"></th></tr>
     ${R(a.abbr,'spread','sp',b=>b.sp.a)}${R(h.abbr,'spread','sp',b=>b.sp.h)}${R(a.abbr,'to win','ml',b=>[null,b.ml.a],1)}${R(h.abbr,'to win','ml',b=>[null,b.ml.h])}${R('Over','total','o',b=>b.tot.o,1)}${R('Under','total','u',b=>b.tot.u)}</table>
-    <div class="note">${fd?'<span class="gr">Green</span> = the better bet of the two. ':''}${open&&open.sp.h[0]!=null?`Opened <b>${fav(open.sp.h[0])}</b>${open.tot.o[0]!=null?`, total <b>${open.tot.o[0]}</b>`:''}.`:''}<br>${fresh?'Lines as of '+dt(file.oddsAt,{weekday:'short',hour:'numeric',minute:'2-digit'})+' ET.':'Lines from ESPN, updated live.'}${split(B)}</div>`:est?`<table class="odds"><tr><th></th><th style="font-size:24px;color:#a5b0c2">Our estimate</th></tr>
+    <div class="note">${fd?'<span class="gr">Green</span> = the better bet of the two. ':''}${open&&open.sp.h[0]!=null?`Opened <b>${fav(open.sp.h[0])}</b>${open.tot.o[0]!=null?`, total <b>${open.tot.o[0]}</b>`:''}.`:''}<br>${fresh?'Lines as of '+dt(fgAt,{weekday:'short',hour:'numeric',minute:'2-digit'})+' ET.':'Lines from ESPN, updated live.'}${split(B)}</div>`:est?`<table class="odds"><tr><th></th><th style="font-size:24px;color:#a5b0c2">Our estimate</th></tr>
     ${[[a.abbr,'spread',P.pt(-est.sp)],[h.abbr,'spread',P.pt(est.sp)],[a.abbr,'to win',P.fmt(est.ml(1-pr.pHome)),1],[h.abbr,'to win',P.fmt(est.ml(pr.pHome))],['Total','over/under',est.tot,1]].map(([n,c,v,k])=>`<tr${k?' class="k"':''}><td>${esc(n)}<span class="cat">${c}</span></td><td>${v}</td></tr>`).join('')}</table>
     <div class="note">${ev?'<b>Sportsbooks haven’t posted this game yet.</b>':'<b>Sportsbooks don’t post lines until a matchup is official.</b>'} These are estimates from your NFL model, not prices you can bet. DraftKings and FanDuel show here once they’re out.</div>`:'<div class="note">No lines posted yet.</div>';
   function split(B){const s=B.filter(Boolean).map(b=>b.sp.h[0]);return s.length===2&&s[0]*s[1]<0?' <b>The two books favor different teams.</b>':''}
@@ -195,15 +222,16 @@ function draw(ev,px){
   $('body').innerHTML=`<div class="match"><div class="tm"><div><b><i>${a.seed??''}</i>${esc(a.name)}</b><small>${esc(a.rec)}</small></div>${logo(a.id)}</div>
     <div class="mid">${ev?`<b>${dt(ev.date,{weekday:'long',month:'short',day:'numeric'})}</b><b>${g.timeSet?dt(ev.date,{hour:'numeric',minute:'2-digit'})+' ET':'Time TBD'}</b>`:`<b>${esc((info[px.r==='c'?px.k:px.r==='sb'?'sbd':px.r]||'').replace(/ · .*/,''))}</b><b>${px.r==='sb'?'':'at '+esc(h.name)}</b>`}<span>${[g.net,g.venue].filter(Boolean).map(esc).join(' · ')}</span></div>
     <div class="tm h"><div><b><i>${h.seed??''}</i>${esc(h.name)}</b><small>${esc(h.rec)}</small></div>${logo(h.id)}</div></div>
-    ${view>0&&FBALL?propsHTML(a,h,ev):`<div class="cols"><section class="p"><h2>${dk||fd||!est?'Betting lines':'Estimated lines'}</h2>${lines}${FBALL&&(NFL||CFY)&&ev?'<div class="note go" id="toprops">▼ Player props</div>':''}${NFL&&ev?'<div class="note" id="bets" style="cursor:pointer;color:#ffc93c;font-weight:700">OK: suggested bets for this game ›</div>':''}</section><section class="p">${cmp}</section><div class="stack"><section class="p">${likely}</section><section class="p"><h2>Leaders</h2>${leaders||'<div class="note">Season leaders aren’t posted yet.</div>'}</section></div></div>`}`;
+    ${view>0?propsHTML(a,h,ev):`<div class="cols"><section class="p"><h2>${dk||fd||!est?'Betting lines':'Estimated lines'}</h2>${lines}${ev?'<div class="note go" id="toprops">▼ Player props</div>':''}${NFL&&ev?'<div class="note" id="bets" style="cursor:pointer;color:#ffc93c;font-weight:700">OK: suggested bets for this game ›</div>':''}</section><section class="p">${cmp}</section><div class="stack"><section class="p">${likely}</section><section class="p"><h2>Leaders</h2>${leaders||'<div class="note">Season leaders aren’t posted yet.</div>'}</section></div></div>`}`;
 }
 window.handleBack=()=>{if(view>0&&last){view=0;draw(...last);return true}location.href=HOME;return true};
 window.toggleSeason=()=>{location.href='start.html'};
 addEventListener('keydown',e=>{
   if(e.key==='Escape'||e.key==='Backspace'){handleBack();e.preventDefault();return}
-  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&(NFL||CFY)&&last?.[0]){view=Math.max(0,Math.min(file?.props?.[last[0].id]?.list?.length?PAGES.length:1,view+(e.key==='ArrowDown'?1:-1)));draw(...last);e.preventDefault();return}
+  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&last?.[0]){view=Math.max(0,Math.min(file?.props?.[last[0].id]?.list?.length?PAGES.length:1,view+(e.key==='ArrowDown'?1:-1)));draw(...last);e.preventDefault();return}
   const d={ArrowLeft:-1,ArrowRight:1}[e.key];
-  if(NFL){const x=poGame(box), i=next.indexOf(box);if((e.key==='Enter'||e.key===' ')&&x?.id){location.href=poTrack(x);e.preventDefault()}
+  if(WEEK&&(e.key==='Enter'||e.key===' ')){location.href='index.html?game='+encodeURIComponent(id);e.preventDefault();return}
+  if(NFL&&!WEEK){const x=poGame(box), i=next.indexOf(box);if((e.key==='Enter'||e.key===' ')&&x?.id){location.href=poTrack(x);e.preventDefault()}
     if(d&&next.length>1&&i>=0){box=next[(i+d+next.length)%next.length];try{sessionStorage.setItem('po-spot',JSON.stringify({year:POY,foc:box}))}catch(e){}Q.set('box',box);history.replaceState(null,'','?'+Q);load();e.preventDefault()}
     return}
   const i=next.indexOf(id);
@@ -214,6 +242,7 @@ addEventListener('keydown',e=>{
     Q.set('event',id);history.replaceState(null,'','?'+Q);load();e.preventDefault()}
 });
 document.addEventListener('click',e=>{const tab=e.target.closest('.tabs b');if(tab||e.target.closest('#toprops')){view=tab?+tab.dataset.v:1;draw(...last);scrollTo(0,0);document.querySelector('.tabs .on')?.scrollIntoView({inline:'center',block:'nearest'});return}
+  if(WEEK&&e.target.closest('#bets')){location.href='index.html?game='+encodeURIComponent(id);return}
   if(e.target.closest('#bets')&&poGame(box)?.id)location.href=poTrack(poGame(box))});
 load();
 </script></body></html>

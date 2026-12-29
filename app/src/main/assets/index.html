@@ -371,8 +371,8 @@ const FAV = 'DET';                // shown first when it's playing
 const ROTATE_MS = 40000;          // rotate featured game among live games
 let view = 0; // index into viewList() for the featured game
 const Q = new URLSearchParams(location.search), PO = +Q.get('po')||null; // opened from the playoff bracket for one game
-let poFirst = !!PO;
-let board = null, events = [], featId = PO?Q.get('game'):null, pinned = !!PO, lastOk = 0, rotT = 0, summary = null;
+let poFirst = !!Q.get('game');
+let board = null, events = [], featId = Q.get('game'), pinned = !!featId, lastOk = 0, rotT = 0, summary = null;
 
 /* ---------- scaling ---------- */
 function fit(){const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight;const s=Math.min(W/1920,H/1080);const st=document.getElementById('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
@@ -467,16 +467,17 @@ function viewList(){ // what ▼ steps through for the featured game
   const {a,h}=teams(ev);
   const base=state(ev)==='pre'?['grid']:['boxF','boxO','grid'];
   const lv=state(ev)==='in'&&Screens.data()?.pregame?.[ev.id]?.length?['live']:[];
-  return [...base,...lv,'match','team:'+a.team.abbreviation,'team:'+h.team.abbreviation];
+  return [...base,...lv,'match','team:'+a.team.abbreviation,'team:'+h.team.abbreviation,...(state(ev)==='pre'&&!PO?['props']:[])];
 }
 const VNAME=v=>{if(v==='boxF'||v==='boxO'){const g=favGame();return g?(v==='boxF'?g.f:g.o).team.abbreviation+' box score':'box score'}
-  if(v==='grid')return 'all games';if(v==='live')return 'live tracker';if(v==='match')return 'matchup & bets';if(v.startsWith('team:'))return Screens.teamName(v.slice(5))+' season';return v};
+  if(v==='grid')return 'all games';if(v==='props')return 'odds & player props';if(v==='live')return 'live tracker';if(v==='match')return 'matchup & bets';if(v.startsWith('team:'))return Screens.teamName(v.slice(5))+' season';return v};
 function nextHint(){const L=viewList();return '▼ '+VNAME(L[(view+1)%L.length])}
 function applyView(){
   const L=viewList(); if(view>=L.length)view=0;
   const v=L[view], g=favGame(), cur=Screens.current();
   // a page opened from the bottom row (Parlays, Lions season) stays up until Back
   if(cur&&!cur.fromGame){const vh=$('vhint');if(vh)vh.textContent=nextHint();return}
+  if(v==='props'){location.href='preview.html?sport=nfl&event='+featId+'&from=game';return}
   if(v==='match'||v==='live'||v.startsWith('team:')){
     document.body.classList.remove('bx');
     const ev=featEv(), kind=v==='match'||v==='live'?v:'team', arg=kind==='team'?v.slice(5):ev.id;
@@ -700,7 +701,7 @@ setTimeout(()=>location.reload(), ((24*60+240)-(new Date().getHours()*60+new Dat
 </script>
 <script src="screens.js"></script>
 <script src="home.js"></script>
-<script>if(!PO)Home.open()</script>
+<script>if(!Q.get('game'))Home.open()</script>
 <script src="web.js"></script>
 </body>
 </html>

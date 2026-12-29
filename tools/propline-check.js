@@ -1,7 +1,0 @@
-const PL=require('./lib/propline.js'),K=process.env.PROPLINE_KEY.trim(),B='https://api.prop-line.com/v1';
-const J=async p=>{for(let i=0;i<6;i++){await new Promise(r=>setTimeout(r,350*2**i));const r=await fetch(B+p,{headers:{'X-API-Key':K}});if(r.ok)return r.json();if(r.status<500&&r.status!==429)return {err:r.status}}return {err:'busy'}};
-(async()=>{const now=Date.now(),ev=(await J('/sports/basketball_ncaab/events')).filter(e=>new Date(e.commence_time)>now&&new Date(e.commence_time)-now<40*36e5);console.log('games',ev.length);let n=0,shown=0;
-  for(const e of ev.slice(0,110)){const mk=await J(`/sports/basketball_ncaab/events/${e.id}/markets`);const keys=(Array.isArray(mk)?mk:[]).map(m=>m.key).filter(k=>/^player_/.test(k));if(!keys.length)continue;n++;
-    console.log(e.away_team,'@',e.home_team,e.commence_time,e.home_team_id,'|',keys.join(','));
-    if(shown<9){shown++;const o=await J(`/sports/basketball_ncaab/events/${e.id}/odds?bookmakers=draftkings,fanduel&markets=${keys.join(',')}`);for(const b of o.bookmakers||[]){const c={};for(const m of b.markets){const k=m.key+'|'+m.line_type;c[k]=c[k]||{P:new Set(),ex:m.outcomes.slice(0,2).map(x=>[x.name,x.description,x.point,x.price].join('/')).join(' ; ')};m.outcomes.forEach(x=>c[k].P.add(x.description))}for(const k in c)console.log('   ',b.key,k,c[k].P.size,c[k].ex)}}}
-  console.log('with props',n)})().catch(e=>console.log(String(e.message).replace(K,'***')));

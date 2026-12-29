@@ -13,8 +13,9 @@ function lines(ev,ids){const flip=tid(ev.home_team_id)===ids.a||tid(ev.away_team
   return out}
 /* player props -> [{p, m, dk:[line,over,under], fd:[..], dkn/fdn}]. DraftKings lists college props as milestones ("100+ yards", over only) instead of over/unders:
    the milestone nearest the other book's line is kept (else the one priced nearest even) and dkn/fdn holds its number. A "100+" is an over 99.5. */
-const MK={player_pass_yds:'pass',player_rush_yds:'rush',player_reception_yds:'recy',player_receptions:'rec',player_anytime_td:'td',player_pass_tds:'ptd',player_pass_completions:'cmp',player_pass_attempts:'att',player_pass_interceptions:'int',player_rush_attempts:'car',player_pass_rush_yds:'pr',player_rush_reception_yds:'rr',player_1st_td:'td1',player_2plus_td:'td2'};
-const PROPS=Object.keys(MK).join(','),SHORT={draftkings:'dk',fanduel:'fd'},imp=v=>v<0?-v/(100-v):100/(100+v);
+const MK={player_pass_yds:'pass',player_rush_yds:'rush',player_reception_yds:'recy',player_receptions:'rec',player_anytime_td:'td',player_pass_tds:'ptd',player_pass_completions:'cmp',player_pass_attempts:'att',player_pass_interceptions:'int',player_rush_attempts:'car',player_pass_rush_yds:'pr',player_rush_reception_yds:'rr',player_1st_td:'td1',player_2plus_td:'td2',
+  player_points:'pts',player_rebounds:'reb',player_assists:'ast',player_threes:'thr',player_points_rebounds_assists:'pra',player_points_rebounds:'ptr',player_points_assists:'pta',player_rebounds_assists:'rta'};
+const HOOPS=/points|rebounds|assists|threes/,keysFor=s=>Object.keys(MK).filter(k=>HOOPS.test(k)===/basketball/.test(s)).join(','),SHORT={draftkings:'dk',fanduel:'fd'},imp=v=>v<0?-v/(100-v):100/(100+v);
 function props(ev){const O={},alt={},at=(n,m)=>{const k=P.person(n)+'|'+m;return O[k]=O[k]||{p:n,m}};
   for(const b of ev.bookmakers||[]){const s=SHORT[b.key];if(!s)continue;
     for(const m of b.markets||[]){const t=MK[m.key];if(!t||m.period||m.suspended_at)continue;
@@ -31,5 +32,5 @@ function find(list,ids,date){return (list||[]).find(e=>{const x=[tid(e.home_team
 function client(key){let left=null;
   const get=async p=>{for(let i=0;;i++){await wait(300);const r=await fetch(B+p,{headers:{'X-API-Key':key}}).catch(()=>({ok:false,status:0}));if(r.ok){left=+(r.headers.get('x-daily-remaining')??NaN);return r.json()}
     if(i>=4||r.status&&r.status!==429&&r.status<500)throw new Error('PropLine '+r.status);await wait(1500*2**i)}};
-  return {left:()=>left,events:s=>get(`/sports/${s}/events`),odds:(s,id,withProps)=>get(`/sports/${s}/events/${id}/odds?bookmakers=draftkings,fanduel&markets=h2h,spreads,totals${withProps?','+PROPS:''}`)}}
+  return {left:()=>left,events:s=>get(`/sports/${s}/events`),odds:(s,id,withProps)=>get(`/sports/${s}/events/${id}/odds?bookmakers=draftkings,fanduel&markets=h2h,spreads,totals${withProps?','+keysFor(s):''}`)}}
 module.exports={client,find,lines,props};
