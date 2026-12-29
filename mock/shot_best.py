@@ -6,7 +6,7 @@ R=Path(__file__).resolve().parent.parent;A=R/'app/src/main/assets';out=Path(sys.
 F={k:json.loads((D/f'{k}.json').read_text()) for k in ('nfl','cfb','cbb','nba','nhl')};errs=[]
 def board(k):
     S={'nfl':(2026,2,17)}.get(k,(2026,3 if k=='cfb' else 2,1))
-    def t(x,h):return {'homeAway':h,'id':x[0],'score':'0','team':{'id':x[0],'abbreviation':x[1],'displayName':x[2],'shortDisplayName':x[2],'location':x[2]},'records':[{'type':'total','name':'overall','summary':'10-5'}],'curatedRank':{'current':10}}
+    def t(x,h):return {'homeAway':h,'id':x[0],'score':'0','team':{'id':x[0],'abbreviation':x[1],'displayName':x[2],'shortDisplayName':x[2],'location':x[2],'color':{'248':'c8102e','2483':'00934b','5':'e30526','13':'0056ae','254':'cc0000','2390':'005030'}.get(x[0],'1d428a'),'alternateColor':{'248':'ffffff','2483':'fee11a','2390':'f47321'}.get(x[0],'ffffff')},'records':[{'type':'total','name':'overall','summary':'10-5'}],'curatedRank':{'current':10}}
     return {'season':{'year':S[0],'type':S[1]},'week':{'number':S[2]},'events':[{'id':i,'date':e['d'],'name':'x','season':{'year':S[0],'type':S[1]},'status':{'type':{'state':'pre','shortDetail':''}},'competitions':[{'competitors':[t(e['h'],'home'),t(e['a'],'away')],'broadcasts':[{'names':['ESPN']}],'venue':{'fullName':'Arena'},'notes':[]}]} for i,e in F[k]['ev'].items()]}
 OF="()=>[...document.querySelectorAll('.p,.tabs,.props,.who,#stage,.mk')].filter(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1).map(e=>[e.id||e.className,e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight])"
 svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#5b7fd0"/></svg>'

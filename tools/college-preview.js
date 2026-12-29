@@ -21,8 +21,13 @@ async function backup(plSport,e,I){if(!sh||sh.used()>SH_MAX)return null;
 async function hurt(d,E,events){try{const L=(await J(E+'/injuries')).injuries||[],ids=new Set(events.flatMap(teams).map(t=>String(t.id)));if(!L.length)return;d.inj=Object.fromEntries(L.filter(t=>ids.has(String(t.id))).map(t=>[t.id,P.injSort((t.injuries||[]).map(P.injury)).slice(0,26)]));d.injAt=new Date().toISOString()}catch(err){console.log('injuries',err.message)}}
 const evs=L=>Object.fromEntries(L.map(e=>{const c=teams(e),s=k=>{const t=c.find(q=>q.homeAway===k);return [String(t.id),t.team.abbreviation,t.team.shortDisplayName||t.team.location||t.team.displayName]};return [e.id,{d:e.date,a:s('away'),h:s('home')}]}));
 /* jersey numbers from ESPN's rosters, only for players in the logs or the props, read once a day per team */
-async function shirts(d,E,events,old){d.num={};await pool([...new Set(events.flatMap(teams).map(t=>String(t.id)))],4,async id=>{const o=old?.[id];if(o&&Date.now()-new Date(o.at)<20*36e5){d.num[id]=o;return}
-  try{d.num[id]={at:new Date().toISOString(),m:P.numbers(await J(`${E}/teams/${id}/roster`))}}catch(err){if(o)d.num[id]=o;console.log('roster',id,err.message)}})}
+async function shirts(d,E,events,old){d.num={};await pool([...new Set(events.flatMap(teams).map(t=>String(t.id)))],4,async id=>{const o=old?.[id];if(o?.v===2&&Date.now()-new Date(o.at)<20*36e5){d.num[id]=o;return}
+  try{const m=P.numbers(await J(`${E}/teams/${id}/roster`));
+    // big college rosters come back cut short: the rest are read off the box scores they played in
+    const G=Object.entries(d.logs?.[id]||{}).sort((a,b)=>new Date(b[1].d)-new Date(a[1].d)),need=()=>G.find(([,g])=>!g.used&&Object.keys(g.p||{}).some(n=>m[P.person(n)]==null));
+    for(let i=0,g;i<4&&(g=need());i++){g[1].used=1;const j=await J(`${E}/summary?event=${g[0]}`).catch(()=>null),t=j?.boxscore?.players?.find(x=>String(x.team?.id)===id);
+      for(const a of (t?.statistics||[]).flatMap(x=>x.athletes||[]))if(a.athlete?.jersey!=null&&a.athlete.displayName)m[P.person(a.athlete.displayName)]??=String(a.athlete.jersey)}
+    for(const [,g] of G)delete g.used;d.num[id]={at:new Date().toISOString(),v:2,m}}catch(err){if(o)d.num[id]=o;console.log('roster',id,err.message)}})}
 let credits=null;
 const bbFloor=require('./lib/credit-plan.js')(etDay(Date.now()),new Date().toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'short'}),+new Date().toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',hourCycle:'h23'}));
 
