@@ -41,7 +41,7 @@ html.ph,html.ph body{overflow:auto;height:auto}html.ph #stage{position:static;wi
 .ph #webrot{display:none!important}.ph .mid b+b::before{content:"· "}.ph #webbar{order:0;position:static!important;margin-bottom:12px}.ph #webbar button{font-size:15px;min-height:44px;padding:0 14px}.ph #body{order:2}
 .ph .match{grid-template-columns:1fr 1fr;height:auto;gap:12px 8px;margin:14px 0}.ph .mid{grid-row:1;grid-column:1/3}.ph .mid b{display:inline;font-size:17px;margin-right:6px}.ph .mid span{font-size:14px}
 .ph .tm,.ph .tm.h{flex-direction:column-reverse;gap:6px;text-align:center;justify-content:flex-end}.ph .tm img{width:64px;height:64px}.ph .tm b{font-size:22px;white-space:normal}.ph .tm b i{font-size:16px;margin-right:5px}.ph .tm small{font-size:14px}
-.ph .tabs{height:auto;justify-content:flex-start;overflow-x:auto;gap:8px}.ph .tabs b{white-space:nowrap;font-size:15px;line-height:40px;padding:0 14px}.ph .pt.td td:nth-child(n+4):not(:last-child),.ph .pt.td th:nth-child(n+4):not(:last-child){display:none}.ph .p:has(.pt.td)::before{content:'Anytime touchdown';color:#ffc93c;font-weight:700;font-size:16px}.ph .pt.td .over{display:none}
+.ph .tabs{height:auto;justify-content:flex-start;overflow-x:auto;gap:8px}.ph .tabs b{white-space:nowrap;font-size:15px;line-height:40px;padding:0 14px}.ph .pt.td td:nth-child(n+4):not(:last-child),.ph .pt.td th:nth-child(n+4):not(:last-child){display:none}.ph .p:has(.pt.td)::before{content:'Anytime';color:#ffc93c;font-weight:700;font-size:16px}.ph .pt.td .over{display:none}
 .ph .props{display:flex;flex-direction:column;height:auto}.ph .props .p{padding:12px;overflow-x:auto}.ph .pt td,.ph .pt th{font-size:15px;height:36px;padding-left:8px}.ph .pt th:first-child{font-size:18px}.ph .pt td:nth-child(5),.ph .pt th:nth-child(5){display:none}.ph .pt td,.ph .pt tr.gp td{font-size:15px;height:36px}.ph .pt td em{display:block;font-size:12px;margin:0}.ph .pt td:first-child{max-width:112px}.ph .pfoot{position:static;font-size:13px;margin-top:10px}.ph .go{display:block;padding:10px 0;font-size:16px}
 .ph .cols,.ph .stack{display:flex;flex-direction:column;height:auto;gap:12px}.ph .p{padding:14px;overflow:visible}.ph h2{font-size:18px}.ph .stack{order:0}
 .ph .odds th{height:58px}.ph .odds th img{height:42px}.ph .odds td{height:46px;font-size:17px}.ph .odds td:first-child{font-size:16px}.ph .odds td em{font-size:15px;margin-left:5px}.ph .odds .cat{font-size:13px;margin-left:5px}.ph .note{font-size:14px;margin-top:10px}
@@ -54,12 +54,12 @@ html.ph,html.ph body{overflow:auto;height:auto}html.ph #stage{position:static;wi
 <script>
 /* NFL: ?sport=nfl&event=ID (this week's games), or the playoffs: ?sport=nfl&po=YEAR&box=nw2 (a box in the bracket, scheduled or not).
    ?sport=cfb|cbb &event=ID, plus where it was opened from: cfp=YEAR (playoff bracket), mm=YEAR&round=... (March Madness), or neither (the sport's own page) */
-const Q=new URLSearchParams(location.search), CB=Q.get('sport')==='cbb', NFL=Q.get('sport')==='nfl', WEEK=NFL&&!Q.get('box'), POY=+Q.get('po')||PO.season(new Date()), CFY=+Q.get('cfp')||null, MMY=+Q.get('mm')||null, DATE=Q.get('date'), P=Preview;
-const API='https://site.api.espn.com/apis/site/v2/sports/'+(NFL?'football/nfl':CB?'basketball/mens-college-basketball':'football/college-football'), FILE=`https://raw.githubusercontent.com/ztfalconer/nfl-gameday/cfb-data/${NFL?'nfl':CB?'cbb':'cfb'}.json`;
-const BOARD=CFY?CFP.feed(CFY):MMY?API+'/scoreboard?groups=100&limit=200&dates='+MMY:API+(CB?'/scoreboard?groups=50&limit=400'+(DATE?'&dates='+encodeURIComponent(DATE):''):'/scoreboard?groups=80&limit=400');
-const HOME=WEEK?'index.html'+(Q.get('from')==='game'?'?game='+encodeURIComponent(Q.get('event')):''):NFL?'playoffs.html?year='+POY:CFY?'cfp.html?year='+CFY:MMY?'mm.html?year='+MMY:CB?'cbb.html':'cfb.html', TRACK=e=>CFY?`cfb.html?cfp=${CFY}&event=${e}`:MMY?`cbb.html?mm=${MMY}&event=${e}&date=${encodeURIComponent(Q.get('date')||'')}&round=${encodeURIComponent(Q.get('round')||'')}`:`${CB?'cbb':'cfb'}.html?game=${e}`;
-document.body.classList.toggle('cbb',CB||NFL);
-{const t=document.getElementById('tour'),l=NFL?'nfl':CFY?'cfp':MMY?'mm':CB?'cbb':'';if(l){t.onload=()=>{document.getElementById('pos').style.right=t.offsetWidth+48+'px'};t.src='logos/'+l+'.png';if(l==='mm')t.style.height='84px'}else t.remove()}
+const Q=new URLSearchParams(location.search), PRO={nba:'basketball/nba',nhl:'hockey/nhl'}[Q.get('sport')], ICE=Q.get('sport')==='nhl', CB=Q.get('sport')==='cbb'||!!PRO&&!ICE, NFL=Q.get('sport')==='nfl', WEEK=NFL&&!Q.get('box'), POY=+Q.get('po')||PO.season(new Date()), CFY=+Q.get('cfp')||null, MMY=+Q.get('mm')||null, DATE=Q.get('date'), P=Preview;
+const API='https://site.api.espn.com/apis/site/v2/sports/'+(PRO||(NFL?'football/nfl':CB?'basketball/mens-college-basketball':'football/college-football')), FILE=`https://raw.githubusercontent.com/ztfalconer/nfl-gameday/cfb-data/${PRO?Q.get('sport'):NFL?'nfl':CB?'cbb':'cfb'}.json`;
+const BOARD=PRO?API+'/scoreboard'+(DATE?'?dates='+encodeURIComponent(DATE):''):CFY?CFP.feed(CFY):MMY?API+'/scoreboard?groups=100&limit=200&dates='+MMY:API+(CB?'/scoreboard?groups=50&limit=400'+(DATE?'&dates='+encodeURIComponent(DATE):''):'/scoreboard?groups=80&limit=400');
+const HOME=WEEK?'index.html'+(Q.get('from')==='game'?'?game='+encodeURIComponent(Q.get('event')):''):NFL?'playoffs.html?year='+POY:CFY?'cfp.html?year='+CFY:MMY?'mm.html?year='+MMY:PRO?'pro.html?lg='+Q.get('sport'):CB?'cbb.html':'cfb.html', TRACK=e=>PRO?`pro.html?lg=${Q.get('sport')}&game=${e}`:CFY?`cfb.html?cfp=${CFY}&event=${e}`:MMY?`cbb.html?mm=${MMY}&event=${e}&date=${encodeURIComponent(Q.get('date')||'')}&round=${encodeURIComponent(Q.get('round')||'')}`:`${CB?'cbb':'cfb'}.html?game=${e}`;
+document.body.classList.toggle('cbb',CB||NFL||ICE);
+{const t=document.getElementById('tour'),l=NFL?'nfl':PRO?Q.get('sport'):CFY?'cfp':MMY?'mm':CB?'cbb':'';if(l){t.onload=()=>{document.getElementById('pos').style.right=t.offsetWidth+48+'px'};t.src=PRO?`https://a.espncdn.com/i/teamlogos/leagues/500/${Q.get('sport')}.png`:'logos/'+l+'.png';if(l==='mm')t.style.height='84px'}else t.remove()}
 let box=Q.get('box'), id=Q.get('event'), next=[], evs=[], file=null, sum=null, seq=0;
 const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PHONE=/^https?:/.test(location.protocol)&&Math.min(screen.width,screen.height)<=600;
@@ -68,15 +68,15 @@ function fit(){
   const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,s=Math.min(W/1920,H/1080),st=$('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
 addEventListener('resize',fit);fit();setTimeout(fit,500);
 const ET={timeZone:'America/New_York'}, dt=(d,o)=>new Date(d).toLocaleString('en-US',{...ET,...o});
-const AB={}, logo=t=>`<img src="https://a.espncdn.com/i/teamlogos/${NFL?'nfl':'ncaa'}/500-dark/${esc(NFL?(AB[t]||'').toLowerCase():t)}.png" alt="" onerror="this.onerror=()=>this.style.visibility='hidden';this.src=this.src.replace('500-dark','500')">`;
+const AB={}, logo=t=>`<img src="https://a.espncdn.com/i/teamlogos/${PRO?Q.get('sport'):NFL?'nfl':'ncaa'}/500-dark/${esc(NFL||PRO?(AB[t]||'').toLowerCase():t)}.png" alt="" onerror="this.onerror=()=>this.style.visibility='hidden';this.src=this.src.replace('500-dark','500')">`;
 const get=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()};
 
-const rk=c=>{const n=c.curatedRank?.current;return n&&n<=(CFY?12:MMY?16:25)?n:null}, FAV=['127','9'];
+const rk=c=>{const n=!PRO&&c.curatedRank?.current;return n&&n<=(CFY?12:MMY?16:25)?n:null}, FAV=['127','9'];
 /* games the arrows step through: the rest of the bracket, or today's Top 25 and my teams */
 function upcoming(){
   if(CFY)return CFP.build(evs,CFY).next.map(x=>x.id);
   if(MMY)return MM.build(evs).next.map(x=>x.id);
-  return evs.filter(e=>e.status.type.state==='pre'&&e.competitions[0].competitors.some(c=>rk(c)||FAV.includes(c.id))).sort((x,y)=>new Date(x.date)-new Date(y.date)).map(e=>e.id);
+  return evs.filter(e=>e.status.type.state==='pre'&&e.competitions[0].competitors.some(c=>PRO||rk(c)||FAV.includes(c.id))).sort((x,y)=>new Date(x.date)-new Date(y.date)).map(e=>e.id);
 }
 let view=0, last=null;
 let ahead=false;   // the NFL page still shows the finished week, so it can't open these games yet
@@ -139,7 +139,7 @@ async function load(){
   try{
     const [board,s,f]=await Promise.all([get(BOARD),get(API+'/summary?event='+encodeURIComponent(id)).catch(()=>null),getFile()]);
     if(my!==seq)return;
-    evs=board.events||[];next=upcoming();sum=s;file=f;await fresher(want);if(my!==seq)return;
+    evs=board.events||[];if(PRO)evs.forEach(e=>e.competitions[0].competitors.forEach(c=>AB[c.id]=c.team.abbreviation));next=upcoming();sum=s;file=f;await fresher(want);if(my!==seq)return;
     const ev=evs.find(e=>e.id===want);
     if(ev&&ev.status.type.state!=='pre'){location.replace(TRACK(encodeURIComponent(want)));return}   // kicked off: live tracker
     draw(ev);
@@ -150,8 +150,11 @@ async function load(){
 /* what the props pages need: the saved prices and each team's game logs */
 const logsOf=t=>NFL?(S[t.abbr]?.games||[]).map(g=>({d:g.date,p:Object.fromEntries(Object.values(g.players||{}).filter(p=>p.pass||p.rush||p.rec).map(p=>[p.full||p.name,P.logLine(p)]))})):Object.values(file?.logs?.[t.id]||{});
 const MARK={pass:'Passing yards',ptd:'Passing touchdowns',cmp:'Completions',att:'Pass attempts',int:'Interceptions',pr:'Passing + rushing yards',rush:'Rushing yards',car:'Rushing attempts',recy:'Receiving yards',rr:'Rushing + receiving yards',rec:'Receptions',td:'Touchdowns',
-  pts:'Points',reb:'Rebounds',ast:'Assists',thr:'Three-pointers made',pra:'Points + rebounds + assists',ptr:'Points + rebounds',pta:'Points + assists',rta:'Rebounds + assists'};
-const PAGES=CB?[['Points & threes',['pts','thr']],['Rebounds & assists',['reb','ast']],['Pts + reb + ast',['pra','ptr']],['Other combos',['pta','rta']]]:[['Passing',['pass','ptd','cmp','att','int','pr']],['Rushing',['rush','car','rr']],['Receiving',['recy','rec']],['Touchdowns',['td']]];
+  pts:'Points',reb:'Rebounds',ast:'Assists',thr:'Three-pointers made',pra:'Points + rebounds + assists',ptr:'Points + rebounds',pta:'Points + assists',rta:'Rebounds + assists',
+  sog:'Shots on goal',blk:'Blocked shots',sav:'Saves',gl:'Goals'};
+if(ICE)Object.assign(MARK,{pts:'Points (goals + assists)'});
+const PAGES=ICE?[['Goals',['gl']],['Shots & saves',['sog','sav','blk']],['Points & assists',['pts','ast']]]:CB?[['Points & threes',['pts','thr']],['Rebounds & assists',['reb','ast']],['Pts + reb + ast',['pra','ptr']],['Other combos',['pta','rta']]]:[['Passing',['pass','ptd','cmp','att','int','pr']],['Rushing',['rush','car','rr']],['Receiving',['recy','rec']],['Touchdowns',['td']]];
+const EVT=g=>g[1][0]==='td'||g[1][0]==='gl';
 function propsHTML(a,h,ev){
   const pr=file?.props?.[ev?.id], tabs=`<nav class="tabs"><b data-v="0">Game lines</b>${PAGES.map((g,i)=>`<b data-v="${i+1}"${view===i+1?' class="on"':''}>${g[0]}</b>`).join('')}</nav>`;
   if(!pr?.list?.length)return `<section class="p" style="height:766px"><h2>Player props</h2><div class="note">${ev?'Sportsbooks usually post these a day or so before the game. They show here once they’re out.':'Sportsbooks don’t post player props until a matchup is official.'}</div></section>`;
@@ -160,26 +163,27 @@ function propsHTML(a,h,ev){
   const two=x=>{const w=x&&P.better('ml',x.dk&&[null,x.dk[1]],x.fd&&[null,x.fd[1]]);return ['dk','fd'].map((k,i)=>`<td class="${x&&w===i?'best':''}">${x?.[k]?P.fmt(x[k][1]):'–'}</td>`).join('')};
   const head=(t,c)=>`<th>${logo(t.id)}${esc(t.name)}</th>${c}`;
   const tbl=t=>{const G=P.teamProps(pr.list,logsOf(t));
-    if(PG[0]==='Touchdowns')return `<section class="p"><table class="pt td"><tr class="over"><td></td><td colspan="2">Anytime</td><td colspan="2">First</td><td colspan="2">2 or more</td><td></td></tr><tr>${head(t,(`<th>${DK}</th><th>${FD}</th>`).repeat(3)+'<th>Scored</th>')}</tr>${G.td.slice(0,19).map(x=>`<tr><td>${esc(x.p)}</td>${two(x)}${two(x.first)}${two(x.two)}<td>${x.hit} of ${x.g}</td></tr>`).join('')||'<tr><td>None posted yet</td></tr>'}</table></section>`;
+    if(EVT(PG))return `<section class="p"><table class="pt td"><tr class="over"><td></td><td colspan="2">Anytime</td><td colspan="2">First</td><td colspan="2">2 or more</td><td></td></tr><tr>${head(t,(`<th>${DK}</th><th>${FD}</th>`).repeat(3)+'<th>Scored</th>')}</tr>${G[PG[1][0]].slice(0,19).map(x=>`<tr><td>${esc(x.p)}</td>${two(x)}${two(x.first)}${two(x.two)}<td>${x.hit} of ${x.g}</td></tr>`).join('')||'<tr><td>None posted yet</td></tr>'}</table></section>`;
     return `<section class="p"><table class="pt"><tr>${head(t,`<th>${DK}</th><th>${FD}</th><th>Avg</th><th>Last 3</th><th>Hit</th>`)}</tr>${
-      PG[1].filter(m=>G[m].length).map(m=>`<tr class="gp"><td colspan="6">${MARK[m]}</td></tr>`+G[m].slice(0,PG[1].length===2?9:6).map(x=>`<tr><td>${esc(x.p)}</td><td>${cell(x.dk,x.dkn)}</td><td>${cell(x.fd,x.fdn)}</td><td>${f1(x.avg)}</td><td>${f1(x.l3)}</td><td>${x.hit} of ${x.g}</td></tr>`).join('')).join('')||'<tr><td>None posted yet</td></tr>'}</table></section>`};
+      PG[1].filter(m=>G[m].length).map(m=>`<tr class="gp"><td colspan="6">${MARK[m]}</td></tr>`+G[m].slice(0,ICE&&m!=='sog'?(PG[1].length===2?10:3):ICE?12:PG[1].length===2?9:6).map(x=>`<tr><td>${esc(x.p)}</td><td>${cell(x.dk,x.dkn)}</td><td>${cell(x.fd,x.fdn)}</td><td>${f1(x.avg)}</td><td>${f1(x.l3)}</td><td>${x.hit} of ${x.g}</td></tr>`).join('')).join('')||'<tr><td>None posted yet</td></tr>'}</table></section>`};
   const A_=tbl(a),H_=tbl(h),big=Math.max(...[A_,H_].map(t=>t.split('<tr').length))<=16?' big':'';
   const mile=pr.list.some(x=>x.dkn), when=`Prices as of ${dt(pr.at,{weekday:'short',hour:'numeric',minute:'2-digit'})} ET.`;
-  return `${tabs}<div class="props${big}">${A_}${H_}</div><div class="pfoot">${PG[0]==='Touchdowns'?'Scored = games with a rushing or receiving touchdown this season. Green = the better price.':`Small numbers are over / under prices.${mile?' “100+” means 100 or more, no under offered.':''} Hit = games over the line this season.`} ${when} ▲▼ change page</div>`;
+  return `${tabs}<div class="props${big}">${A_}${H_}</div><div class="pfoot">${EVT(PG)?(ICE?'Scored = games with a goal this season.':'Scored = games with a rushing or receiving touchdown this season.')+' Green = the better price.':`Small numbers are over / under prices.${mile?' “100+” means 100 or more, no under offered.':''} Hit = games over the line this season.`} ${when} ▲▼ change page</div>`;
 }
 function draw(ev,px){
   last=[ev,px];
   if(!ev&&!px){$('body').innerHTML='<div class="none">Game not found</div>';return}
   const c=ev?.competitions[0], g=NFL?{net:px.net,venue:px.venue,timeSet:px.timeSet}:CFY?CFP.parseEvent(ev):{net:String(c.broadcasts?.[0]?.names?.[0]||c.broadcast||'').split('/')[0],venue:c.venue?.fullName||'',timeSet:c.timeValid!==false};
   const side=k=>{if(NFL){const w=c?.competitors.find(t=>t.homeAway===k), t=w?px.teams.find(t=>t.id===String(w.id)):px.teams[k==='home'?0:1];return {id:t.id,seed:t.seed,abbr:t.abbr,name:t.name,rec:t.rec}}
-    const x=c.competitors.find(t=>t.homeAway===k);return {id:x.id,seed:rk(x),abbr:x.team.abbreviation,name:x.team.location||x.team.shortDisplayName,rec:x.records?.find(r=>r.type==='total')?.summary||''}};
+    const x=c.competitors.find(t=>t.homeAway===k);return {id:x.id,seed:rk(x),abbr:x.team.abbreviation,name:PRO?x.team.shortDisplayName:x.team.location||x.team.shortDisplayName,rec:x.records?.find(r=>r.type==='total')?.summary||''}};
   const a=side('away'), h=side('home'), note=c?.notes?.[0]?.headline||'';
   const mm=MMY&&MM.parseNote(note);
   if(CFY&&g.rd===3){const t=$('tour');t.src='logos/cfp-final.png';t.alt='CFP National Championship'}   // the title game gets its own logo
   if(NFL&&!WEEK&&px.r==='sb'&&POY===2026){const t=$('tour');t.src='logos/sb-2026.png';t.alt='Super Bowl LXI'}
   const conf=px?.f==='n'?'NFC':'AFC', info=PO.SEASONS[POY]||{};
+  const SPR=ICE?'puck line':'spread';
   $('title').innerHTML=WEEK?`<span>NFL</span>${px.week?' · Week '+px.week:''}`:NFL?`<span>${px.r==='sb'?esc(info.sb||'Super Bowl'):px.r==='c'?conf+' Championship':PO.ROUND[px.r]}</span>${px.r==='w'||px.r==='d'?' · '+conf:''}${ev?'':' · if the season ended today'}`:CFY?(g.rd===3?'<span>National Championship</span>':`<span>${esc(g.bowl?g.bowl+' Bowl':CFP.ROUND[g.rd])}</span>${g.bowl?' · '+CFP.ROUND[g.rd]:''}`):
-    mm?`<span>${mm.rd<0?'Opening Round':MM.ROUND[mm.rd]}</span>${mm.region?' · '+esc(mm.region):''}`:`<span>${CB?'College Basketball':'College Football'}</span>${note&&note.length<44?' · '+esc(note):''}`;
+    mm?`<span>${mm.rd<0?'Opening Round':MM.ROUND[mm.rd]}</span>${mm.region?' · '+esc(mm.region):''}`:`<span>${PRO?Q.get('sport').toUpperCase():CB?'College Basketball':'College Football'}</span>${note&&note.length<44?' · '+esc(note):''}`;
   const i=next.indexOf(NFL?px.k:ev.id);$('pos').textContent=next.length>1&&i>=0?`◀ ▶ game ${i+1} of ${next.length}`:'';
 
   /* lines: both books from the same pull so prices compare fairly; DraftKings straight from ESPN when that pull is missing or old */
@@ -191,7 +195,7 @@ function draw(ev,px){
   const fav=s=>s==null?'':s===0?'pick ’em':s<0?h.abbr+' '+P.pt(s):a.abbr+' '+P.pt(-s);
   const pr=NFL?project(a,h,px.r==='sb'||px.neutral):null, est=pr&&{sp:-Math.round(pr.margin*2)/2||0,tot:Math.round(pr.total*2)/2,ml:p=>{const o=p>=.5?-100*p/(1-p):100*(1-p)/p;return Math.round(o/5)*5}};
   const lines=dk||fd?`<table class="odds"><tr><th></th><th><img src="logos/dk.png" alt="DraftKings"></th><th><img src="logos/fd.png" alt="FanDuel"></th></tr>
-    ${R(a.abbr,'spread','sp',b=>b.sp.a)}${R(h.abbr,'spread','sp',b=>b.sp.h)}${R(a.abbr,'to win','ml',b=>[null,b.ml.a],1)}${R(h.abbr,'to win','ml',b=>[null,b.ml.h])}${R('Over','total','o',b=>b.tot.o,1)}${R('Under','total','u',b=>b.tot.u)}</table>
+    ${R(a.abbr,SPR,'sp',b=>b.sp.a)}${R(h.abbr,SPR,'sp',b=>b.sp.h)}${R(a.abbr,'to win','ml',b=>[null,b.ml.a],1)}${R(h.abbr,'to win','ml',b=>[null,b.ml.h])}${R('Over','total','o',b=>b.tot.o,1)}${R('Under','total','u',b=>b.tot.u)}</table>
     <div class="note">${fd?'<span class="gr">Green</span> = the better bet of the two. ':''}${open&&open.sp.h[0]!=null?`Opened <b>${fav(open.sp.h[0])}</b>${open.tot.o[0]!=null?`, total <b>${open.tot.o[0]}</b>`:''}.`:''}<br>${fresh?'Lines as of '+dt(fgAt,{weekday:'short',hour:'numeric',minute:'2-digit'})+' ET.':'Lines from ESPN, updated live.'}${split(B)}</div>`:est?`<table class="odds"><tr><th></th><th style="font-size:24px;color:#a5b0c2">Our estimate</th></tr>
     ${[[a.abbr,'spread',P.pt(-est.sp)],[h.abbr,'spread',P.pt(est.sp)],[a.abbr,'to win',P.fmt(est.ml(1-pr.pHome)),1],[h.abbr,'to win',P.fmt(est.ml(pr.pHome))],['Total','over/under',est.tot,1]].map(([n,c,v,k])=>`<tr${k?' class="k"':''}><td>${esc(n)}<span class="cat">${c}</span></td><td>${v}</td></tr>`).join('')}</table>
     <div class="note">${ev?'<b>Sportsbooks haven’t posted this game yet.</b>':'<b>Sportsbooks don’t post lines until a matchup is official.</b>'} These are estimates from your NFL model, not prices you can bet. DraftKings and FanDuel show here once they’re out.</div>`:'<div class="note">No lines posted yet.</div>';
@@ -200,26 +204,26 @@ function draw(ev,px){
   /* likely outcome */
   const o=P.outlook(B), pj=sum?.predictor, ep=pj?.homeTeam?.gameProjection!=null?{h:+pj.homeTeam.gameProjection/100,a:1-pj.homeTeam.gameProjection/100}:null, pct=x=>Math.round(x*100)+'%', one=x=>(Math.round(x*2)/2).toFixed(1).replace('.0','');
   const bar=(l,p)=>p?`<div class="bar"><span>${pct(p.a)}</span><div><p>${l}</p><i><u style="width:${p.a*100}%"></u></i></div><span>${pct(p.h)}</span></div>`:'';
-  const sc=o.score||(pr&&{a:pr.away,h:pr.home}), likely=`<h2>Likely outcome</h2>${sc?`<div class="score"><div><b>${o.score?one(sc.a):Math.round(sc.a)}</b><small>${esc(a.abbr)}</small></div><span>${o.score?'Score the lines point to':'Score our model projects'}<br>Total ${one(o.score?o.total:pr.total)}</span><div><b>${o.score?one(sc.h):Math.round(sc.h)}</b><small>${esc(h.abbr)}</small></div></div>`:''}${bar('ESPN’s chance to win',ep)}${bar('Sportsbooks’ chance to win',o.book)}${pr?bar('Our model’s chance to win',{a:1-pr.pHome,h:pr.pHome}):''}${!o.score&&!ep&&!o.book&&!pr?'<div class="note">Shows once lines are posted.</div>':''}`;
+  const sc=ICE?null:o.score||(pr&&{a:pr.away,h:pr.home}), likely=`<h2>Likely outcome</h2>${sc?`<div class="score"><div><b>${o.score?one(sc.a):Math.round(sc.a)}</b><small>${esc(a.abbr)}</small></div><span>${o.score?'Score the lines point to':'Score our model projects'}<br>Total ${one(o.score?o.total:pr.total)}</span><div><b>${o.score?one(sc.h):Math.round(sc.h)}</b><small>${esc(h.abbr)}</small></div></div>`:''}${bar('ESPN’s chance to win',ep)}${bar('Sportsbooks’ chance to win',o.book)}${pr?bar('Our model’s chance to win',{a:1-pr.pHome,h:pr.pHome}):''}${!o.score&&!ep&&!o.book&&!pr?'<div class="note">Shows once lines are posted.</div>':''}`;
 
   /* season comparison: highlighted side is better */
   const st=t=>{const x=sum?.boxscore?.teams?.find(q=>q.team.id===t.id);return n=>x?.statistics?.find(s=>s.name===n)?.displayValue}, sa=st(a), sh=st(h), ats=t=>file?.ats?.[t.id];
   const five=t=>{const e=sum?.lastFiveGames?.find(q=>q.team.id===t.id)?.events;if(!e?.length)return null;const w=e.filter(x=>x.gameResult==='W').length;return w+'-'+(e.length-w)};
-  const wp=r=>{const [w,l]=String(r).split('-').map(Number);return w/(w+l)}, A1=ats(a), H1=ats(h);
-  const rows=[['Record',a.rec,h.rec,0,wp],['Last 5 games',five(a),five(h),0,wp],['Against the spread',A1?.n&&P.rec(A1.w,A1.l,A1.p),H1?.n&&P.rec(H1.w,H1.l,H1.p),0,wp],['Overs - unders',A1?.n&&P.rec(A1.o,A1.u,A1.t),H1?.n&&P.rec(H1.o,H1.u,H1.t),null],
-    ...(CB?[['Points a game',sa('avgPoints'),sh('avgPoints'),0],['Points allowed',sa('avgPointsAgainst'),sh('avgPointsAgainst'),1],['Field goal %',sa('fieldGoalPct'),sh('fieldGoalPct'),0],['3-point %',sa('threePointFieldGoalPct'),sh('threePointFieldGoalPct'),0],['Rebounds',sa('avgRebounds'),sh('avgRebounds'),0],['Assists',sa('avgAssists'),sh('avgAssists'),0],['Turnovers',sa('avgTotalTurnovers'),sh('avgTotalTurnovers'),1]]:[['Points a game',sa('totalPointsPerGame'),sh('totalPointsPerGame'),0],['Points allowed',sa('totalPointsPerGameAllowed'),sh('totalPointsPerGameAllowed'),1],['Yards a game',sa('yardsPerGame'),sh('yardsPerGame'),0],['Yards allowed',sa('yardsPerGameAllowed'),sh('yardsPerGameAllowed'),1],
+  const wp=r=>{const [w,l,o]=String(r).split('-').map(Number);return ICE&&o!=null?(w+o/2)/(w+l+o):w/(w+l)}, A1=ats(a), H1=ats(h);
+  const rows=[['Record',a.rec,h.rec,0,wp],['Last 5 games',five(a),five(h),0,wp],[ICE?'Against the puck line':'Against the spread',A1?.n&&P.rec(A1.w,A1.l,A1.p),H1?.n&&P.rec(H1.w,H1.l,H1.p),0,wp],['Overs - unders',A1?.n&&P.rec(A1.o,A1.u,A1.t),H1?.n&&P.rec(H1.o,H1.u,H1.t),null],
+    ...(ICE?[['Goals a game',sa('avgGoals'),sh('avgGoals'),0],['Goals allowed',sa('avgGoalsAgainst'),sh('avgGoalsAgainst'),1],['Shots a game',sa('avgShots'),sh('avgShots'),0],['Shots allowed',sa('avgShotsAgainst'),sh('avgShotsAgainst'),1],['Power play %',sa('powerPlayPct'),sh('powerPlayPct'),0],['Penalty kill %',sa('penaltyKillPct'),sh('penaltyKillPct'),0]]:CB?[['Points a game',sa('avgPoints'),sh('avgPoints'),0],['Points allowed',sa('avgPointsAgainst'),sh('avgPointsAgainst'),1],['Field goal %',sa('fieldGoalPct'),sh('fieldGoalPct'),0],['3-point %',sa('threePointFieldGoalPct'),sh('threePointFieldGoalPct'),0],['Rebounds',sa('avgRebounds'),sh('avgRebounds'),0],['Assists',sa('avgAssists'),sh('avgAssists'),0],['Turnovers',sa('avgTotalTurnovers'),sh('avgTotalTurnovers'),1]]:[['Points a game',sa('totalPointsPerGame'),sh('totalPointsPerGame'),0],['Points allowed',sa('totalPointsPerGameAllowed'),sh('totalPointsPerGameAllowed'),1],['Yards a game',sa('yardsPerGame'),sh('yardsPerGame'),0],['Yards allowed',sa('yardsPerGameAllowed'),sh('yardsPerGameAllowed'),1],
     ['Passing yards',sa('passingYardsPerGame'),sh('passingYardsPerGame'),0],['Rushing yards',sa('rushingYardsPerGame'),sh('rushingYardsPerGame'),0]])].filter(r=>r[1]&&r[2]);
   if(NFL){const A=S[a.abbr],H=S[h.abbr],f1=v=>v.toFixed(1),l5=s=>{const g=s.games.slice(-5),w=g.filter(x=>x.pf>x.pa).length,t=g.filter(x=>x.pf===x.pa).length;return P.rec(w,g.length-w-t,t)};
     rows.length=0;rows.push(['Record',a.rec,h.rec,0,wp]);if(A?.G&&H?.G)rows.push(['Last 5 games',l5(A),l5(H),0,wp],['Against the spread',P.rec(...A.ats),P.rec(...H.ats),0,wp],['Overs - unders',P.rec(...A.ou),P.rec(...H.ou),null],['Points a game',f1(A.ppg),f1(H.ppg),0],['Points allowed',f1(A.papg),f1(H.papg),1],['Yards a game',f1(A.off.yds),f1(H.off.yds),0],['Yards allowed',f1(A.def.yds),f1(H.def.yds),1],['Passing yards',f1(A.off.pass),f1(H.off.pass),0],['Rushing yards',f1(A.off.rush),f1(H.off.rush),0],['Turnovers',f1(A.off.to),f1(H.off.to),1])}
   const cmp=`<table class="cmp"><tr><th>${logo(a.id)}${esc(a.abbr)}</th><th style="color:#ffc93c">Season</th><th>${logo(h.id)}${esc(h.abbr)}</th></tr>${rows.map(([l,x,y,low,f])=>{const p=(f||parseFloat)(x),q=(f||parseFloat)(y),w=low==null||p===q?-1:(low?p<q:p>q)?0:1;return `<tr><td class="${w===0?'up':''}">${esc(x)}</td><td>${l}</td><td class="${w===1?'up':''}">${esc(y)}</td></tr>`}).join('')}</table>`;
 
   /* season leaders */
-  const KIND=CB?[['pointsPerGame','pts'],['reboundsPerGame','reb'],['assistsPerGame','ast']]:[['passingYards','pass'],['rushingYards','rush'],['receivingYards','rec']];
+  const KIND=ICE?[['points','pts'],['goals','goals'],['assists','ast']]:CB?[['pointsPerGame','pts'],['reboundsPerGame','reb'],['assistsPerGame','ast']]:[['passingYards','pass'],['rushingYards','rush'],['receivingYards','rec']];
   const lead=t=>{if(NFL){const s=S[t.abbr];if(!s?.G)return '';const r=['pass','rush','rec'].map(c=>{const b=s.players.map(q=>[q,s.stat(q,c)]).filter(x=>x[1]).sort((x,y)=>y[1].sum('yds')-x[1].sum('yds'))[0];
       return b?`<tr><td>${esc(b[0].name)}</td><td>${b[1].sum('yds').toLocaleString('en-US')}<small>${c}</small></td><td>${b[1].sum('td')}</td></tr>`:''}).join('');return `<table class="ld"><tr><th>${logo(t.id)}${esc(t.abbr)}</th><th>Season yards</th><th>TD</th></tr>${r}</table>`}
     const L=sum?.leaders?.find(q=>q.team.id===t.id)?.leaders||[], r=KIND.map(([k,l])=>{const x=L.find(q=>q.name===k)?.leaders?.[0];if(!x)return '';const td=/(\d+) TD/.exec(x.displayValue||'')?.[1];
-    return `<tr><td>${esc(x.athlete?.shortName||x.athlete?.displayName)}<small>${esc(x.athlete?.position?.abbreviation||'')}</small></td><td>${esc(x.mainStat?.value??x.displayValue)}<small>${l}</small></td>${CB?'':`<td>${td??'–'}</td>`}</tr>`}).join('');
-    return r?`<table class="ld"><tr><th>${logo(t.id)}${esc(t.abbr)}</th><th>${CB?'Per game':'Season yards'}</th>${CB?'':'<th>TD</th>'}</tr>${r}</table>`:''};
+    return `<tr><td>${esc(x.athlete?.shortName||x.athlete?.displayName)}<small>${esc(x.athlete?.position?.abbreviation||'')}</small></td><td>${esc(x.mainStat?.value??x.displayValue)}<small>${l}</small></td>${CB||ICE?'':`<td>${td??'–'}</td>`}</tr>`}).join('');
+    return r?`<table class="ld"><tr><th>${logo(t.id)}${esc(t.abbr)}</th><th>${ICE?'Season':CB?'Per game':'Season yards'}</th>${CB||ICE?'':'<th>TD</th>'}</tr>${r}</table>`:''};
   const leaders=lead(a)+lead(h);
 
   $('body').innerHTML=`<div class="match"><div class="tm"><div><b><i>${a.seed??''}</i>${esc(a.name)}</b><small>${esc(a.rec)}</small></div>${logo(a.id)}</div>

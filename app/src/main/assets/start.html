@@ -15,6 +15,7 @@ body{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color
 .t .ic{display:flex;gap:26px;height:200px;align-items:center}.t .ic img{height:200px;max-width:340px;object-fit:contain}.t .ic.two img{height:auto;max-height:180px;max-width:270px}
 .t b{font-size:50px;font-weight:800}
 .t small{font-size:24px;color:var(--dim)}
+.tiles.six{display:grid;grid-template-columns:repeat(3,520px);gap:26px 34px;justify-content:center}.six .t{width:520px;height:326px;gap:10px}.six .t b{font-size:42px;white-space:nowrap}.six .t .ic{height:140px}.six .t .ic img{max-height:140px}.six .t small{font-size:22px}
 .tiles.four{gap:34px}.four .t{width:430px}.four .t b{font-size:44px;white-space:nowrap}
 .foot{margin-top:auto;margin-bottom:40px;font-size:21px;color:var(--mute);letter-spacing:1px;text-align:center;line-height:1.7}
 .foot .exit{display:inline-block;background:var(--gold);color:#000;font-weight:800;padding:4px 16px;border-radius:6px;margin-left:20px}
@@ -35,6 +36,8 @@ const TOUR=/[?&]tournaments=1/.test(location.search), today=new Date().toLocaleD
 const L=n=>`<img src="logos/${n}.png" alt="">`;
 const T={
   nfl:['index.html',L('nfl'),'NFL','Scores, stats, bets'],
+  nba:['pro.html?lg=nba','<img src="https://a.espncdn.com/i/teamlogos/leagues/500/nba.png" alt="">','NBA','Pistons &amp; every game'],
+  nhl:['pro.html?lg=nhl','<img src="https://a.espncdn.com/i/teamlogos/leagues/500/nhl.png" alt="">','NHL','Red Wings &amp; every game'],
   cbb:['cbb.html',L('cbb'),'College Basketball','Spartans, Sun Devils &amp; the Top 25'],
   cfb:['cfb.html','<img src="https://a.espncdn.com/redesign/assets/img/icons/NCAASports_Football.png" alt="">',TOUR?'Bowl Games':'College Football','Spartans, Sun Devils &amp; the Top 25'],
   tour:['start.html?tournaments=1',L('cfp')+L('mm'),'Tournaments','CFP, March Madness, NFL Playoffs'],
@@ -44,9 +47,9 @@ const T={
 };
 // college football has its own tile during the season (late August to early December); bowl games sit under Tournaments after that
 const cfbSeason=MD>='08-20'&&MD<'12-07', bowls=MD>='12-07'||MD<'01-28';
-const show=TOUR?(MM.season(new Date())?['mm','cfp','po']:MD>='01-28'&&MD<'02-20'?['po','mm','cfp']:['cfp',...(bowls?['cfb']:[]),'po','mm']):['nfl','cbb',...(cfbSeason?['cfb']:[]),'tour'];
+const show=TOUR?(MM.season(new Date())?['mm','cfp','po']:MD>='01-28'&&MD<'02-20'?['po','mm','cfp']:['cfp',...(bowls?['cfb']:[]),'po','mm']):['nfl','cbb',...(cfbSeason?['cfb']:[]),...(MD>='10-01'||MD<'06-30'?['nba','nhl']:[]),'tour'];
 document.getElementById('q').textContent=TOUR?'Tournaments':'Choose a sport';
-const box=document.getElementById('tiles');box.classList.toggle('four',show.length>3);
+const box=document.getElementById('tiles');box.classList.toggle('four',show.length===4);box.classList.toggle('six',show.length>4);
 box.innerHTML=show.map(k=>`<div class="t" data-k="${k}" data-go="${T[k][0]}"><div class="ic${k==='tour'?' two':''}">${T[k][1]}</div><b>${T[k][2]}</b><small id="${k}">${T[k][3]}</small></div>`).join('');
 const tiles=[...document.querySelectorAll('.t')], KEY=TOUR?'fn-tour':'fn-home';
 let foc=0;try{foc=Math.max(0,show.indexOf(localStorage.getItem(KEY)))}catch(e){}
@@ -58,6 +61,7 @@ function draw(){
 function go(){try{localStorage.setItem(KEY,show[foc])}catch(e){}location.href=tiles[foc].dataset.go}
 addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'){foc=Math.max(0,foc-1);draw()}else if(e.key==='ArrowRight'){foc=Math.min(tiles.length-1,foc+1);draw()}
+  else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&show.length>4){foc=Math.max(0,Math.min(tiles.length-1,foc+(e.key==='ArrowDown'?3:-3)));draw()}
   else if(e.key==='Enter'||e.key===' '){go()}
   else if(e.key==='Escape'||e.key==='Backspace'){handleBack()}
   e.preventDefault();
@@ -71,6 +75,9 @@ const line=(k,u,f)=>{if(show.includes(k))fetch(u).then(r=>r.json()).then(d=>set(
 const st=x=>x.status.type.state, liveN=ev=>ev.filter(x=>st(x)==='in').length, top25=ev=>ev.filter(x=>x.competitions[0].competitors.some(c=>(c.curatedRank?.current||99)<=25||c.id==='127'||c.id==='9'));
 line('nfl',E+'football/nfl/scoreboard',(ev,d)=>`Week ${d.week?.number||''} · ${liveN(ev)?liveN(ev)+' live':ev.filter(x=>st(x)==='pre').length+' upcoming'}`);
 line('cbb',E+'basketball/mens-college-basketball/scoreboard?groups=50&limit=400',ev=>{const g=top25(ev),n=liveN(g);return g.length?`${g.length} Top 25 game${g.length===1?'':'s'} today${n?' · '+n+' live':''}`:''});
+for(const [k,u,id] of [['nba','basketball/nba','8'],['nhl','hockey/nhl','5']])line(k,E+u+'/scoreboard',ev=>{const n=liveN(ev),d=ev.find(x=>x.competitions[0].competitors.some(c=>c.id===id)),nm=k==='nba'?'Pistons':'Red Wings';
+  if(d){const o=d.competitions[0].competitors.find(c=>c.id!==id),us=d.competitions[0].competitors.find(c=>c.id===id);return st(d)==='pre'?`${nm} ${us.homeAway==='home'?'vs':'at'} ${o.team.abbreviation} · ${new Date(d.date).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'})}`:`${nm} ${us.score}, ${o.team.abbreviation} ${o.score} · ${d.status.type.shortDetail}`}
+  return ev.length?`${ev.length} games today${n?' · '+n+' live':''}`:'No games today'});
 line('cfb',E+'football/college-football/scoreboard?groups=80&limit=400',ev=>{const n=liveN(ev),p=ev.filter(x=>st(x)==='pre').length;if(TOUR)return n?n+' live':p?p+' still to play':'';const g=top25(ev);return g.length?`${g.length} Top 25 games this week${n?' · '+n+' live':''}`:''});
 const cy=CFP.season(new Date());
 if(cy)for(const k of ['cfp','tour'])line(k,CFP.feed(cy),ev=>{const m=CFP.build(ev,cy),x=m.live[0]||m.next[0];

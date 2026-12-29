@@ -8,14 +8,15 @@ const OUT=process.argv[2],KEY=process.env.ODDS_API_KEY,ES='https://site.api.espn
 const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status+' '+u.replace(/apiKey=[^&]+/,'apiKey=***'));return r}, J=async u=>(await get(u)).json();
 const pool=async(L,n,f)=>{let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<L.length)await f(L[i++])}))};
 const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+const who=c=>{const a=c.find(q=>q.homeAway==='away'),h=c.find(q=>q.homeAway==='home');return {a:a.id,h:h.id,an:a.team.displayName,hn:h.team.displayName}};
 const teams=e=>e.competitions[0].competitors, pre=e=>e.status.type.state==='pre';
 const pl=(process.env.PROPLINE_KEY||'').trim()?PL.client(process.env.PROPLINE_KEY.trim()):null;
 let credits=null;
 const bbFloor=require('./lib/credit-plan.js')(etDay(Date.now()),new Date().toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'short'}),+new Date().toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',hourCycle:'h23'}));
 
 const PROPS='player_pass_yds,player_rush_yds,player_reception_yds,player_receptions,player_anytime_td';
-/* the hourly job: games inside a day every run, later ones every 6 hours; RESERVE requests a day stay free for the live service */
-const RESERVE=350, stale=(e,at)=>{const left=new Date(e.date)-Date.now();return left>0&&left<5*864e5&&(!at||Date.now()-new Date(at)>(left<864e5?40*6e4:6*36e5))};
+/* the hourly job: games inside 6 hours every run, the rest of the day every 3 hours, later ones less often; RESERVE requests a day stay free for the live service */
+const RESERVE=350, stale=(e,at)=>{const left=new Date(e.date)-Date.now();return left>0&&left<5*864e5&&(!at||Date.now()-new Date(at)>(left<6*36e5?40*6e4:left<864e5?2.7*36e5:6*36e5))};
 async function sport({key,espn,odds,events,floor,due,props,plSport,plDue,hoops}){
   const file=path.join(OUT,key+'.json'),old=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):{}, E=ES+espn;
   if(!events.length)return console.log(key,'no upcoming games');
@@ -27,7 +28,7 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue,hoops})
       await pool(G,4,async g=>{try{const j=await J(`${E}/summary?event=${g.id}`),hc=j.header.competitions[0].competitors,me=hc.find(x=>x.id===id),op=hc.find(x=>x.id!==id);
         const pc=j.pickcenter?.find(x=>x.spread!=null)||j.pickcenter?.[0],sg=me.homeAway==='home'?1:-1;
         L[g.id]={margin:+me.score-+op.score,points:+me.score+ +op.score,line:pc?.spread!=null?pc.spread*sg:null,total:pc?.overUnder??null};
-        if(props&&hoops)(d.logs[id]=d.logs[id]||{})[g.id]={v:2,d:g.date,p:P.hoopLog(j,id)};
+        if(props&&hoops)(d.logs[id]=d.logs[id]||{})[g.id]={v:2,d:g.date,p:hoops==='ice'?P.iceLog(j,id):P.hoopLog(j,id)};
         else if(props){const pl=Core.extract(j,id,{id:g.id})?.players||{};(d.logs[id]=d.logs[id]||{})[g.id]={v:2,d:g.date,p:Object.fromEntries(Object.values(pl).filter(p=>p.pass||p.rush||p.rec).map(p=>[p.full||p.name,P.logLine(p)]))}}}catch(e){console.log('skip',g.id,e.message)}});
     }catch(e){console.log('schedule',abbr,e.message)}
     d.ats[id]={abbr,played:Object.keys(L).length,...P.record(Object.values(L))}});
@@ -36,7 +37,7 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue,hoops})
   // PropLine first (free); The Odds API only fills in when it fails
   let done=0;const ask=pl&&plDue?events.filter(e=>stale(e,d.at[e.id])):[];
   if(ask.length)try{const list=await pl.events(plSport),miss=[];
-    for(const e of ask){if(pl.left()!=null&&pl.left()<RESERVE){console.log(key,'stopping: keeping',RESERVE,'requests for the live service');break}const c=teams(e),I={a:c.find(q=>q.homeAway==='away').id,h:c.find(q=>q.homeAway==='home').id},x=PL.find(list,I,e.date);if(!x){miss.push(e.name);continue}
+    for(const e of ask){if(pl.left()!=null&&pl.left()<RESERVE){console.log(key,'stopping: keeping',RESERVE,'requests for the live service');break}const c=teams(e),I=who(c),x=PL.find(list,I,e.date);if(!x){miss.push(e.name);continue}
       try{const o=await pl.odds(plSport,x.id,props),b=PL.lines(o,I),ts=new Date().toISOString();if(Object.keys(b).length){d.games[e.id]=b;d.at[e.id]=ts;done++}else miss.push(e.name+' (no lines)');
         if(props){const L=PL.props(o);console.log('props',e.name,L.length,'player lines from PropLine');if(L.length)d.props[e.id]={at:ts,list:L}}}catch(err){miss.push(e.name+' ('+err.message+')')}}
     if(done)d.oddsAt=new Date().toISOString();console.log(key,'PropLine priced',done,'of',ask.length,'| requests left today',pl.left(),miss.length?'| missing: '+miss.join('; '):'');
@@ -81,7 +82,7 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue,hoops})
       for(const e of ev){const t=old.at?.[e.id];if(t){d.at[e.id]=t;if(old.games?.[e.id])d.games[e.id]=old.games[e.id];if(old.props?.[e.id])d.props[e.id]=old.props[e.id]}}
       const ask=ev.filter(e=>stale(e,d.at[e.id])),list=ask.length?await pl.events('football_nfl'):[];let n=0;
       for(const e of ask){if(pl.left()<RESERVE){console.log('nfl stopping at the reserve');break}
-        const c=teams(e),I={a:c.find(q=>q.homeAway==='away').id,h:c.find(q=>q.homeAway==='home').id},x=PL.find(list,I,e.date);if(!x){console.log('nfl not at PropLine',e.name);continue}
+        const c=teams(e),I=who(c),x=PL.find(list,I,e.date);if(!x){console.log('nfl not at PropLine',e.name);continue}
         try{const o=await pl.odds('football_nfl',x.id,true),b=PL.lines(o,I),L=PL.props(o),ts=new Date().toISOString();if(Object.keys(b).length){d.games[e.id]=b;d.at[e.id]=ts;d.oddsAt=ts;n++}if(L.length)d.props[e.id]={at:ts,list:L}}catch(err){console.log('nfl',e.name,err.message)}}
       console.log('nfl PropLine priced',n,'of',ask.length,'due,',ev.length,'upcoming | requests left today',pl.left())
     }catch(err){console.log('nfl',err.message)}
@@ -91,4 +92,9 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue,hoops})
   await sport({key:'cbb',espn:'basketball/mens-college-basketball',odds:'basketball_ncaab',floor:bbFloor??Infinity,plSport:'basketball_ncaab',plDue:true,props:true,hoops:true,
     events:b.filter(e=>pre(e)&&(teams(e).some(t=>(t.curatedRank?.current||99)<=25||['127','9'].includes(t.id))||/NCAA.*Championship/i.test(e.competitions[0].notes?.[0]?.headline||''))),
     due:o=>bbFloor!=null&&(!o.oddsAt||etDay(o.oddsAt)!==etDay(Date.now()))});
+  // NBA and NHL: every game today and tomorrow, from PropLine only
+  for(const [key,espn,plSport,hoops] of [['nba','basketball/nba','basketball_nba',true],['nhl','hockey/nhl','hockey_nhl','ice']])try{
+    const D=n=>etDay(Date.now()+n*864e5).replace(/-/g,''),ev=(await J(`${ES}${espn}/scoreboard?dates=${D(0)}`)).events||[],nx=(await J(`${ES}${espn}/scoreboard?dates=${D(1)}`)).events||[];
+    await sport({key,espn,events:[...new Map([...ev,...nx].map(e=>[e.id,e])).values()].filter(pre),floor:Infinity,due:()=>false,props:true,plSport,plDue:!!pl,hoops});
+  }catch(err){console.log(key,err.message)}
 })().catch(e=>{console.error(String(e.message));process.exit(1)});
