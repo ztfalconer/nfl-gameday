@@ -1,0 +1,11 @@
+name: SharpAPI check
+on: { push: { branches: [sharp-probe] } }
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - env: { SHARPAPI_KEY: '${{ secrets.SHARPAPI_KEY }}' }
+        run: node tools/probe/sharp.js
