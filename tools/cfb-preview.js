@@ -12,7 +12,7 @@ const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status+' '
   // against the spread: read each remaining team's finished games once
   d.seen=old.seen||{};
   for(const t of up.flatMap(x=>x.teams)){
-    const s=await (await get(`${E}/teams/${t.id}/schedule`)).json(), L=d.seen[t.id]=d.seen[t.id]||{};
+    const s=await (await get(`${E}/teams/${t.id}/schedule?seasontype=2`)).json(), L=d.seen[t.id]=d.seen[t.id]||{};
     const post=await (await get(`${E}/teams/${t.id}/schedule?seasontype=3`)).json().catch(()=>({}));
     for(const g of [...(s.events||[]),...(post.events||[])]){const c=g.competitions[0];if(L[g.id]||!c.status?.type?.completed)continue;
       try{const j=await (await get(`${E}/summary?event=${g.id}`)).json(),hc=j.header.competitions[0].competitors,me=hc.find(x=>x.id===t.id),op=hc.find(x=>x.id!==t.id);
@@ -20,7 +20,8 @@ const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status+' '
         L[g.id]={margin:+me.score-+op.score,points:+me.score+ +op.score,line:pc?.spread!=null?pc.spread*sg:null,total:pc?.overUnder??null}}catch(e){console.log('skip',g.id,e.message)}}
     d.ats[t.id]={abbr:t.abbr,played:Object.keys(L).length,...P.record(Object.values(L))};console.log(t.abbr,JSON.stringify(d.ats[t.id]));
   }
-  if(KEY&&(near||process.env.FORCE)&&(old.credits==null||+old.credits>=FLOOR)){
+  const recent=old.oddsAt&&Date.now()-new Date(old.oddsAt)<10*36e5&&up.every(x=>old.games?.[x.id]);   // don't pay twice for the same lines
+  if(KEY&&!recent&&(near||process.env.FORCE)&&(old.credits==null||+old.credits>=FLOOR)){
     const r=await get(`https://api.the-odds-api.com/v4/sports/americanfootball_ncaaf/odds?apiKey=${KEY}&regions=us&markets=h2h,spreads,totals&oddsFormat=american&bookmakers=draftkings,fanduel`);
     const list=await r.json();d.credits=r.headers.get('x-requests-remaining');console.log('odds games',list.length,'credits left',d.credits);
     const name={};ev.forEach(e=>e.competitions[0].competitors.forEach(c=>name[c.id]=c.team.displayName));

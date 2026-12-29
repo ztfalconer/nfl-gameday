@@ -13,7 +13,7 @@ function team(c){const t=c.team||{},s=c.curatedRank?.current;if(!c.id||+c.id<0||
   return {id:String(c.id),seed:s>=1&&s<=12?s:null,abbr:t.abbreviation,name:t.location||t.shortDisplayName||t.abbreviation,score:c.score==null||c.score===''?null:+(c.score.value??c.score),winner:!!c.winner}}
 function parseEvent(ev){const c=ev.competitions?.[0];if(!c)return null;const n=(c.notes||[]).map(x=>parseNote(x.headline)).find(Boolean);if(!n)return null;const st=ev.status?.type||{};
   return {...n,id:String(ev.id),date:ev.date,state:st.state||'pre',detail:st.shortDetail||'',off:/postpon|cancel/i.test(st.name||''),timeSet:c.timeValid!==false&&!/TBD/.test(st.shortDetail||''),
-    net:String(c.broadcasts?.[0]?.names?.[0]||c.broadcast||'').split('/')[0],venue:c.venue?.fullName||'',teams:(c.competitors||[]).map(team)}}
+    net:String(c.broadcasts?.[0]?.names?.[0]||c.broadcast||'').split('/')[0],venue:c.venue?.fullName||'',line:[c.odds?.[0]?.details,c.odds?.[0]?.overUnder!=null?'O/U '+c.odds[0].overUnder:''].filter(Boolean).join(' · '),teams:(c.competitors||[]).map(team)}}
 function build(events,year){
   const P=(events||[]).map(parseEvent).filter(p=>p&&!p.off).sort((a,b)=>a.rd-b.rd||new Date(a.date)-new Date(b.date)), S=SEASONS[year]||{};
   const G=COUNT.map((n,rd)=>Array.from({length:n},(_,g)=>({rd,g,id:null,date:null,state:'pre',detail:'',net:'',venue:'',bowl:rd===2?S.semis?.[g]||null:null,timeSet:false,teams:[null,null],win:-1})));

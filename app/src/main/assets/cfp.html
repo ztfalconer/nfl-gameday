@@ -16,12 +16,12 @@ header{display:flex;align-items:center;height:64px;margin-bottom:14px}header .lo
 .r b{font-weight:inherit;white-space:nowrap;overflow:hidden;min-width:0}.r u{margin-left:auto;text-decoration:none;font-size:30px;font-variant-numeric:tabular-nums}
 .r.w,.r.w i{color:#3fe08a;font-weight:800}.r.l,.r.l i{color:#ff8585;font-weight:600}.r.l b{text-decoration:line-through}.r.l img{opacity:.55}.r.e{color:#8d8672;font-weight:500;font-size:25px}
 .up{position:absolute;left:4px;right:0;bottom:calc(100% + 8px);white-space:nowrap;line-height:1.15}.up b{display:block;font-size:27px;color:#ffc93c}.up span{font-size:20px;font-weight:600;color:#fff}
-.dn{position:absolute;left:14px;top:calc(100% + 7px);font-size:22px;line-height:1;font-weight:700;color:#a49d8a;white-space:nowrap}.g.live .dn{color:#ff6b6b}
+.dn{position:absolute;left:14px;top:calc(100% + 7px);font-size:22px;line-height:1;font-weight:700;color:#a49d8a;white-space:nowrap}.dn.ln{color:#e6dcc0;font-size:21px}.g.live .dn{color:#ff6b6b}
 .top{position:absolute;left:732px;top:-68px;width:400px;height:236px;object-fit:contain}
 .champ{border:2px solid #ffc93c;background:#1c1708}.champ .up{text-align:center;left:0}
 .win{position:absolute;left:742px;width:380px;height:64px;border-radius:12px;background:#ffc93c;color:#0b0d12;padding:0 22px;display:flex;align-items:center;justify-content:space-between;font-size:30px;font-weight:800}
-.next{position:absolute;left:652px;bottom:2px;width:560px}.next h3{text-align:center;font-size:26px;margin-bottom:10px}
-.n{display:grid;grid-template-columns:128px 1fr auto;align-items:center;gap:12px;height:52px;border:1px solid #3a3527;border-radius:10px;background:#14130f;padding:0 14px;font-size:22px;font-weight:700;white-space:nowrap;margin-top:8px;cursor:pointer}.n em{font-style:normal;color:#ffc93c}.n small{font-size:19px;color:#c9c2ae}
+.next{position:absolute;left:640px;bottom:0;width:584px}.next h3{text-align:center;font-size:24px;line-height:1.2;margin-bottom:8px}.next>div{display:flex;justify-content:center;gap:10px}
+.n{flex:0 1 180px;border:1px solid #3a3527;border-radius:9px;background:#14130f;padding:8px 11px;font-size:23px;line-height:1.2;font-weight:700;white-space:nowrap;cursor:pointer}.n small{display:block;margin-top:2px;font-size:18px;color:#c9c2ae}
 .none{position:absolute;left:0;top:380px;width:100%;text-align:center;font-size:36px;line-height:1.4;font-weight:700}.none small{display:block;font-size:26px;font-weight:400;color:#a49d8a}
 #old{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:20px;color:#ffb35c;pointer-events:none}
 </style></head><body>
@@ -49,7 +49,7 @@ function box(x){
   const empty=x.rd===3&&!x.teams.some(Boolean);
   return `<div class="g${x.state==='in'?' live':''}${x.rd===3?' champ':''}${foc===x.rd+'-'+x.g?' foc':''}" data-g="${x.rd}-${x.g}" style="left:${l}px;top:${t}px;width:${w}px;height:120px">
     ${name||pre?`<div class="up"><b>${name}</b>${pre||x.rd===0?`<span>${esc(when(x))}</span>`:''}</div>`:''}
-    ${empty?`<div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:600;text-align:center">${esc(S.city||x.venue).replace(', ','<br>')}</div>`:rows}${pre?'':`<span class="dn">${esc(x.detail)}</span>`}</div>`;
+    ${empty?`<div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:600;text-align:center">${esc(S.city||x.venue).replace(', ','<br>')}</div>`:rows}${pre?x.line?`<span class="dn ln">${esc(x.line)}</span>`:'':`<span class="dn">${esc(x.detail)}</span>`}</div>`;
 }
 function wires(){let d='';for(const q of [0,1]){const y=QY[q];d+=`M298 ${y+86}H310V${y+26}H322`;d+=`M624 ${y}H632V${SY}`}d+=`M632 ${SY}H640M912 ${SY}H932V${CY+60}`;
   return `<svg width="1864" height="968" fill="none" stroke="#6b5f3c" stroke-width="2"><path d="${d}"/><path d="${d}" transform="matrix(-1 0 0 1 1864 0)"/></svg>`}
@@ -59,7 +59,7 @@ function draw(){
   let h=wires()+top+m.G.flat().map(box).join('');
   if(m.champion)h+=`<div class="win" style="top:670px"><span>Champion</span><span>${m.champion.seed??''} ${esc(m.champion.name)}</span></div>`;
   const n=m.next.slice(0,4);
-  if(n.length)h+=`<div class="next"><h3>Up next</h3>${n.map(x=>`<div class="n" data-g="${x.rd}-${x.g}"><em>${x.rd===3?'Title game':x.bowl?x.bowl+' Bowl':'First Round'}</em><span>${x.teams.map(t=>`${t.seed??''} ${esc(t.abbr)}`).join(' vs ')}</span><small>${esc(new Date(x.date).toLocaleDateString('en-US',{...ET,weekday:'short'})+(x.timeSet?' '+time(x.date):'')+(x.net?' · '+x.net:''))}</small></div>`).join('')}</div>`;
+  if(n.length)h+=`<div class="next"><h3>Up next</h3><div>${n.map(x=>`<div class="n" data-g="${x.rd}-${x.g}">${x.teams.map(t=>`${t.seed??''} ${esc(t.abbr)}`).join('<br>')}<small>${new Date(x.date).toLocaleDateString('en-US',{...ET,weekday:'short'})}${x.timeSet?' '+time(x.date):''}</small></div>`).join('')}</div></div>`;
   $('board').innerHTML=h;
 }
 async function load(){
@@ -72,7 +72,7 @@ async function load(){
 const tick=()=>{$('clock').textContent=time(Date.now())+' ET'};tick();setInterval(tick,1000);
 function openGame(k){const [rd,g]=k.split('-').map(Number),x=m.G[rd][g];if(!x.id||!x.teams.every(Boolean))return;
   try{sessionStorage.setItem('cfp-spot',JSON.stringify({year:YEAR,foc}))}catch(e){}
-  location.href=`cfb.html?cfp=${YEAR}&event=${encodeURIComponent(x.id)}`}
+  location.href=`${x.state==='pre'?'preview':'cfb'}.html?cfp=${YEAR}&event=${encodeURIComponent(x.id)}`}
 window.handleBack=()=>{try{sessionStorage.removeItem('cfp-spot')}catch(e){}location.href='start.html?tournaments=1';return true};
 window.toggleSeason=()=>{location.href='start.html'};
 addEventListener('keydown',e=>{const d={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.key];

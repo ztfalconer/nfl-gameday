@@ -191,7 +191,8 @@ function renderHeader(){
   $('title').textContent=CFY?cfpTitle():"College Football · "+new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 }
 function cfpTitle(){const p=featEv()&&CFP.parseEvent(featEv());return 'Playoff · '+(!p?'':p.rd===3?'National Championship':p.bowl?p.bowl+' Bowl '+CFP.ROUND[p.rd]:CFP.ROUND[p.rd])}
-setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET'},1000);
+if(CFY)$('clock').innerHTML='<img src="logos/cfp.png" alt="College Football Playoff" style="height:64px;display:block">';
+else setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET'},1000);
 
 /* ---------- views for the featured game ---------- */
 function featEv(){return games.find(e=>e.id===featId)||all.find(e=>e.id===featId)}

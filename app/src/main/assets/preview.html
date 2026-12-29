@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
+<title>The Falcons Nest Sportsbook · Game Preview</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+body{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color:#f1eee6}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:radial-gradient(1100px 620px at 50% 0%,#2b2210 0%,#07070a 62%);padding:18px 28px 0}
+header{display:flex;align-items:center;gap:26px;height:64px}header .logo{width:384px;height:64px;image-rendering:pixelated}
+#title{font-size:36px;font-weight:800;white-space:nowrap}#title span{color:#ffc93c}
+.tour{position:absolute;right:28px;top:14px;height:104px}
+#pos{position:absolute;right:120px;top:84px;font-size:20px;color:#a49d8a}
+.match{display:grid;grid-template-columns:1fr 420px 1fr;align-items:center;height:178px;margin:8px 0 14px}
+.tm{display:flex;align-items:center;gap:26px;justify-content:flex-end;text-align:right}.tm.h{flex-direction:row-reverse;text-align:left}
+.tm img{width:140px;height:140px;object-fit:contain}.tm b{display:block;font-size:54px;line-height:1.05;font-weight:800;white-space:nowrap}.tm b i{font-style:normal;font-size:34px;color:#ffc93c;margin-right:12px}.tm small{font-size:26px;color:#b8b09a}
+.mid{text-align:center}.mid b{display:block;font-size:34px;line-height:1.2}.mid span{display:block;font-size:24px;line-height:1.35;color:#c9c2ae}
+.cols{display:grid;grid-template-columns:600px 610px 1fr;gap:18px;height:766px}
+.p{border:1px solid #3a3527;border-radius:14px;background:#14130f;padding:18px 24px;min-width:0;overflow:hidden}.stack{display:grid;grid-template-rows:356px 1fr;gap:18px;min-height:0}
+h2{font-size:28px;line-height:1.2;color:#ffc93c;font-weight:800}
+table{width:100%;border-collapse:collapse}td,th{white-space:nowrap}
+.odds th{height:92px;vertical-align:middle}.odds th img{height:66px;border-radius:12px;display:inline-block;vertical-align:middle}
+.odds td{height:62px;font-size:28px;font-weight:700;text-align:center;border-top:1px solid #2a271c}.odds td:first-child{text-align:left;font-size:27px}.odds tr.k td{border-top:2px solid #5a5034}
+.odds td em{font-style:normal;color:#b8b09a;font-weight:600;margin-left:10px;font-size:25px}.odds td.best,.odds td.best em{color:#3fe08a}
+.odds .cat{color:#a49d8a;font-size:21px;font-weight:600;margin-left:10px}
+.note{font-size:21px;line-height:1.4;color:#b8b09a;margin-top:14px}.note b{color:#f1eee6}.note .gr{color:#3fe08a;font-weight:700}
+.cmp td{height:56px;font-size:28px;font-weight:700;text-align:center;border-top:1px solid #2a271c;width:27%}.cmp td:nth-child(2){font-size:23px;font-weight:500;color:#b8b09a;width:46%}.cmp td.up{color:#3fe08a}.cmp th{height:58px;font-size:28px}.cmp th img,.ld img{width:34px;height:34px;object-fit:contain;vertical-align:-7px;margin-right:8px}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;margin:6px 0 10px}.score b{font-size:58px;line-height:1.05}.score small{display:block;font-size:22px;color:#b8b09a}.score span{font-size:22px;color:#b8b09a;padding:0 10px}
+.bar{display:grid;grid-template-columns:74px 1fr 74px;align-items:center;gap:12px;margin-top:9px;font-size:26px;font-weight:800}.bar span:last-child{text-align:right}
+.bar p{font-size:21px;font-weight:500;color:#b8b09a;text-align:center;margin-bottom:4px}.bar div>i{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#6b6654}.bar div>i u{background:#ffc93c}
+.ld{margin-top:4px}.ld th{font-size:26px;text-align:left;height:46px}.ld th:nth-child(n+2){text-align:right;font-size:20px;font-weight:500;color:#b8b09a}.ld td{height:41px;font-size:24px;font-weight:700;border-top:1px solid #2a271c}.ld td small{font-size:19px;color:#b8b09a;font-weight:500;margin-left:8px}.ld td:nth-child(n+2){text-align:right}
+.none{position:absolute;left:0;top:460px;width:100%;text-align:center;font-size:36px;font-weight:700}.none small{display:block;font-size:26px;font-weight:400;color:#a49d8a}
+</style></head><body>
+<div id="stage"><header><img class="logo" src="falcons-nest.png" alt="The Falcons Nest Sportsbook"><div id="title"></div></header><img class="tour" src="logos/cfp.png" alt="College Football Playoff"><div id="pos"></div><div id="body"><div class="none">Loading the matchup…</div></div></div>
+<script src="web.js"></script><script src="cfp-core.js"></script><script src="preview-core.js"></script>
+<script>
+const Q=new URLSearchParams(location.search), YEAR=+Q.get('cfp')||CFP.season(new Date())||2026, P=Preview;
+const API='https://site.api.espn.com/apis/site/v2/sports/football/college-football', FILE='https://raw.githubusercontent.com/ztfalconer/nfl-gameday/cfb-data/cfb.json';
+let id=Q.get('event'), next=[], evs=[], file=null, sum=null, seq=0;
+const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fit(){const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,s=Math.min(W/1920,H/1080),st=$('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
+addEventListener('resize',fit);fit();setTimeout(fit,500);
+const ET={timeZone:'America/New_York'}, dt=(d,o)=>new Date(d).toLocaleString('en-US',{...ET,...o});
+const logo=t=>`<img src="https://a.espncdn.com/i/teamlogos/ncaa/500-dark/${esc(t)}.png" alt="" onerror="this.onerror=()=>this.style.visibility='hidden';this.src=this.src.replace('500-dark','500')">`;
+const get=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()};
+
+async function load(){
+  const my=++seq, want=id;
+  try{
+    const [board,s,f]=await Promise.all([get(CFP.feed(YEAR)),get(API+'/summary?event='+encodeURIComponent(id)).catch(()=>null),get(FILE+'?t='+Math.floor(Date.now()/6e5)).catch(()=>file)]);
+    if(my!==seq)return;
+    evs=board.events||[];next=CFP.build(evs,YEAR).next;sum=s;file=f;
+    const ev=evs.find(e=>e.id===want);
+    if(ev&&ev.status.type.state!=='pre'){location.replace(`cfb.html?cfp=${YEAR}&event=${encodeURIComponent(want)}`);return}   // kicked off: live tracker
+    draw(ev);
+  }catch(e){console.warn(e);if(!sum)$('body').innerHTML='<div class="none">Can’t reach ESPN right now<small>Trying again in a moment.</small></div>'}
+  clearTimeout(load.t);load.t=setTimeout(load,60000);
+}
+
+function draw(ev){
+  if(!ev){$('body').innerHTML='<div class="none">Game not found</div>';return}
+  const g=CFP.parseEvent(ev), c=ev.competitions[0], side=k=>{const x=c.competitors.find(t=>t.homeAway===k),t=g.teams.find(t=>t&&t.id===x.id);return {...t,rec:x.records?.find(r=>r.type==='total')?.summary||'',mascot:x.team.displayName}};
+  const a=side('away'), h=side('home');
+  $('title').innerHTML=g.rd===3?'<span>National Championship</span>':`<span>${esc(g.bowl?g.bowl+' Bowl':CFP.ROUND[g.rd])}</span>${g.bowl?' · '+CFP.ROUND[g.rd]:''}`;
+  const i=next.findIndex(x=>x.id===ev.id);$('pos').textContent=next.length>1&&i>=0?`◀ ▶ game ${i+1} of ${next.length}`:'';
+
+  /* lines: both books from the same pull so prices compare fairly; DraftKings straight from ESPN when that pull is missing or old */
+  const pc=sum?.pickcenter?.find(p=>/draft/i.test(p.provider?.name))||sum?.pickcenter?.[0], live=P.espnBook(pc,'close'), open=P.espnBook(pc,'open');
+  const fg=file?.games?.[ev.id], fresh=fg&&Date.now()-new Date(file.oddsAt)<30*36e5;
+  const dk=fresh&&fg.draftkings||live, fd=fresh?fg.fanduel:null, B=[dk,fd];
+  const cell=(k,f)=>{const V=B.map(b=>b?f(b):null), w=P.better(k,V[0],V[1]);return V.map((v,j)=>`<td class="${w===j?'best':''}">${!v||v[1]==null&&v[0]==null?'–':k==='ml'?P.fmt(v[1]):(k==='sp'?P.pt(v[0]):v[0])+`<em>${P.fmt(v[1])}</em>`}</td>`).join('')};
+  const R=(n,cat,k,f,first)=>`<tr${first?' class="k"':''}><td>${esc(n)}<span class="cat">${cat}</span></td>${cell(k,f)}</tr>`;
+  const fav=s=>s==null?'':s===0?'pick ’em':s<0?h.abbr+' '+P.pt(s):a.abbr+' '+P.pt(-s);
+  const lines=dk||fd?`<table class="odds"><tr><th></th><th><img src="logos/dk.png" alt="DraftKings"></th><th><img src="logos/fd.png" alt="FanDuel"></th></tr>
+    ${R(a.abbr,'spread','sp',b=>b.sp.a)}${R(h.abbr,'spread','sp',b=>b.sp.h)}${R(a.abbr,'to win','ml',b=>[null,b.ml.a],1)}${R(h.abbr,'to win','ml',b=>[null,b.ml.h])}${R('Over','total','o',b=>b.tot.o,1)}${R('Under','total','u',b=>b.tot.u)}</table>
+    <div class="note">${fd?'<span class="gr">Green</span> = better for you. ':''}${open&&open.sp.h[0]!=null?`Opened <b>${fav(open.sp.h[0])}</b>${open.tot.o[0]!=null?`, total <b>${open.tot.o[0]}</b>`:''}.`:''}<br>${fresh?'Lines as of '+dt(file.oddsAt,{weekday:'short',hour:'numeric',minute:'2-digit'})+' ET.':'Lines from ESPN, updated live.'}${split(B)}</div>`:'<div class="note">No lines posted yet.</div>';
+  function split(B){const s=B.filter(Boolean).map(b=>b.sp.h[0]);return s.length===2&&s[0]*s[1]<0?' <b>The two books favor different teams.</b>':''}
+
+  /* likely outcome */
+  const o=P.outlook(B), pj=sum?.predictor, ep=pj?.homeTeam?.gameProjection!=null?{h:+pj.homeTeam.gameProjection/100,a:1-pj.homeTeam.gameProjection/100}:null, pct=x=>Math.round(x*100)+'%', one=x=>(Math.round(x*2)/2).toFixed(1).replace('.0','');
+  const bar=(l,p)=>p?`<div class="bar"><span>${pct(p.a)}</span><div><p>${l}</p><i><u style="width:${p.a*100}%"></u></i></div><span>${pct(p.h)}</span></div>`:'';
+  const likely=`<h2>Likely outcome</h2>${o.score?`<div class="score"><div><b>${one(o.score.a)}</b><small>${esc(a.abbr)}</small></div><span>Score the lines point to<br>Total ${one(o.total)}</span><div><b>${one(o.score.h)}</b><small>${esc(h.abbr)}</small></div></div>`:''}${bar('ESPN’s chance to win',ep)}${bar('Sportsbooks’ chance to win',o.book)}${!o.score&&!ep&&!o.book?'<div class="note">Shows once lines are posted.</div>':''}`;
+
+  /* season comparison: highlighted side is better */
+  const st=t=>{const x=sum?.boxscore?.teams?.find(q=>q.team.id===t.id);return n=>x?.statistics?.find(s=>s.name===n)?.displayValue}, sa=st(a), sh=st(h), ats=t=>file?.ats?.[t.id];
+  const five=t=>{const e=sum?.lastFiveGames?.find(q=>q.team.id===t.id)?.events;if(!e?.length)return null;const w=e.filter(x=>x.gameResult==='W').length;return w+'-'+(e.length-w)};
+  const wp=r=>{const [w,l]=String(r).split('-').map(Number);return w/(w+l)}, A1=ats(a), H1=ats(h);
+  const rows=[['Record',a.rec,h.rec,0,wp],['Last 5 games',five(a),five(h),0,wp],['Against the spread',A1?.n&&P.rec(A1.w,A1.l,A1.p),H1?.n&&P.rec(H1.w,H1.l,H1.p),0,wp],['Overs - unders',A1?.n&&P.rec(A1.o,A1.u,A1.t),H1?.n&&P.rec(H1.o,H1.u,H1.t),null],
+    ['Points a game',sa('totalPointsPerGame'),sh('totalPointsPerGame'),0],['Points allowed',sa('totalPointsPerGameAllowed'),sh('totalPointsPerGameAllowed'),1],['Yards a game',sa('yardsPerGame'),sh('yardsPerGame'),0],['Yards allowed',sa('yardsPerGameAllowed'),sh('yardsPerGameAllowed'),1],
+    ['Passing yards',sa('passingYardsPerGame'),sh('passingYardsPerGame'),0],['Rushing yards',sa('rushingYardsPerGame'),sh('rushingYardsPerGame'),0]].filter(r=>r[1]&&r[2]);
+  const cmp=`<table class="cmp"><tr><th>${logo(a.id)}${esc(a.abbr)}</th><th style="color:#ffc93c">Season</th><th>${logo(h.id)}${esc(h.abbr)}</th></tr>${rows.map(([l,x,y,low,f])=>{const p=(f||parseFloat)(x),q=(f||parseFloat)(y),w=low==null||p===q?-1:(low?p<q:p>q)?0:1;return `<tr><td class="${w===0?'up':''}">${esc(x)}</td><td>${l}</td><td class="${w===1?'up':''}">${esc(y)}</td></tr>`}).join('')}</table>`;
+
+  /* season leaders, next to what the opponent gives up */
+  const KIND=[['passingYards','pass','passingYardsPerGameAllowed'],['rushingYards','rush','rushingYardsPerGameAllowed'],['receivingYards','rec','passingYardsPerGameAllowed']];
+  const lead=(t,op,os)=>{const L=sum?.leaders?.find(q=>q.team.id===t.id)?.leaders||[], r=KIND.map(([k,l,al])=>{const x=L.find(q=>q.name===k)?.leaders?.[0];if(!x)return '';const td=/(\d+) TD/.exec(x.displayValue||'')?.[1];
+    return `<tr><td>${esc(x.athlete?.shortName||x.athlete?.displayName)}<small>${esc(x.athlete?.position?.abbreviation||'')}</small></td><td>${esc(x.mainStat?.value??x.value)}<small>${l}</small></td><td>${td??'–'}</td></tr>`}).join('');
+    return r?`<table class="ld"><tr><th>${logo(t.id)}${esc(t.abbr)}</th><th>Season yards</th><th>TD</th></tr>${r}</table>`:''};
+  const leaders=lead(a,h,sh)+lead(h,a,sa);
+
+  const w=sum?.gameInfo?.weather;
+  $('body').innerHTML=`<div class="match"><div class="tm"><div><b><i>${a.seed??''}</i>${esc(a.name)}</b><small>${esc(a.rec)}</small></div>${logo(a.id)}</div>
+    <div class="mid"><b>${dt(ev.date,{weekday:'long',month:'short',day:'numeric'})}</b><b>${g.timeSet?dt(ev.date,{hour:'numeric',minute:'2-digit'})+' ET':'Time TBD'}${g.net?' · '+esc(g.net):''}</b><span>${esc(g.venue)}</span></div>
+    <div class="tm h"><div><b><i>${h.seed??''}</i>${esc(h.name)}</b><small>${esc(h.rec)}</small></div>${logo(h.id)}</div></div>
+    <div class="cols"><section class="p"><h2>Betting lines</h2>${lines}</section><section class="p">${cmp}</section><div class="stack"><section class="p">${likely}</section><section class="p"><h2>Leaders</h2>${leaders||'<div class="note">Season leaders aren’t posted yet.</div>'}</section></div></div>`;
+}
+window.handleBack=()=>{location.href='cfp.html?year='+YEAR;return true};
+window.toggleSeason=()=>{location.href='start.html'};
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'||e.key==='Backspace'){handleBack();e.preventDefault();return}
+  const d={ArrowLeft:-1,ArrowRight:1}[e.key], i=next.findIndex(x=>x.id===id);
+  if(d&&next.length>1&&i>=0){const x=next[(i+d+next.length)%next.length];id=x.id;sum=null;
+    try{sessionStorage.setItem('cfp-spot',JSON.stringify({year:YEAR,foc:x.rd+'-'+x.g}))}catch(e){}
+    history.replaceState(null,'',`?cfp=${YEAR}&event=${id}`);load();e.preventDefault()}
+});
+load();
+</script></body></html>
