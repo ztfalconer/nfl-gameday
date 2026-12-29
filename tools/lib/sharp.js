@@ -23,14 +23,14 @@ function props(rows,sport){const T=MK[LG[sport][1]],O={},G={};
     if(/^(td|gl)2$/.test(t)){if(r.line===1.5&&r.selection_type==='over')at(n,t)[s]=[null,r.odds_american,null];continue}
     if(/^(td|gl)/.test(t)){if(r.selection_type!=='no')at(n,t)[s]=[null,r.odds_american,null];continue}
     if(r.line==null)continue;const k=P.person(n)+'|'+t+'|'+s;(G[k]=G[k]||{n,t,s,L:[]}).L.push(r)}
-  const later=[];
-  for(const g of Object.values(G)){const b=pair(g.L,'over','under',(a,c)=>a.line===c.line);if(b)at(g.n,g.t)[g.s]=[b.a.line,b.a.odds_american,b.b.odds_american];else later.push(g)}
+  const later=[],rungs=L=>{const m=new Map();for(const r of L)if(r.selection_type==='over')m.set(Math.ceil(r.line+.01),r.odds_american);return [...m].sort((a,b)=>a[0]-b[0]).flat()},lad=(g,x)=>{const v=rungs(g.L);if(v.length>2)(x.L=x.L||{})[g.s]=v};
+  for(const g of Object.values(G)){const b=pair(g.L,'over','under',(a,c)=>a.line===c.line);if(b){const x=at(g.n,g.t);x[g.s]=[b.a.line,b.a.odds_american,b.b.odds_american];lad(g,x)}else later.push(g)}
   /* one-sided only = a ladder of "25+" milestones: the one nearest the other book's number, else nearest even */
-  for(const {n,t,s,L} of later){const o=L.filter(r=>r.selection_type==='over');if(!o.length)continue;const x=O[P.person(n)+'|'+t]||{},ok=s==='dk'?'fd':'dk',ref=x[ok]&&!x[ok+'n']?x[ok][0]:null;
+  for(const g of later){const {n,t,s,L}=g;const o=L.filter(r=>r.selection_type==='over');if(!o.length)continue;const x=O[P.person(n)+'|'+t]||{},ok=s==='dk'?'fd':'dk',ref=x[ok]&&!x[ok+'n']?x[ok][0]:null;
     const r=o.sort((a,b)=>ref!=null?Math.abs(a.line-ref)-Math.abs(b.line-ref):Math.abs(imp(a.odds_american)-.5)-Math.abs(imp(b.odds_american)-.5))[0];
     // their free feed sometimes drops a player's main number and keeps only long shots; a blank is better than one of those
     if(ref!=null?Math.abs(r.line-ref)>Math.max(1,ref*.06):Math.abs(imp(r.odds_american)-.5)>.17)continue;
-    Object.assign(at(n,t),{[s]:[r.line,r.odds_american,null],[s+'n']:Math.ceil(r.line)})}
+    Object.assign(at(n,t),{[s]:[r.line,r.odds_american,null],[s+'n']:Math.ceil(r.line)});lad(g,at(n,t))}
   return Object.values(O)}
 /* ESPN names -> their event. Colleges by full name (their event id spells both, cut at 20 letters), leagues by nickname; a team plays once a day, so one full-name match, a partial one and the start time are enough. Two partial ones are not: Oregon is not Oregon State */
 function find(list,ids,date,college){const near=e=>Math.abs(new Date(e.start_time)-new Date(date))<3*36e5;
@@ -41,7 +41,7 @@ function find(list,ids,date,college){const near=e=>Math.abs(new Date(e.start_tim
     if(A&&H||A&&(ah||fa)||H&&(aa||fh))return {id:e.id,flip:(fh||fa)&&!(ah||aa)}}
   return null}
 /* PropLine's list with only its holes filled: a price already there is never replaced */
-const fill=(L,M)=>{const K=x=>P.person(x.p)+'|'+x.m,out=L.map(x=>({...x})),B=new Map(out.map(x=>[K(x),x]));for(const x of M||[]){const y=B.get(K(x));if(!y)out.push(x);else for(const s of ['dk','fd'])if(!y[s]&&x[s]){y[s]=x[s];if(x[s+'n'])y[s+'n']=x[s+'n']}}return out};
+const fill=(L,M)=>{const K=x=>P.person(x.p)+'|'+x.m,out=L.map(x=>({...x})),B=new Map(out.map(x=>[K(x),x]));for(const x of M||[]){const y=B.get(K(x));if(!y)out.push(x);else for(const s of ['dk','fd'])if(!y[s]&&x[s]){y[s]=x[s];if(x[s+'n'])y[s+'n']=x[s+'n'];if(x.L?.[s])y.L={...y.L,[s]:x.L[s]}}}return out};
 /* is one of the two books missing from the lines, or from the props altogether? */
 const holes=(lines,L,props)=>!lines.draftkings||!lines.fanduel||!!props&&['dk','fd'].some(s=>!L.some(x=>x[s]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));

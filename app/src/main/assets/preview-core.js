@@ -94,5 +94,31 @@ function archive(rows){
     if(r.mkt==='spread')b.sp[s]=[r.point,r.price];else if(r.mkt==='ml')b.ml[s]=r.price;else b.tot[r.sel==='over'?'o':'u']=[r.point,r.price]}
   return {games:G,oddsAt:at,props:Object.fromEntries(Object.entries(pr).map(([k,L])=>[k,{at:L.reduce((a,r)=>r.ts>a?r.ts:a,''),list:propList(L)}]))};
 }
-return {nextWeek,archive,findGame,propList,teamProps,logLine,hoopLog,iceLog,person,num,prob,fmt,pt,espnBook,better,outlook,record,rec,norm,apiGame};
+/* one player in one market: his value in each game (oldest first) and every number on offer with how often he got there.
+   A line of 5.5 is the same bet as 6 or more, so both books' numbers share one ladder. x = an entry from teamProps */
+const valOf=(m,v)=>{const s=SUM[m]||HSUM[m];return s?s.reduce((a,i)=>a+(v[i]||0),0):v[COL[m]??HCOL[m]]||0};
+function games(m,name,logs){const k=person(name);return (logs||[]).filter(g=>g.d).sort((a,b)=>new Date(a.d)-new Date(b.d)).flatMap(g=>{const e=Object.entries(g.p||{}).find(([n])=>person(n)===k);return e?[{d:g.d,opp:g.opp,v:valOf(m,e[1])}]:[]})}
+function ladder(x,V,max=13){const R={},at=n=>R[n]=R[n]||{n};
+  for(const s of ['dk','fd']){const L=x.L?.[s]||[];for(let i=0;i<L.length;i+=2)at(L[i])[s]=L[i+1];if(x[s]&&x[s][0]!=null&&x[s][1]!=null){const n=Math.floor(x[s][0])+1,r=at(n);r[s]=x[s][1];if(x[s][2]!=null){r[s+'u']=x[s][2];r.main=1}}}
+  let out=Object.values(R).sort((a,b)=>a.n-b.n).map(r=>({...r,hit:V.filter(v=>v>=r.n).length,l5:V.slice(-5).filter(v=>v>=r.n).length}));
+  if(out.length>max){const mid=Math.max(0,out.findIndex(r=>r.main)>=0?out.findIndex(r=>r.main):out.map((r,i)=>[Math.abs(prob(r.dk??r.fd)-.5),i]).sort((a,b)=>a[0]-b[0])[0][1]),
+    both=out.filter((r,i)=>r.dk!=null&&r.fd!=null||Math.abs(i-mid)<=3);out=(both.length>max?both:out).map((r,i,L)=>[r,Math.abs(L.indexOf(r)-L.findIndex(q=>q.n>=out[mid].n))]).sort((a,b)=>a[1]-b[1]).slice(0,max).map(a=>a[0]).sort((a,b)=>a.n-b.n)}
+  return out}
+/* where the two books pay differently for the very same bet. win = profit on $100. Long shots are left out: under a 12% chance both prices are mostly guesswork */
+const win=p=>p>0?p:1e4/-p;
+function gaps(file,now=Date.now()){const out=[];
+  for(const [id,e] of Object.entries(file?.ev||{})){const G=file.games?.[id],pr=file.props?.[id];if(!(new Date(e.d)>now))continue;
+    const add=(at,o,d,f)=>{if(d==null||f==null||d===f||now-new Date(at)>12*36e5)return;const pd=prob(d),pf=prob(f),gap=Math.abs(pd-pf);if(Math.max(pd,pf)<.12||gap<.008)return;out.push({id,at,...o,dk:d,fd:f,best:pd<pf?'dk':'fd',gap,more:Math.round(Math.abs(win(d)-win(f)))})};
+    const d=G?.draftkings,f=G?.fanduel,at=file.at?.[id]||file.oddsAt;
+    if(d&&f){for(const k of ['a','h']){if(d.sp[k][0]!=null&&d.sp[k][0]===f.sp[k][0])add(at,{t:'sp',k,n:d.sp[k][0]},d.sp[k][1],f.sp[k][1]);add(at,{t:'ml',k},d.ml[k],f.ml[k])}
+      for(const k of ['o','u'])if(d.tot[k][0]!=null&&d.tot[k][0]===f.tot[k][0])add(at,{t:'tot',k,n:d.tot[k][0]},d.tot[k][1],f.tot[k][1])}
+    for(const x of pr?.list||[]){const o={t:'prop',p:x.p,m:x.m};if(!x.dk||!x.fd)continue;
+      if(x.dk[0]==null&&x.fd[0]==null){add(pr.at,{...o,k:'yes'},x.dk[1],x.fd[1]);continue}
+      const nd=Math.floor(x.dk[0])+1,nf=Math.floor(x.fd[0])+1;if(nd===nf){add(pr.at,{...o,k:'o',n:x.dkn||x.fdn?null:x.dk[0],n1:nd},x.dk[1],x.fd[1]);add(pr.at,{...o,k:'u',n:x.dk[0]},x.dk[2],x.fd[2])}}}
+  return out.sort((a,b)=>b.gap-a.gap)}
+/* injuries, the players who matter most first */
+const BIG={QB:0,RB:1,WR:1,TE:1,G:1,C:1,F:1,PG:1,SG:1,SF:1,PF:1,LW:1,RW:1,D:2},STAT={Out:0,'Injured Reserve':1,Doubtful:2,'Game-time decision':3,'Day-To-Day':4,Questionable:4,Probable:6};
+const injSort=L=>[...(L||[])].sort((a,b)=>(a.pos==='QB'?0:1)-(b.pos==='QB'?0:1)||(STAT[a.st]??5)-(STAT[b.st]??5)||(BIG[a.pos]??3)-(BIG[b.pos]??3));
+const injury=i=>({n:i.athlete?.displayName||'',pos:i.athlete?.position?.abbreviation||'',st:/GTD/.test(i.details?.fantasyStatus?.abbreviation||i.details?.fantasyStatus?.description||'')&&!/Reserve/.test(i.status)?'Game-time decision':i.status||'',part:[/not specified|undisclosed/i.test(i.details?.side||'x')?'':i.details?.side,i.details?.type].filter(Boolean).join(' '),ret:i.details?.returnDate||null,d:i.date||null});
+return {games,ladder,gaps,win,injury,injSort,nextWeek,archive,findGame,propList,teamProps,logLine,hoopLog,iceLog,person,num,prob,fmt,pt,espnBook,better,outlook,record,rec,norm,apiGame};
 });

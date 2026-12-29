@@ -16,6 +16,7 @@ body{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color
 .t b{font-size:50px;font-weight:800}
 .t small{font-size:24px;color:var(--dim)}
 .tiles.six{flex-wrap:wrap;gap:24px 34px;justify-content:center;width:1700px}.six .t{width:520px;height:304px;gap:8px}.six .t b{font-size:42px;white-space:nowrap}.six .t .ic{height:130px}.six .t .ic img{max-height:130px}.six .t small{font-size:22px}
+.tiles.seven{width:1800px}.seven .t{width:420px}.seven .t b{font-size:36px}.seven .t .ic{gap:14px}.seven .t .ic img{max-width:170px}
 .tiles.four{gap:34px}.four .t{width:430px}.four .t b{font-size:44px;white-space:nowrap}
 .foot{margin-top:auto;margin-bottom:40px;font-size:21px;color:var(--mute);letter-spacing:1px;text-align:center;line-height:1.7}
 .foot .exit{display:inline-block;background:var(--gold);color:#000;font-weight:800;padding:4px 16px;border-radius:6px;margin-left:20px}
@@ -40,6 +41,7 @@ const T={
   nhl:['pro.html?lg=nhl',L('nhl'),'NHL','Red Wings &amp; every game'],
   cbb:['cbb.html',L('cbb'),'College Basketball','Spartans, Sun Devils &amp; the Top 25'],
   cfb:['cfb.html','<img src="https://a.espncdn.com/redesign/assets/img/icons/NCAASports_Football.png" alt="">',TOUR?'Bowl Games':'College Football','Spartans, Sun Devils &amp; the Top 25'],
+  best:['best.html','<img src="logos/dk.png" alt="" style="border-radius:16px"><img src="logos/fd.png" alt="" style="border-radius:16px">','Best Prices','Where the two books disagree most'],
   tour:['start.html?tournaments=1',L('cfp')+L('mm'),'Tournaments','CFP, March Madness, NFL Playoffs'],
   cfp:['cfp.html',L('cfp'),'College Playoff','The full bracket, live'],
   mm:['mm.html',L('mm'),'March Madness','Selection Sunday is Mar 14'],
@@ -47,9 +49,9 @@ const T={
 };
 // college football has its own tile during the season (late August to early December); bowl games sit under Tournaments after that
 const cfbSeason=MD>='08-20'&&MD<'12-07', bowls=MD>='12-07'||MD<'01-28';
-const show=TOUR?(MM.season(new Date())?['mm','cfp','po']:MD>='01-28'&&MD<'02-20'?['po','mm','cfp']:['cfp',...(bowls?['cfb']:[]),'po','mm']):['nfl','cbb',...(cfbSeason?['cfb']:[]),...(MD>='10-01'||MD<'06-30'?['nba','nhl']:[]),'tour'];
+const show=TOUR?(MM.season(new Date())?['mm','cfp','po']:MD>='01-28'&&MD<'02-20'?['po','mm','cfp']:['cfp',...(bowls?['cfb']:[]),'po','mm']):['nfl','cbb',...(cfbSeason?['cfb']:[]),...(MD>='10-01'||MD<'06-30'?['nba','nhl']:[]),'tour','best'];
 document.getElementById('q').textContent=TOUR?'Tournaments':'Choose a sport';
-const box=document.getElementById('tiles');box.classList.toggle('four',show.length===4);box.classList.toggle('six',show.length>4);
+const box=document.getElementById('tiles');box.classList.toggle('four',show.length===4);box.classList.toggle('six',show.length>4);box.classList.toggle('seven',show.length>6);const COLS=show.length>6?4:3;
 box.innerHTML=show.map(k=>`<div class="t" data-k="${k}" data-go="${T[k][0]}"><div class="ic${k==='tour'?' two':''}">${T[k][1]}</div><b>${T[k][2]}</b><small id="${k}">${T[k][3]}</small></div>`).join('');
 const tiles=[...document.querySelectorAll('.t')], KEY=TOUR?'fn-tour':'fn-home';
 let foc=0;try{foc=Math.max(0,show.indexOf(localStorage.getItem(KEY)))}catch(e){}
@@ -61,7 +63,7 @@ function draw(){
 function go(){try{localStorage.setItem(KEY,show[foc])}catch(e){}location.href=tiles[foc].dataset.go}
 addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'){foc=Math.max(0,foc-1);draw()}else if(e.key==='ArrowRight'){foc=Math.min(tiles.length-1,foc+1);draw()}
-  else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&show.length>4){foc=Math.max(0,Math.min(tiles.length-1,foc+(e.key==='ArrowDown'?3:-3)));draw()}
+  else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&show.length>4){foc=Math.max(0,Math.min(tiles.length-1,foc+(e.key==='ArrowDown'?COLS:-COLS)));draw()}
   else if(e.key==='Enter'||e.key===' '){go()}
   else if(e.key==='Escape'||e.key==='Backspace'){handleBack()}
   e.preventDefault();
