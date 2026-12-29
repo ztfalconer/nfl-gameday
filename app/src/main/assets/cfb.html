@@ -36,7 +36,7 @@ main{display:grid;grid-template-columns:780px 1fr;gap:20px;min-height:0}
 .tm .pts{font-size:92px;font-weight:800;line-height:1;margin-top:4px}
 .tm.lose .pts{color:var(--mute)}
 .tm .pos{color:var(--gold);font-size:18px;height:20px}
-.mid{text-align:center}.mid .st{font-size:30px;font-weight:800}.mid .st.live{color:var(--live)}
+.none a{color:inherit}.mid{text-align:center}.mid .st{font-size:30px;font-weight:800}.mid .st.live{color:var(--live)}
 .mid .sub{font-size:18px;color:var(--dim);margin-top:6px}
 .ls{display:flex;justify-content:center;gap:0;margin:4px 18px 6px;font-size:20px}
 .ls table{border-collapse:collapse}.ls td,.ls th{padding:3px 12px;text-align:center;font-variant-numeric:tabular-nums}
@@ -190,7 +190,7 @@ function renderHeader(){
   $('counts').innerHTML=`<span class="lv"><b>${n.in}</b>${n.in?'<i class="dot"></i>':''}Live</span><span><b>${n.post}</b>Final</span><span><b>${n.pre}</b>Upcoming</span>`;
   $('title').textContent=CFY?cfpTitle():"College Football · "+new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 }
-function cfpTitle(){const p=featEv()&&CFP.parseEvent(featEv()), l=document.querySelector('#clock img');if(l&&p)l.src='logos/'+(p.rd===3?'cfp-final':'cfp')+'.png';return 'Playoff · '+(!p?'':p.rd===3?'National Championship':p.bowl?p.bowl+' Bowl '+CFP.ROUND[p.rd]:CFP.ROUND[p.rd])}
+function cfpTitle(){const p=featEv()&&CFP.parseEvent(featEv()), l=document.querySelector('#clock img');if(l&&p)l.src='logos/'+(p.rd===3?'cfp-final':'cfp')+'.png';if(p&&CFP.bowlLogo(featEv().competitions[0].notes?.[0]?.headline))return CFP.ROUND[p.rd];return 'Playoff · '+(!p?'':p.rd===3?'National Championship':p.bowl?p.bowl+' Bowl '+CFP.ROUND[p.rd]:CFP.ROUND[p.rd])}
 if(CFY)$('clock').innerHTML='<img src="logos/cfp.png" alt="College Football Playoff" style="height:64px;display:block">';
 else setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET'},1000);
 
@@ -211,6 +211,7 @@ function renderFeat(){
   const side=t=>{const lose=s==='post'&&!t.winner;const has=s==='in'&&c.situation?.possession===t.id;
     return `<div class="tm ${lose?'lose':''}"><img src="${logo(t)}" alt=""><div class="nm">${rk(t)}${esc(short(t))}</div><div class="rec">${esc(rec(t))}</div><div class="pts num">${s==='pre'?'':esc(t.score)}</div><div class="pos">${has?'● ball':''}</div></div>`};
   const st=s==='pre'?gTime(ev):esc(ev.status.type.shortDetail);
+  const bn=c.notes?.[0]?.headline||'',bw=CFP.bowlLogo(bn);
   // line score
   const per=Math.max(a.linescores?.length||0,h.linescores?.length||0);
   const lsHead=Array.from({length:per},(_,i)=>`<th>${i<4?'Q'+(i+1):(i===4?'OT':(i-3)+'OT')}</th>`).join('');
@@ -240,10 +241,10 @@ function renderFeat(){
       return `<div class="srow"><span class="a num">${esc(av)}${ap?`<small>${esc(ap)}%</small>`:''}</span><div><div class="l">${l}</div><div class="bars"><i style="flex:${x/tot};background:${ac}"></i><i style="flex:${y/tot};background:${hc}"></i></div></div><span class="h num">${hp?`<small>${esc(hp)}%</small>`:''}${esc(hv)}</span></div>`}).join('');
   }else{
     const venue=c.venue?.fullName?`${c.venue.fullName}${c.venue.address?.city?', '+c.venue.address.city:''}`:'';
-    stats=`<div class="none" style="font-size:24px;flex-direction:column;gap:10px"><div>${esc(venue)}</div><div style="font-size:20px">${c.neutralSite?'Neutral site · ':''}${esc(net(ev))}</div><div style="font-size:20px;color:var(--mute)">Team stats start at kickoff</div></div>`;
+    stats=`<div class="none" style="font-size:24px;flex-direction:column;gap:10px">${bw?`<img src="${bw}" alt="${esc(bn)}" style="height:210px;max-width:380px;object-fit:contain;margin-bottom:14px">`:''}<div>${esc(venue)}</div><div style="font-size:20px">${c.neutralSite?'Neutral site · ':''}${esc(net(ev))}</div><div style="font-size:20px;color:var(--mute)">Team stats start at kickoff</div>${bw?`<div style="font-size:15px;color:var(--mute)">${CFP.CREDIT}</div>`:''}</div>`;
   }
   $('feat').innerHTML=`<div class="vh">${nextHint()}</div>${pinned?'<div class="pin">PINNED ●</div>':''}
-    <div class="score">${side(a)}<div class="mid"><div class="st ${s==='in'?'live':''}">${s==='in'?'<i class="dot"></i>':''}${st}</div><div class="sub">${s==='in'&&c.situation?.downDistanceText?esc(c.situation.downDistanceText)+' · ':''}${esc(net(ev))}</div></div>${side(h)}</div>
+    <div class="score">${side(a)}<div class="mid">${bw&&s!=='pre'?`<img src="${bw}" alt="${esc(bn)}" title="Logo courtesy of SportsLogos.Net" style="height:84px;max-width:160px;object-fit:contain;display:block;margin:0 auto 10px">`:''}<div class="st ${s==='in'?'live':''}">${s==='in'?'<i class="dot"></i>':''}${st}</div><div class="sub">${s==='in'&&c.situation?.downDistanceText?esc(c.situation.downDistanceText)+' · ':''}${esc(net(ev))}</div>${bw&&s!=='pre'?'<div style="font-size:12px;color:var(--mute);margin-top:4px">Logo: <a href="https://www.sportslogos.net/" style="color:inherit">SportsLogos.Net</a></div>':''}</div>${side(h)}</div>
     ${ls}${lp?`<div class="lp">${esc(lp)}</div>`:''}${wpHTML}${odds}<div class="stats">${stats}</div>`;
 }
 

@@ -47,5 +47,9 @@ const home=m=>{const x=m.live[0]||m.next[0]||m.G[3][0];return x.rd+'-'+x.g};
 function season(now){const d=new Date(now).toLocaleDateString('en-CA',{timeZone:'America/New_York'});for(const [y,s] of Object.entries(SEASONS))if(d>=s.show[0]&&d<=s.show[1])return +y;return null}
 /* ESPN's own list of just the playoff games for a season */
 const feed=y=>`https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?seasontype=3&week=999&dates=${y}`;
-return {SEASONS,ROUND,SLOT,parseNote,parseEvent,build,move,home,season,feed};
+/* the bowl's own logo, from ESPN's name for the game ("Valero Alamo Bowl", "... Quarterfinal at the Vrbo Fiesta Bowl"). Logos courtesy of SportsLogos.Net */
+const BOWLS=['alamo','arizona','citrus','cotton','fiesta','first-responder','gator','liberty','music-city','orange','peach','pop-tarts','reliaquest','rose','sugar','sun','texas'];
+const bowlLogo=note=>{const n=' '+String(note||'').toLowerCase().replace(/[^a-z0-9]+/g,' ')+' ',b=BOWLS.find(k=>n.includes(' '+k.replace(/-/g,' ')+' bowl '));return b?'logos/bowls/'+b+'.png':null};
+const CREDIT='Bowl logo courtesy of <a href="https://www.sportslogos.net/">SportsLogos.Net</a>';
+return {bowlLogo,CREDIT,SEASONS,ROUND,SLOT,parseNote,parseEvent,build,move,home,season,feed};
 });
