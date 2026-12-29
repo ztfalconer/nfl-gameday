@@ -4,13 +4,13 @@
 if(!/^https?:$/.test(location.protocol))return;
 const H=document.documentElement; H.classList.add('web');
 const key=k=>dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));
-const page=/c[bf]b\.html/.test(location.pathname)?'cbb':/start\.html|\/app\/?$/.test(location.pathname)?'start':'nfl';
+const page=/mm\.html/.test(location.pathname)?'mm':/c[bf]b\.html/.test(location.pathname)?'cbb':/start\.html|\/app\/?$/.test(location.pathname)?'start':'nfl';
 const idx=el=>[...el.parentElement.children].indexOf(el);
 
 /* toolbar: Back · ▲ · ▼ · Home (sits in the empty middle of the header) */
 const css=document.createElement('style');
 css.textContent=`html.web .upd,html.web #upd.upd{visibility:hidden}
-#webbar{position:absolute;top:20px;left:${page==='start'?1480:page==='cbb'?1050:600}px;display:flex;gap:10px;z-index:50}
+#webbar{position:absolute;top:20px;left:${page==='start'||page==='mm'?1480:page==='cbb'?1050:600}px;display:flex;gap:10px;z-index:50}
 #webbar button{font-family:inherit;font-size:20px;font-weight:700;line-height:1;color:#e9eef6;background:#111826;border:1px solid #1d2636;border-radius:10px;padding:9px 13px;cursor:pointer;letter-spacing:1px}
 #webbar button:hover{border-color:#ffc93c;color:#ffc93c}
 html.web .ch,html.web .ht,html.web .tt,html.web .gt,html.web .t,html.web .leg{cursor:pointer}
@@ -24,7 +24,7 @@ addEventListener('DOMContentLoaded',()=>{
   if(page!=='start'){
     B('◀ Back',()=>key('Escape'),'Back (Esc)');
     if(page==='nfl')B('▲',()=>key('ArrowUp'),'Previous view (↑)');
-    B('▼',()=>key('ArrowDown'),'Next view (↓)');
+    if(page!=='mm')B('▼',()=>key('ArrowDown'),'Next view (↓)');
     if(page==='nfl')B('☰ Menu',()=>window.toggleSeason&&toggleSeason(),'Menu');
     B('Sports',()=>{location.href='start.html'},'Pick a sport');
   }
@@ -47,7 +47,7 @@ addEventListener('touchstart',e=>{const p=e.touches[0];sx=p.clientX;sy=p.clientY
 addEventListener('touchend',e=>{
   if(e.touches.length||Date.now()-st0>600)return;
   const p=e.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy;
-  if(Math.abs(dy)>60&&Math.abs(dy)>2*Math.abs(dx)&&page!=='start')key(dy<0?'ArrowDown':'ArrowUp');
+  if(Math.abs(dy)>60&&Math.abs(dy)>2*Math.abs(dx)&&page!=='start'&&page!=='mm')key(dy<0?'ArrowDown':'ArrowUp');
   else if(dx>90&&Math.abs(dx)>2*Math.abs(dy))key('Escape');
 },{passive:true});
 })();

@@ -12,3 +12,10 @@ Full-screen NFL scoreboard and live game stats for Fire TV (Fire OS). Personal u
 
 - App opens to a sport picker (`start.html`): NFL (`index.html`) or men's college basketball (`cbb.html`).
 - College basketball: live board, line score, team stats, win probability, DraftKings line (via ESPN), full box scores. Shows Michigan State, Arizona State and any game with a Top 25 team; My Teams card has each team's last result and next game. ◀ ▶ + OK pick a game, ▼ box scores / games, Back returns to the picker.
+
+## March Madness (branch `march-madness`)
+- `mm.html` is the full bracket; `mm-core.js` holds its logic (no network code, tested in `tests/mm-core.test.js`).
+- The tile shows on the sport picker only during the tournament window in `MM.SEASONS`. `start.html?mm=1` shows it any time.
+- `mm.html?year=2026` loads last year's tournament from ESPN, to check the bracket against real data.
+- Games open in `cbb.html?mm=YEAR&event=ID&date=YYYYMMDD`; Back returns to the same spot in the bracket.
+- `python3 mock/shot_mm.py OUT` takes screenshots and walks the pages with a simulated remote, on made-up data (`mock/mm-feed.js`).

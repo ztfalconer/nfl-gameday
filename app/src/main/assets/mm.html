@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
+<title>The Falcons Nest Sportsbook · March Madness</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+body{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color:#e9eef6}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:radial-gradient(1200px 600px at 20% -10%,#2a1630 0%,#05070c 60%);padding:18px 28px 0}
+header{display:flex;align-items:center;gap:10px;height:64px;margin-bottom:14px}
+header .logo{width:384px;height:64px;margin-right:14px;image-rendering:pixelated;flex:none}
+#tabs{display:flex;gap:10px;min-width:0;overflow:hidden}
+.tab{flex:none;height:52px;line-height:50px;border:1px solid #1d2636;border-radius:10px;padding:0 20px;background:#111826;font-size:26px;font-weight:700;white-space:nowrap;cursor:pointer}
+.tab small{font-size:22px;font-weight:600}.tab.on{background:#ffc93c;border-color:#ffc93c;color:#0b0d12}.tab.foc{box-shadow:0 0 0 4px #fff}
+#clock{margin-left:auto;font-size:34px;font-weight:700;white-space:nowrap}
+#board{position:relative;width:1864px;height:968px}
+#board svg{position:absolute;left:0;top:0}
+.g{position:absolute;width:216px;height:54px;border:1px solid #26324a;border-radius:6px;background:#111826;cursor:pointer}
+.g.live{border-color:#c2404c;background:#2a151c}.foc:not(.tab){box-shadow:0 0 0 4px #ffc93c;z-index:3}
+.r{display:flex;align-items:center;gap:6px;height:26px;padding:0 8px;font-size:24px;line-height:1;font-weight:700}
+.r i{flex:none;width:19px;font-style:normal;font-size:18px;text-align:right}.r img{flex:none;width:22px;height:22px;object-fit:contain}
+.r b{font-weight:inherit;white-space:nowrap;overflow:hidden}.r u{margin-left:auto;text-decoration:none;font-variant-numeric:tabular-nums}.r u.s{font-size:16px;font-weight:600}
+.r.w{color:#3fe08a;font-weight:800}.r.l{color:#ff8585;font-weight:600}.r.l b{text-decoration:line-through}.r.l img{opacity:.55}
+.up{position:absolute;left:2px;bottom:56px;font-size:18px;line-height:1;font-weight:600;color:#fff;white-space:nowrap}
+.dn{position:absolute;left:8px;top:59px;font-size:18px;line-height:1;font-weight:700;color:#8794a8;white-space:nowrap}.g.live .dn{color:#ff6b6b}
+.reg{position:absolute;width:216px;font-size:32px;line-height:38px;font-weight:800}
+.mm{position:absolute;left:772px;top:0;width:320px;text-align:center;font-size:58px;line-height:.98;font-weight:800;font-style:italic;letter-spacing:-1px}.mm span{color:#ffc93c}
+.semi{position:absolute;top:435px;width:260px;height:112px;border:1px solid #26324a;border-radius:10px;background:#111826;padding:6px 8px;cursor:pointer}
+.semi.live,.champ.live{border-color:#c2404c}.semi .r,.champ .r{height:34px;font-size:26px}.semi p{font-size:19px;line-height:26px;font-weight:600;color:#a5b0c2;padding-left:9px}
+.above{position:absolute;font-size:18px;line-height:1;font-weight:600;color:#fff;text-align:center;white-space:nowrap}
+.champ{position:absolute;left:772px;top:414px;width:320px;height:140px;border:2px solid #ffc93c;border-radius:12px;background:#1c1708;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;cursor:pointer}
+.champ h2{text-align:center;font-size:34px;line-height:1.15;color:#ffc93c}.champ.set h2{font-size:21px}.champ p{text-align:center;font-size:22px;margin-top:6px}
+.win{position:absolute;left:772px;top:566px;width:320px;height:56px;border-radius:12px;background:#ffc93c;color:#0b0d12;padding:0 20px;display:flex;align-items:center;justify-content:space-between;font-size:26px;font-weight:800}.win.no span:last-child{text-decoration:line-through}
+.next{position:absolute;left:700px;bottom:0;width:464px}.next h3{text-align:center;font-size:24px;line-height:1.2;margin-bottom:8px}.next>div{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.n{border:1px solid #26324a;border-radius:9px;background:#111826;padding:8px 12px;font-size:23px;line-height:1.2;font-weight:700;white-space:nowrap;overflow:hidden;cursor:pointer}.n small{display:block;margin-top:2px;font-size:18px;color:#a5b0c2}
+.tot{position:absolute;left:700px;bottom:0;width:464px;text-align:center;font-size:24px;line-height:1.3}.tot b{display:block;font-size:104px;line-height:.95}.tot em{display:block;font-style:normal;font-size:26px;font-weight:600;color:#a5b0c2}.tot strong{font-weight:800}
+.panel{position:absolute;left:500px;top:128px;width:864px;height:840px}
+.panel h2{text-align:center;font-size:42px;line-height:1.1}.panel h2+p{text-align:center;font-size:24px;line-height:1.4;color:#a5b0c2}.panel h3{margin:16px 0 10px;font-size:28px;line-height:1.2}.panel h3.now{color:#ffc93c}
+.og{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.o{border:1px solid #26324a;border-radius:10px;background:#111826;padding:9px 14px 10px;cursor:pointer}.o.live{border-color:#c2404c;background:#2a151c}.o .r{padding:0;height:32px;font-size:27px}.o small{display:block;font-size:19px;line-height:23px;font-weight:700}.o.live small{color:#ff6b6b}
+.lock{position:absolute;left:0;right:0;bottom:0;border:2px solid #ffc93c;border-radius:12px;background:#1c1708;padding:11px 22px;font-size:28px;font-weight:800;color:#ffc93c;display:flex;justify-content:space-between}.lock span{color:#e9eef6;font-size:24px;font-weight:600}
+.none{position:absolute;left:0;top:380px;width:100%;text-align:center;font-size:36px;line-height:1.4;font-weight:700}.none small{display:block;font-size:26px;font-weight:400;color:#a5b0c2}
+#old{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:20px;color:#ffb35c;pointer-events:none}
+</style></head><body>
+<div id="stage"><header><img class="logo" src="falcons-nest.png" alt="The Falcons Nest Sportsbook"><div id="tabs"></div><div id="clock"></div></header><div id="board"></div><div id="old"></div></div>
+<script src="web.js"></script><script src="mm-core.js"></script>
+<script>
+const Q=new URLSearchParams(location.search), YEAR=+Q.get('year')||MM.season(new Date())||2027, S=MM.SEASONS[YEAR]||MM.SEASONS[2027];
+const FEED=`https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=100&limit=200&dates=${S.from}-${S.to}`;
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fit(){const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,s=Math.min(W/1920,H/1080),st=$('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
+addEventListener('resize',fit);fit();setTimeout(fit,500);
+let m=null, view=0, foc=null, lastOk=0, people=[];   // people: [{name,picks}] once the picks service exists
+try{const s=JSON.parse(sessionStorage.getItem('mm-spot')||'null');if(s&&s.year===YEAR){foc=s.foc;view=s.view||0}}catch(e){}
+
+/* ---------- small pieces ---------- */
+const ET={timeZone:'America/New_York'};
+const day=d=>new Date(d).toLocaleDateString('en-US',{...ET,weekday:'short',month:'short',day:'numeric'}), time=d=>new Date(d).toLocaleTimeString('en-US',{...ET,hour:'numeric',minute:'2-digit'});
+const when=x=>x.date?day(x.date)+(x.timeSet?' · '+time(x.date):''):x.rd>=4?S.days?.ff[x.rd-4]||'':x.rd>=2?S.days?.[x.region]?.[x.rd-2]||'':'';
+const logo=t=>t.id&&+t.id>0?`<img src="https://a.espncdn.com/i/teamlogos/ncaa/500-dark/${esc(t.id)}.png" alt="" onerror="this.onerror=()=>this.style.visibility='hidden';this.src=this.src.replace('500-dark','500')">`:'<img alt="" style="visibility:hidden">';
+const row=(t,o={})=>t?`<div class="r ${o.c||''}"><i>${t.seed??''}</i>${logo(t)}<b>${esc(t.abbr)}</b><u class="${o.s||''}">${esc(o.p??'')}</u></div>`:`<div class="r"><i></i><b></b><u class="${o.s||''}">${esc(o.p??'')}</u></div>`;
+const byId=()=>{const o={};m.G[0].forEach(x=>x.teams.forEach(t=>{if(t)o[t.id]=t}));return o};
+const isF=(z,k)=>foc&&foc.z===z&&(z==='b'?foc.c===k[0]&&foc.r===k[1]:foc.i===k)?' foc':'';
+const me=()=>view?people[view-1]:null;
+
+/* what the two lines of a box say, in Results or in someone's bracket */
+function lines(x){
+  const p=me();
+  if(p&&x.rd>0)return [0,1].map(k=>{const id=p.picks[x.rd-1][2*x.g+k],s=p.marks[x.rd-1][2*x.g+k];return row(p.team[id]||null,{c:s==='ok'?'w':s==='no'?'l':'',p:s==='ok'?'✓':s==='no'?'✕':''})}).join('');
+  const early=x.rd===0&&x.state==='pre'&&x.id;
+  return [0,1].map(k=>{const t=x.teams[k];if(early)return row(t,{p:k?x.net:x.timeSet?new Date(x.date).toLocaleDateString('en-US',{...ET,weekday:'short'})+' '+time(x.date).replace(/ [AP]M/,''):'',s:'s'});
+    return row(t,{c:x.win>=0?(x.win===k?'w':'l'):'',p:x.state==='pre'?'':t?.score??''})}).join('');
+}
+function box(x){
+  const f=MM.toFocus(x.rd,x.g), rgt=x.g>=(16>>x.rd), H=476/(8>>x.rd), k=rgt?x.g-(16>>x.rd):x.g, half=Math.floor(k/(8>>x.rd)), i=k%(8>>x.rd);
+  const X=rgt?952+(3-x.rd)*232:x.rd*232, Y=half*492+H*(i+.5)-27;
+  return `<div class="g${x.state==='in'?' live':''}${isF('b',[f.c,f.r])}" data-g="${x.rd}-${x.g}" style="left:${X}px;top:${Y}px">${lines(x)}${x.rd&&x.state==='pre'?`<span class="up">${when(x)}</span>`:''}${x.rd&&x.state!=='pre'?`<span class="dn">${esc(x.detail)}</span>`:''}</div>`;
+}
+function wires(cols){
+  let d='';for(const top of [0,492])for(let c=0;c<cols;c++){const n=8>>c,h=476/n,x=c*232+216;for(let i=0;i<n/2;i++)d+=`M${x} ${top+h*(2*i+.5)}H${x+7}V${top+h*(2*i+1.5)}H${x}M${x+7} ${top+h*(2*i+1)}H${x+16}`}
+  return `<svg width="1864" height="968" fill="none" stroke="#3a4865" stroke-width="2"><path d="${d}"/><path d="${d}" transform="matrix(-1 0 0 1 1864 0)"/></svg>`;
+}
+
+/* ---------- screens ---------- */
+const semisOn=()=>!!me()||m.G[4].some(x=>x.teams.some(Boolean));
+const upNext=()=>me()||early()||m.phase==='finalfour'?[]:m.next.slice(0,3);
+const early=()=>m&&(m.phase==='before'||m.phase==='opening');
+function draw(){
+  $('tabs').innerHTML=['Results',...people.map(p=>p.name)].map((n,i)=>`<div class="tab${i===view?' on':''}${isF('tab',i)}" data-t="${i}">${esc(i||!early()?n:'Bracket')}${i&&!early()?` <small>${people[i-1].right}</small>`:''}</div>`).join('');
+  $('tabs').querySelector('.foc')?.scrollIntoView({inline:'nearest',block:'nearest'});
+  if(!m||m.phase==='empty'){$('board').innerHTML=`<div class="none">${m?`The ${YEAR} bracket isn’t out yet<small>It fills in here on Selection Sunday.</small>`:'Loading the bracket…'}</div>`;return}
+  const e=early(), title='<div class="mm">MARCH<br><span>MADNESS</span></div>';
+  const shown=m.G.slice(0,e?2:4).flat(), R=m.regions;
+  let h=wires(e?1:3)+shown.map(box).join('')+title;
+  h+=[0,1,2,3].map(k=>`<div class="reg" style="${k<2?`left:${e?232:696}px;text-align:${e?'center':'left'}`:`left:${e?1416:952}px;text-align:${e?'center':'right'}`};top:${(k%2)*492+(e?206:146)}px">${esc(R[k])}</div>`).join('');
+  $('board').innerHTML=h+(e?openingPanel():center());
+}
+function center(){
+  const [s0,s1]=m.G[4], c=m.G[5][0], p=me(), pair=k=>m.pairs[k].join(' vs ');
+  const semi=(x,k,X)=>`${x.state==='pre'?`<div class="above" style="left:${X}px;top:414px;width:260px">${when(x)}</div>`:''}<div class="semi${x.state==='in'?' live':''}${isF('semi',k)}" data-g="4-${k}" style="left:${X}px"><p>${esc(x.state==='pre'?pair(k):x.detail)}</p>${lines(x)}</div>`;
+  const set=!!p||c.teams.some(Boolean), won=p?p.team[p.picks[5][0]]:m.champion, mk=p?p.marks[5][0]:'';
+  let h=semisOn()?semi(s0,0,480)+semi(s1,1,1124):'';
+  h+=`${c.state==='pre'?`<div class="above" style="left:772px;top:393px;width:320px">${when(c)}</div>`:''}<div class="champ${set?' set':''}${c.state==='in'?' live':''}${foc?.z==='champ'?' foc':''}" data-g="5-0"><h2>Championship${set&&c.state!=='pre'?' · '+esc(c.detail):''}</h2>${set?lines(c):'<p>Ford Field, Detroit</p>'}</div>`;
+  if(won)h+=`<div class="win${mk==='no'?' no':''}"><span>Champion</span><span>${won.seed??''} ${esc(won.abbr)}${mk==='ok'?' ✓':mk==='no'?' ✕':''}</span></div>`;
+  if(p)h+=`<div class="tot"><b>${p.right}</b><em>correct of ${m.done} decided</em>Can still reach <strong>${p.best}</strong> of 63</div>`;
+  const n=upNext();if(n.length)h+=`<div class="next"><h3>Up next</h3><div>${n.map((x,i)=>`<div class="n${isF('next',i)}" data-g="${x.rd}-${x.g}">${x.teams.map(t=>`${t.seed??''} ${esc(t.abbr)}`).join('<br>')}<small>${time(x.date)}${x.net?' · '+esc(x.net):''}</small></div>`).join('')}</div></div>`;
+  return h;
+}
+function openingPanel(){
+  const days={};m.opening.forEach(x=>(days[day(x.date)]=days[day(x.date)]||[]).push(x));const today=day(new Date());
+  const card=(x,i)=>`<div class="o${x.state==='in'?' live':''}" data-o="${x.id}">${x.teams.map(t=>row(t.tbd?null:t,{c:x.state==='post'?(t.winner?'w':'l'):'',p:x.state==='pre'?'':t.score??''})).join('')}<small>${esc(x.state==='pre'?time(x.date):x.detail)}${x.net?' · '+esc(x.net):''}</small></div>`;
+  const tip=m.G[0].filter(x=>x.date&&x.timeSet).map(x=>+new Date(x.date)).sort((a,b)=>a-b)[0], left=tip-Date.now(), dd=Math.floor(left/864e5), hh=Math.floor(left%864e5/36e5), mn=Math.floor(left%36e5/6e4), pl=(n,w)=>n+' '+w+(n===1?'':'s');
+  return `<div class="panel"><h2>Opening Round</h2><p>${m.opening.length} games. These don’t count toward picks.</p>${Object.entries(days).map(([d,L])=>`<h3 class="${d===today?'now':''}">${d===today?'Tonight · ':''}${d}</h3><div class="og">${L.map(card).join('')}</div>`).join('')}
+    ${left>0?`<div class="lock">First tip in ${dd?pl(dd,'day')+' '+pl(hh,'hour'):hh?pl(hh,'hour')+' '+pl(mn,'minute'):pl(mn,'minute')}<span>${when({date:tip,timeSet:true})}</span></div>`:''}</div>`;
+}
+
+/* ---------- data ---------- */
+async function load(){
+  try{
+    const r=await fetch(FEED,{cache:'no-store'});if(!r.ok)throw new Error(r.status);
+    const next=MM.build((await r.json()).events);
+    if(next.lost.length)console.warn('games not placed',next.lost);
+    m=next;lastOk=Date.now();
+    const T=byId();people=MM.rank(m,(window.MM_PICKS||[])).map(p=>({...p,team:T}));if(view>people.length)view=0;
+    if(!foc)foc=MM.home(m);else if(foc.z==='next'&&foc.i>=upNext().length)foc={z:'champ'};
+    draw();
+  }catch(e){console.warn(e);if(!m)$('board').innerHTML='<div class="none">Can’t reach ESPN right now<small>Trying again in a moment.</small></div>'}
+  $('old').textContent=m&&Date.now()-lastOk>180000?'Scores last updated '+time(lastOk)+' ET':'';
+  clearTimeout(load.t);load.t=setTimeout(load,!m?15000:m.live.length?20000:120000);
+}
+const tick=()=>{$('clock').textContent=time(Date.now())+' ET'};tick();setInterval(tick,1000);
+
+/* ---------- remote, clicks ---------- */
+function openGame(x){
+  if(!x||!x.id||!x.teams.every(t=>t&&!t.tbd))return;
+  try{sessionStorage.setItem('mm-spot',JSON.stringify({year:YEAR,foc,view}))}catch(e){}
+  const d=new Date(x.date).toLocaleDateString('en-CA',ET).replace(/-/g,'');
+  location.href=`cbb.html?mm=${YEAR}&event=${encodeURIComponent(x.id)}&date=${d}&round=${encodeURIComponent((x.rd<0?'Opening Round':MM.ROUND[x.rd])+(x.region?' · '+x.region:''))}`;
+}
+const focused=()=>foc?.z==='next'?upNext()[foc.i]:foc&&MM.toGame(foc)?(g=>m.G[g.rd][g.g])(MM.toGame(foc)):null;
+window.handleBack=()=>{try{sessionStorage.removeItem('mm-spot')}catch(e){}location.href='start.html';return true};
+window.toggleSeason=()=>{location.href='start.html'};
+addEventListener('keydown',e=>{
+  const d={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.key];
+  if(e.key==='Escape'||e.key==='Backspace'){handleBack();e.preventDefault();return}
+  if(!m||m.phase==='empty')return;
+  if(d){foc=MM.move(foc||MM.home(m),d,{tabs:people.length+1,view,semis:semisOn(),next:upNext().length,home:MM.home(m)});
+    if(early()&&foc.z!=='tab'&&(foc.z!=='b'||foc.c>1&&foc.c<7))foc={z:'b',c:d==='right'?7:1,r:foc.r||0};   // skip the Opening Round panel
+    if(foc.z==='tab')view=early()?0:foc.i;draw();e.preventDefault()}
+  else if(e.key==='Enter'||e.key===' '){openGame(focused());e.preventDefault()}
+});
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-g]'),t=e.target.closest('[data-t]'),o=e.target.closest('[data-o]');if(!m)return;
+  if(t){view=early()?0:+t.dataset.t;foc={z:'tab',i:+t.dataset.t};draw()}
+  else if(o)openGame(m.opening.find(x=>x.id===o.dataset.o));
+  else if(g){const [rd,i]=g.dataset.g.split('-').map(Number);foc=MM.toFocus(rd,i);draw();openGame(m.G[rd][i])}
+});
+draw();load();
+</script></body></html>

@@ -15,6 +15,8 @@ body{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color
 .t .ic{display:flex;gap:18px}.t .ic img{width:170px;height:170px;object-fit:contain}
 .t b{font-size:50px;font-weight:800}
 .t small{font-size:24px;color:var(--dim)}
+.tiles.four{gap:34px}.four .t{width:430px}.four .t b{font-size:44px;white-space:nowrap}
+.mmw{font-size:66px;line-height:.98;font-weight:800;font-style:italic;letter-spacing:-1px;text-align:center}.mmw span{color:var(--gold)}
 .foot{margin-top:auto;margin-bottom:40px;font-size:21px;color:var(--mute);letter-spacing:1px;text-align:center;line-height:1.7}
 .foot .exit{display:inline-block;background:var(--gold);color:#000;font-weight:800;padding:4px 16px;border-radius:6px;margin-left:20px}
 .foot .upd{color:var(--gold);font-weight:700}
@@ -29,19 +31,21 @@ body{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color
   </div>
   <div class="foot" id="foot"></div>
 </div>
-<script src="web.js"></script>
+<script src="web.js"></script><script src="mm-core.js"></script>
 <script>
 const BUILD=parseInt('__BUILD__')||0;
 function fit(){const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,s=Math.min(W/1920,H/1080),st=document.getElementById('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
 addEventListener('resize',fit);fit();setTimeout(fit,500);
+const mmYear=MM.season(new Date())||(/[?&]mm=1/.test(location.search)?2027:null);
+if(mmYear){const w=document.querySelector('.tiles');w.classList.add('four');w.insertAdjacentHTML('afterbegin','<div class="t" data-go="mm.html"><div class="ic"><div class="mmw">MARCH<br><span>MADNESS</span></div></div><b>March Madness</b><small id="mm">The full bracket, live</small></div>')}
 const tiles=[...document.querySelectorAll('.t')];
-let foc=0;try{foc=Math.min(+(localStorage.getItem('fn-sport')||0),tiles.length-1)}catch(e){}
+let foc=0;if(!mmYear)try{foc=Math.min(+(localStorage.getItem('fn-sport')||0),tiles.length-1)}catch(e){}
 let exitAt=0, upd='';
 function draw(){
   tiles.forEach((t,i)=>t.classList.toggle('foc',i===foc));
   document.getElementById('foot').innerHTML='◀ ▶ choose · OK open · Back twice to exit'+(exitAt>Date.now()?'<span class="exit">Press Back again to exit</span>':'')+(upd?'<br>'+upd:'');
 }
-function go(){try{localStorage.setItem('fn-sport',foc)}catch(e){}location.href=tiles[foc].dataset.go}
+function go(){if(!mmYear)try{localStorage.setItem('fn-sport',foc)}catch(e){}location.href=tiles[foc].dataset.go}
 addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'){foc=Math.max(0,foc-1);draw()}else if(e.key==='ArrowRight'){foc=Math.min(tiles.length-1,foc+1);draw()}
   else if(e.key==='Enter'||e.key===' '){go()}
