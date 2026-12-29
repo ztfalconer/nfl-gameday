@@ -1,0 +1,7 @@
+<!DOCTYPE html><meta charset="utf-8"><title>probe</title><pre id="o">loading</pre><script>
+// Dev only: shows chosen parts of an ESPN game summary. ?e=EVENT&k=key,key
+const Q=new URLSearchParams(location.search);
+fetch('https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event='+Q.get('e')).then(r=>r.json()).then(d=>{
+ const strip=v=>Array.isArray(v)?v.slice(0,+(Q.get('n')||6)).map(strip):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).filter(([k])=>!/^(links?|logos?|headshot|href|uid|guid|images|geoBroadcasts|deepLink|\$ref)$/i.test(k)).map(([k,x])=>[k,strip(x)])):v;
+ const k=Q.get('k');document.getElementById('o').textContent=Object.keys(d).join(' ')+'\n'+(k?k.split(',').map(x=>x+': '+JSON.stringify(strip(d[x]))).join('\n\n'):'')}).catch(e=>document.getElementById('o').textContent='ERR '+e)
+</script>
