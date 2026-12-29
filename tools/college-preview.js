@@ -1,6 +1,6 @@
 /* Data for the college preview pages: DraftKings + FanDuel lines (The Odds API, 3 credits per sport per run) and records against the spread (ESPN, free).
    node tools/college-preview.js OUTDIR   env: ODDS_API_KEY. Separate from the NFL model and its data.
-   Football: playoff games, priced only within 48 hours of one. Basketball: Top 25, Spartans and Sun Devils games, priced once a day.
+   Football: playoff games, priced only within 48 hours of one. Basketball: Top 25, Spartans and Sun Devils games, priced once a day, Friday to Sunday only until the Super Bowl.
    Credits: the NFL model's prices come first, so basketball stops at 150 left and the playoff at 40. */
 const fs=require('fs'),path=require('path'),P=require('../app/src/main/assets/preview-core.js'),CFP=require('../app/src/main/assets/cfp-core.js');
 const OUT=process.argv[2],KEY=process.env.ODDS_API_KEY,ES='https://site.api.espn.com/apis/site/v2/sports/',OA='https://api.the-odds-api.com/v4/sports';
@@ -9,6 +9,8 @@ const pool=async(L,n,f)=>{let i=0;await Promise.all(Array.from({length:n},async(
 const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
 const teams=e=>e.competitions[0].competitors, pre=e=>e.status.type.state==='pre';
 let credits=null;
+/* Friday to Sunday only until the Super Bowl (Feb 14, 2027), to leave January's credits for the NFL model; every day after that */
+const basketballDay=t=>etDay(t)>'2027-02-14'||['Fri','Sat','Sun'].includes(new Date(t).toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'short'}));
 
 async function sport({key,espn,odds,events,floor,due}){
   const file=path.join(OUT,key+'.json'),old=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):{}, E=ES+espn;
@@ -45,5 +47,5 @@ async function sport({key,espn,odds,events,floor,due}){
   const b=(await J(ES+'basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates='+etDay(Date.now()).replace(/-/g,''))).events||[];
   await sport({key:'cbb',espn:'basketball/mens-college-basketball',odds:'basketball_ncaab',floor:150,
     events:b.filter(e=>pre(e)&&(teams(e).some(t=>(t.curatedRank?.current||99)<=25||['127','9'].includes(t.id))||/NCAA.*Championship/i.test(e.competitions[0].notes?.[0]?.headline||''))),
-    due:o=>!o.oddsAt||etDay(o.oddsAt)!==etDay(Date.now())});
+    due:o=>basketballDay(Date.now())&&(!o.oddsAt||etDay(o.oddsAt)!==etDay(Date.now()))});
 })().catch(e=>{console.error(String(e.message));process.exit(1)});
