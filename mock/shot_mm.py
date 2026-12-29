@@ -44,7 +44,7 @@ with sync_playwright() as p:
     pg.keyboard.press('ArrowDown');[pg.keyboard.press('ArrowRight') for _ in range(3)];print('to the middle:',spot())
     pg.keyboard.press('Escape');pg.wait_for_url('**/start.html**');pg.wait_for_timeout(300);pg.keyboard.press('ArrowLeft');pg.keyboard.press('ArrowLeft');assert 'March Madness' in pg.inner_text('.t.foc'),pg.inner_text('.t.foc');pg.screenshot(path=out/'mm-start.png')
     pg.keyboard.press('Enter');pg.wait_for_url('**/mm.html**');pg.context.close()
-    pg=page('second');pg.clock.set_fixed_time('2026-12-29T16:00:00Z');pg.goto((A/'start.html').as_uri());pg.wait_for_timeout(200);assert [x.split('\n')[0] for x in pg.locator('.t').all_inner_texts()]==['NFL','College Basketball','Tournaments'];pg.context.close()
+    pg=page('second');pg.clock.set_fixed_time('2026-12-29T16:00:00Z');pg.goto((A/'start.html').as_uri());pg.wait_for_timeout(200);assert [x.split('\n')[0] for x in pg.locator('.t').all_inner_texts()]==['NFL','College Basketball','NBA','NHL','Tournaments'];pg.context.close()
     # upcoming tournament game: preview, arrow to the next one, Back to that box
     pg=page('second');pg.goto((A/'mm.html').as_uri()+'?year=2027');pg.wait_for_selector('.g.foc');pg.locator('.n').first.click();pg.wait_for_url('**/preview.html**');pg.wait_for_selector('.match');t=pg.inner_text('#title');assert 'Second Round' in t,t
     u=pg.url;pg.keyboard.press('ArrowRight');pg.wait_for_timeout(400);assert pg.url!=u;pg.screenshot(path=out/'mm-preview.png');pg.keyboard.press('Escape');pg.wait_for_url('**/mm.html**');pg.wait_for_selector('.g.foc');pg.context.close()
