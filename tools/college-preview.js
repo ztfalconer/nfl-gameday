@@ -1,28 +1,31 @@
 /* Data for the college preview pages: DraftKings + FanDuel lines (The Odds API, 3 credits per sport per run) and records against the spread (ESPN, free).
    node tools/college-preview.js OUTDIR   env: ODDS_API_KEY. Separate from the NFL model and its data.
-   Football: playoff games, priced only within 48 hours of one. Basketball: Top 25, Spartans and Sun Devils games, priced once a day, Friday to Sunday only until the Super Bowl.
+   Football: playoff games, priced only within 48 hours of one. Basketball: Top 25, Spartans and Sun Devils games, priced once a day, none in January, Friday to Sunday until the Super Bowl.
    Credits: the NFL model's prices come first, so basketball stops at 150 left and the playoff at 40. */
-const fs=require('fs'),path=require('path'),P=require('../app/src/main/assets/preview-core.js'),CFP=require('../app/src/main/assets/cfp-core.js');
+const fs=require('fs'),path=require('path'),P=require('../app/src/main/assets/preview-core.js'),CFP=require('../app/src/main/assets/cfp-core.js'),Core=require('../app/src/main/assets/core.js'),OH=require('./lib/odds-history.js');
 const OUT=process.argv[2],KEY=process.env.ODDS_API_KEY,ES='https://site.api.espn.com/apis/site/v2/sports/',OA='https://api.the-odds-api.com/v4/sports';
 const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status+' '+u.replace(/apiKey=[^&]+/,'apiKey=***'));return r}, J=async u=>(await get(u)).json();
 const pool=async(L,n,f)=>{let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<L.length)await f(L[i++])}))};
 const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
 const teams=e=>e.competitions[0].competitors, pre=e=>e.status.type.state==='pre';
 let credits=null;
-/* Friday to Sunday only until the Super Bowl (Feb 14, 2027), to leave January's credits for the NFL model; every day after that */
-const basketballDay=t=>etDay(t)>'2027-02-14'||['Fri','Sat','Sun'].includes(new Date(t).toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'short'}));
+/* January's credits go to the NFL and the football playoff (player props included): no basketball pulls, DraftKings still shows through ESPN.
+   Friday to Sunday from February 1 to the Super Bowl (Feb 14, 2027), every day after that */
+const basketballDay=t=>etDay(t).slice(5,7)==='01'?false:etDay(t)>'2027-02-14'||['Fri','Sat','Sun'].includes(new Date(t).toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'short'}));
 
-async function sport({key,espn,odds,events,floor,due}){
+const PROPS='player_pass_yds,player_rush_yds,player_reception_yds,player_receptions,player_anytime_td';
+async function sport({key,espn,odds,events,floor,due,props}){
   const file=path.join(OUT,key+'.json'),old=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):{}, E=ES+espn;
   if(!events.length)return console.log(key,'no upcoming games');
-  const d={games:old.games||{},ats:old.ats||{},seen:old.seen||{},oddsAt:old.oddsAt,checked:new Date().toISOString()};
+  const d={games:old.games||{},props:old.props||{},logs:old.logs||{},ats:old.ats||{},seen:old.seen||{},oddsAt:old.oddsAt,checked:new Date().toISOString()};
   // against the spread: each finished game is read once and remembered
   const ids=[...new Map(events.flatMap(teams).map(t=>[t.id,t.team.abbreviation])).entries()];
   await pool(ids,4,async([id,abbr])=>{const L=d.seen[id]=d.seen[id]||{};
-    try{const G=(await Promise.all([2,3].map(s=>J(`${E}/teams/${id}/schedule?seasontype=${s}`).catch(()=>({}))))).flatMap(s=>s.events||[]).filter(g=>!L[g.id]&&g.competitions[0].status?.type?.completed);
+    try{const G=(await Promise.all([2,3].map(s=>J(`${E}/teams/${id}/schedule?seasontype=${s}`).catch(()=>({}))))).flatMap(s=>s.events||[]).filter(g=>(!L[g.id]||props&&!d.logs[id]?.[g.id])&&g.competitions[0].status?.type?.completed);
       await pool(G,4,async g=>{try{const j=await J(`${E}/summary?event=${g.id}`),hc=j.header.competitions[0].competitors,me=hc.find(x=>x.id===id),op=hc.find(x=>x.id!==id);
         const pc=j.pickcenter?.find(x=>x.spread!=null)||j.pickcenter?.[0],sg=me.homeAway==='home'?1:-1;
-        L[g.id]={margin:+me.score-+op.score,points:+me.score+ +op.score,line:pc?.spread!=null?pc.spread*sg:null,total:pc?.overUnder??null}}catch(e){console.log('skip',g.id,e.message)}});
+        L[g.id]={margin:+me.score-+op.score,points:+me.score+ +op.score,line:pc?.spread!=null?pc.spread*sg:null,total:pc?.overUnder??null};
+        if(props){const pl=Core.extract(j,id,{id:g.id})?.players||{};(d.logs[id]=d.logs[id]||{})[g.id]=Object.fromEntries(Object.values(pl).filter(p=>p.pass||p.rush||p.rec).map(p=>[p.full||p.name,[p.pass?.yds??null,p.rush?.yds??null,p.rec?.yds??null,p.rec?.rec??null,(p.rush?.td||0)+(p.rec?.td||0)]]))}}catch(e){console.log('skip',g.id,e.message)}});
     }catch(e){console.log('schedule',abbr,e.message)}
     d.ats[id]={abbr,played:Object.keys(L).length,...P.record(Object.values(L))}});
   for(const k of Object.keys(d.seen))if(!ids.some(([id])=>id===k)&&Object.keys(d.seen).length>120){delete d.seen[k];delete d.ats[k]}
@@ -34,6 +37,17 @@ async function sport({key,espn,odds,events,floor,due}){
       if(b&&Object.keys(b).length)d.games[e.id]=b;else miss.push(a.team.displayName+' @ '+h.team.displayName)}
     d.oddsAt=new Date().toISOString();console.log(key,'priced',Object.keys(d.games).length,'of',events.length,'| credits left',credits,miss.length?'| not listed: '+miss.join('; '):'');
   }else console.log(key,'kept the last prices | credits left',credits);
+  // player props, one game at a time (5 credits): once inside 36 hours, again on game day
+  if(props&&KEY){let list=null;
+    for(const e of events){const left=new Date(e.date)-Date.now(),had=d.props[e.id];
+      if(left<=0||left>36*36e5||had&&!(left<12*36e5&&Date.now()-new Date(had.at)>8*36e5)||credits-5<floor)continue;
+      try{list=list||await J(`${OA}/${odds}/events?apiKey=${KEY}`);   // free
+        const a=teams(e).find(q=>q.homeAway==='away'),h=teams(e).find(q=>q.homeAway==='home'),x=P.findGame(list,a.team.displayName,h.team.displayName,e.date);if(!x){console.log('props: not listed',e.name);continue}
+        const r=await get(`${OA}/${odds}/events/${x.id}/odds?apiKey=${KEY}&regions=us&markets=${PROPS}&oddsFormat=american&bookmakers=draftkings,fanduel`);credits=+r.headers.get('x-requests-remaining');
+        const rows=OH.propRows(e.id,e.date,await r.json(),new Date().toISOString());console.log('props',e.name,rows.length,'prices | credits left',credits);
+        if(rows.length||!had)d.props[e.id]={at:new Date().toISOString(),list:P.propList(rows)}}catch(err){console.log('props',e.name,err.message)}}
+    for(const k of Object.keys(d.props))if(!events.some(e=>e.id===k))delete d.props[k];
+    for(const k of Object.keys(d.logs))if(!ids.some(([id])=>id===k))delete d.logs[k]}
   fs.writeFileSync(file,JSON.stringify(d));
 }
 (async()=>{
@@ -41,7 +55,7 @@ async function sport({key,espn,odds,events,floor,due}){
   if(KEY){const r=await get(`${OA}?apiKey=${KEY}`);credits=+r.headers.get('x-requests-remaining')}   // this call is free
   const year=CFP.season(new Date());
   if(year){const ev=((await J(CFP.feed(year))).events||[]).filter(e=>pre(e)&&teams(e).every(t=>+t.id>0));
-    await sport({key:'cfb',espn:'football/college-football',odds:'americanfootball_ncaaf',events:ev,floor:40,
+    await sport({key:'cfb',espn:'football/college-football',odds:'americanfootball_ncaaf',events:ev,floor:40,props:true,
       due:o=>ev.some(e=>new Date(e.date)-Date.now()<48*36e5)&&(!o.oddsAt||Date.now()-new Date(o.oddsAt)>10*36e5||ev.some(e=>!o.games?.[e.id]))})}
   // NFL playoffs: reuse the lines the NFL job saved on the ledger branch
   const led=process.env.NFL_ODDS;if(led&&fs.existsSync(led)){const rows=fs.readFileSync(led,'utf8').trim().split('\n').map(l=>{try{return JSON.parse(l)}catch(e){return {}}}).filter(r=>r.ko&&new Date(r.ko)>Date.now());

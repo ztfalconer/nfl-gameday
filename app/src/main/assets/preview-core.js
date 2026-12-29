@@ -32,22 +32,45 @@ const rec=(a,b,c)=>a+'-'+b+(c?'-'+c:'');
 const norm=s=>String(s||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/\b(st|saint)\b\.?/g,'state').replace(/[^a-z0-9]/g,'');
 /* The Odds API game -> our two-book shape, sides matched by team name (neutral-site games can list home and away the other way round).
    With a date, one matching name on the same day is enough: a team only plays once a day, and small schools are spelled differently. */
-function apiGame(list,away,home,date){
+function findGame(list,away,home,date){
   const same=(x,t)=>norm(x)===norm(t), day=g=>date&&Math.abs(new Date(g.commence_time)-new Date(date))<5*36e5;
-  const g=(list||[]).find(g=>same(g.home_team,home)&&same(g.away_team,away)||same(g.home_team,away)&&same(g.away_team,home))||(list||[]).find(g=>day(g)&&[g.home_team,g.away_team].some(n=>same(n,home)||same(n,away)));if(!g)return null;
+  const g=(list||[]).find(g=>same(g.home_team,home)&&same(g.away_team,away)||same(g.home_team,away)&&same(g.away_team,home))||(list||[]).find(g=>day(g)&&[g.home_team,g.away_team].some(n=>same(n,home)||same(n,away)));return g||null;
+}
+function apiGame(list,away,home,date){
+  const same=(x,t)=>norm(x)===norm(t), g=findGame(list,away,home,date);if(!g)return null;
   const flip=same(g.home_team,away)||same(g.away_team,home), A=flip?g.home_team:g.away_team, H=flip?g.away_team:g.home_team;
   const out={};for(const bk of g.bookmakers||[]){const m=k=>bk.markets?.find(x=>x.key===k)?.outcomes||[],f=(k,n)=>m(k).find(o=>o.name===n);
     const s=n=>{const o=f('spreads',n);return o?[o.point,o.price]:[null,null]},t=n=>{const o=m('totals').find(o=>o.name===n);return o?[o.point,o.price]:[null,null]};
     out[bk.key]={sp:{a:s(A),h:s(H)},ml:{a:f('h2h',A)?.price??null,h:f('h2h',H)?.price??null},tot:{o:t('Over'),u:t('Under')},at:bk.last_update}}
   return out;
 }
+/* player props. Saved price rows -> one entry per player and market: {p, m, dk:[line,over,under], fd:[...]}; touchdowns: [null,price] */
+const MK={player_pass_yds:'pass',player_rush_yds:'rush',player_reception_yds:'recy',player_receptions:'rec',player_anytime_td:'td'};
+const person=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv|v)\b\.?/g,'').replace(/[^a-z]/g,'');
+function propList(rows){
+  const o={};for(const r of rows){const m=MK[r.mkt],b={DraftKings:'dk',FanDuel:'fd'}[r.book];if(!m||!b||!r.player)continue;
+    const k=person(r.player)+'|'+m,x=o[k]=o[k]||{p:r.player,m},v=x[b]=x[b]||[null,null,null];
+    if(m==='td'){v[1]=r.price;continue}
+    if(v[0]!=null&&v[0]!==r.point){if(r.ts<=(x['t'+b]||''))continue;v[1]=v[2]=null}   // the line moved: keep the newest line's prices together
+    v[0]=r.point;v[r.sel==='over'?1:2]=r.price;x['t'+b]=r.ts}
+  return Object.values(o).map(({tdk,tfd,...x})=>x)}
+/* one team's props with season averages and how often the player cleared the line. logs = [{full name:[pass,rush,recy,rec,td]}, ...] one object per game */
+const COL={pass:0,rush:1,recy:2,rec:3,td:4}, CAP={pass:1,rush:3,recy:4,rec:4,td:5};
+function teamProps(list,logs){
+  const by={};for(const g of logs)for(const [n,v] of Object.entries(g))(by[person(n)]=by[person(n)]||[]).push(v);
+  const out={};for(const m of Object.keys(COL)){
+    out[m]=(list||[]).filter(x=>x.m===m&&by[person(x.p)]).map(x=>{const L=by[person(x.p)],c=COL[m],line=x.dk?.[0]??x.fd?.[0]??null,V=L.map(v=>v[c]).map(v=>v==null?0:v);
+      return {...x,line,g:V.length,avg:V.reduce((a,b)=>a+b,0)/V.length,hit:V.filter(v=>m==='td'?v>0:v>line).length}})
+      .sort((x,y)=>m==='td'?prob(y.dk?.[1]??y.fd?.[1])-prob(x.dk?.[1]??x.fd?.[1]):y.line-x.line).slice(0,CAP[m])}
+  return out}
 /* saved line rows -> {gameId:{draftkings,fanduel}}, latest quote for each side */
 function archive(rows){
-  const G={};let at=null;const K={DraftKings:'draftkings',FanDuel:'fanduel'};
-  for(const r of rows){if(r.src!=='oddsapi'||!K[r.book]||!['spread','total','ml'].includes(r.mkt))continue;if(!at||r.ts>at)at=r.ts;
+  const G={},pr={};let at=null;const K={DraftKings:'draftkings',FanDuel:'fanduel'};
+  for(const r of rows){if(r.src==='oddsapi'&&MK[r.mkt])(pr[r.gid]=pr[r.gid]||[]).push(r);
+    if(r.src!=='oddsapi'||!K[r.book]||!['spread','total','ml'].includes(r.mkt))continue;if(!at||r.ts>at)at=r.ts;
     const g=G[r.gid]=G[r.gid]||{}, b=g[K[r.book]]=g[K[r.book]]||{sp:{a:[null,null],h:[null,null]},ml:{a:null,h:null},tot:{o:[null,null],u:[null,null]}}, s=r.sel==='home'?'h':'a';
     if(r.mkt==='spread')b.sp[s]=[r.point,r.price];else if(r.mkt==='ml')b.ml[s]=r.price;else b.tot[r.sel==='over'?'o':'u']=[r.point,r.price]}
-  return {games:G,oddsAt:at};
+  return {games:G,oddsAt:at,props:Object.fromEntries(Object.entries(pr).map(([k,L])=>[k,{at:L.reduce((a,r)=>r.ts>a?r.ts:a,''),list:propList(L)}]))};
 }
-return {archive,num,prob,fmt,pt,espnBook,better,outlook,record,rec,norm,apiGame};
+return {archive,findGame,propList,teamProps,person,num,prob,fmt,pt,espnBook,better,outlook,record,rec,norm,apiGame};
 });
