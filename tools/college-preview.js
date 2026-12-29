@@ -21,11 +21,11 @@ async function sport({key,espn,odds,events,floor,due,props}){
   // against the spread: each finished game is read once and remembered
   const ids=[...new Map(events.flatMap(teams).map(t=>[t.id,t.team.abbreviation])).entries()];
   await pool(ids,4,async([id,abbr])=>{const L=d.seen[id]=d.seen[id]||{};
-    try{const G=(await Promise.all([2,3].map(s=>J(`${E}/teams/${id}/schedule?seasontype=${s}`).catch(()=>({}))))).flatMap(s=>s.events||[]).filter(g=>(!L[g.id]||props&&!d.logs[id]?.[g.id])&&g.competitions[0].status?.type?.completed);
+    try{const G=(await Promise.all([2,3].map(s=>J(`${E}/teams/${id}/schedule?seasontype=${s}`).catch(()=>({}))))).flatMap(s=>s.events||[]).filter(g=>(!L[g.id]||props&&!d.logs[id]?.[g.id]?.d)&&g.competitions[0].status?.type?.completed);
       await pool(G,4,async g=>{try{const j=await J(`${E}/summary?event=${g.id}`),hc=j.header.competitions[0].competitors,me=hc.find(x=>x.id===id),op=hc.find(x=>x.id!==id);
         const pc=j.pickcenter?.find(x=>x.spread!=null)||j.pickcenter?.[0],sg=me.homeAway==='home'?1:-1;
         L[g.id]={margin:+me.score-+op.score,points:+me.score+ +op.score,line:pc?.spread!=null?pc.spread*sg:null,total:pc?.overUnder??null};
-        if(props){const pl=Core.extract(j,id,{id:g.id})?.players||{};(d.logs[id]=d.logs[id]||{})[g.id]=Object.fromEntries(Object.values(pl).filter(p=>p.pass||p.rush||p.rec).map(p=>[p.full||p.name,[p.pass?.yds??null,p.rush?.yds??null,p.rec?.yds??null,p.rec?.rec??null,(p.rush?.td||0)+(p.rec?.td||0)]]))}}catch(e){console.log('skip',g.id,e.message)}});
+        if(props){const pl=Core.extract(j,id,{id:g.id})?.players||{};(d.logs[id]=d.logs[id]||{})[g.id]={d:g.date,p:Object.fromEntries(Object.values(pl).filter(p=>p.pass||p.rush||p.rec).map(p=>[p.full||p.name,[p.pass?.yds??null,p.rush?.yds??null,p.rec?.yds??null,p.rec?.rec??null,(p.rush?.td||0)+(p.rec?.td||0)]]))}}}catch(e){console.log('skip',g.id,e.message)}});
     }catch(e){console.log('schedule',abbr,e.message)}
     d.ats[id]={abbr,played:Object.keys(L).length,...P.record(Object.values(L))}});
   for(const k of Object.keys(d.seen))if(!ids.some(([id])=>id===k)&&Object.keys(d.seen).length>120){delete d.seen[k];delete d.ats[k]}

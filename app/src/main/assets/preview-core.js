@@ -54,13 +54,13 @@ function propList(rows){
     if(v[0]!=null&&v[0]!==r.point){if(r.ts<=(x['t'+b]||''))continue;v[1]=v[2]=null}   // the line moved: keep the newest line's prices together
     v[0]=r.point;v[r.sel==='over'?1:2]=r.price;x['t'+b]=r.ts}
   return Object.values(o).map(({tdk,tfd,...x})=>x)}
-/* one team's props with season averages and how often the player cleared the line. logs = [{full name:[pass,rush,recy,rec,td]}, ...] one object per game */
+/* one team's props with season averages and how often the player cleared the line. logs = [{d:date, p:{full name:[pass,rush,recy,rec,td]}}, ...] */
 const COL={pass:0,rush:1,recy:2,rec:3,td:4}, CAP={pass:1,rush:3,recy:4,rec:4,td:5};
 function teamProps(list,logs){
-  const by={};for(const g of logs)for(const [n,v] of Object.entries(g))(by[person(n)]=by[person(n)]||[]).push(v);
+  const by={};for(const g of (logs||[]).slice().sort((a,b)=>new Date(a.d)-new Date(b.d)))for(const [n,v] of Object.entries(g.p||{}))(by[person(n)]=by[person(n)]||[]).push(v);
   const out={};for(const m of Object.keys(COL)){
     out[m]=(list||[]).filter(x=>x.m===m&&by[person(x.p)]).map(x=>{const L=by[person(x.p)],c=COL[m],line=x.dk?.[0]??x.fd?.[0]??null,V=L.map(v=>v[c]).map(v=>v==null?0:v);
-      return {...x,line,g:V.length,avg:V.reduce((a,b)=>a+b,0)/V.length,hit:V.filter(v=>m==='td'?v>0:v>line).length}})
+      return {...x,line,g:V.length,avg:V.reduce((a,b)=>a+b,0)/V.length,l3:V.slice(-3).reduce((a,b)=>a+b,0)/Math.min(3,V.length),hit:V.filter(v=>m==='td'?v>0:v>line).length}})
       .sort((x,y)=>m==='td'?prob(y.dk?.[1]??y.fd?.[1])-prob(x.dk?.[1]??x.fd?.[1]):y.line-x.line).slice(0,CAP[m])}
   return out}
 /* saved line rows -> {gameId:{draftkings,fanduel}}, latest quote for each side */
