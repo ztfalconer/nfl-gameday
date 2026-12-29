@@ -87,8 +87,10 @@ async function load(){
   clearTimeout(load.t);load.t=setTimeout(load,!m?15000:m.live.length?15000:120000);
 }
 const tick=()=>{$('clock').textContent=time(Date.now())+' ET'};tick();setInterval(tick,1000);
-function openGame(k){const x=m.G[k];if(!x?.id||!x.teams.every(Boolean))return;
+function openGame(k){const x=m.G[k];if(!x?.teams.every(Boolean))return;
   try{sessionStorage.setItem('po-spot',JSON.stringify({year:YEAR,foc}))}catch(e){}
+  // not played yet, scheduled or not: lines and matchup
+  if(x.state==='pre'){location.href=`preview.html?sport=nfl&po=${YEAR}&box=${k}`;return}
   location.href=`index.html?po=${YEAR}&week=${PO.WEEK[x.r]}&game=${encodeURIComponent(x.id)}`}
 window.handleBack=()=>{try{sessionStorage.removeItem('po-spot')}catch(e){}location.href='start.html?tournaments=1';return true};
 window.toggleSeason=()=>{location.href='start.html'};

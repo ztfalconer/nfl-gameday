@@ -43,6 +43,9 @@ async function sport({key,espn,odds,events,floor,due}){
   if(year){const ev=((await J(CFP.feed(year))).events||[]).filter(e=>pre(e)&&teams(e).every(t=>+t.id>0));
     await sport({key:'cfb',espn:'football/college-football',odds:'americanfootball_ncaaf',events:ev,floor:40,
       due:o=>ev.some(e=>new Date(e.date)-Date.now()<48*36e5)&&(!o.oddsAt||Date.now()-new Date(o.oddsAt)>10*36e5||ev.some(e=>!o.games?.[e.id]))})}
+  // NFL playoffs: reuse the lines the NFL job saved on the ledger branch
+  const led=process.env.NFL_ODDS;if(led&&fs.existsSync(led)){const rows=fs.readFileSync(led,'utf8').trim().split('\n').map(l=>{try{return JSON.parse(l)}catch(e){return {}}}).filter(r=>r.ko&&new Date(r.ko)>Date.now());
+    const d=P.archive(rows);fs.writeFileSync(path.join(OUT,'nfl.json'),JSON.stringify(d));console.log('nfl games with lines',Object.keys(d.games).length,'as of',d.oddsAt)}
   // basketball: today's Top 25 (every tournament game in March) plus my teams
   const b=(await J(ES+'basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates='+etDay(Date.now()).replace(/-/g,''))).events||[];
   await sport({key:'cbb',espn:'basketball/mens-college-basketball',odds:'basketball_ncaab',floor:150,

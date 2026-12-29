@@ -3,8 +3,9 @@ name: College preview data
 on:
   schedule:
     - cron: '40 15 * 1,2,3,4,11,12 *'
+    - cron: '40 21 * 1,2 0,6'   # NFL playoff weekends: pick up lines saved since the morning
   push:
-    branches: [march-madness]
+    branches: [nfl-playoffs]
     paths: ['tools/college-preview.js', '.github/workflows/college-preview.yml']
   workflow_dispatch:
 permissions:
@@ -23,7 +24,11 @@ jobs:
           mkdir -p out
           git fetch -q --depth=1 origin cfb-data || exit 0
           for f in cfb cbb; do git show FETCH_HEAD:$f.json > out/$f.json || rm -f out/$f.json; done
-      - env: { ODDS_API_KEY: '${{ secrets.ODDS_API_KEY }}' }
+      - name: NFL lines already saved by the NFL job
+        run: |
+          Y=$(date -u -d '-6 months' +%Y)
+          git fetch -q --depth=1 origin ledger && git show FETCH_HEAD:odds/odds-$Y.jsonl > nfl-odds.jsonl || rm -f nfl-odds.jsonl
+      - env: { ODDS_API_KEY: '${{ secrets.ODDS_API_KEY }}', NFL_ODDS: nfl-odds.jsonl }
         run: set -o pipefail; node tools/college-preview.js out 2>&1 | tee out/log.txt
       - run: |
           cd out && ls *.json >/dev/null || exit 0

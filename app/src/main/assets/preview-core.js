@@ -41,5 +41,13 @@ function apiGame(list,away,home,date){
     out[bk.key]={sp:{a:s(A),h:s(H)},ml:{a:f('h2h',A)?.price??null,h:f('h2h',H)?.price??null},tot:{o:t('Over'),u:t('Under')},at:bk.last_update}}
   return out;
 }
-return {num,prob,fmt,pt,espnBook,better,outlook,record,rec,norm,apiGame};
+/* saved line rows -> {gameId:{draftkings,fanduel}}, latest quote for each side */
+function archive(rows){
+  const G={};let at=null;const K={DraftKings:'draftkings',FanDuel:'fanduel'};
+  for(const r of rows){if(r.src!=='oddsapi'||!K[r.book]||!['spread','total','ml'].includes(r.mkt))continue;if(!at||r.ts>at)at=r.ts;
+    const g=G[r.gid]=G[r.gid]||{}, b=g[K[r.book]]=g[K[r.book]]||{sp:{a:[null,null],h:[null,null]},ml:{a:null,h:null},tot:{o:[null,null],u:[null,null]}}, s=r.sel==='home'?'h':'a';
+    if(r.mkt==='spread')b.sp[s]=[r.point,r.price];else if(r.mkt==='ml')b.ml[s]=r.price;else b.tot[r.sel==='over'?'o':'u']=[r.point,r.price]}
+  return {games:G,oddsAt:at};
+}
+return {archive,num,prob,fmt,pt,espnBook,better,outlook,record,rec,norm,apiGame};
 });
