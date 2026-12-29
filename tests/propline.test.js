@@ -6,5 +6,8 @@ test('PropLine: main line only, matched by ESPN id, either side can be home',()=
   assert.equal(L.find([ev],{a:'2390',h:'254'},'2026-12-31T00:30Z'),ev);assert.equal(L.find([ev],{a:'2390',h:'61'},'2026-12-31T00:30Z'),undefined);
   const x=L.lines(ev,{a:'2390',h:'254'});assert.deepEqual(Object.keys(x),['fanduel']);assert.deepEqual(x.fanduel.sp,{a:[-1.5,100],h:[1.5,-120]});assert.deepEqual(x.fanduel.ml,{a:null,h:null});
   assert.deepEqual(L.lines(ev,{a:'254',h:'2390'}).fanduel.sp.a,[1.5,-120])});
-test('PropLine props use the app format and ignore the No side',()=>{const p=L.props(ev,'9','k','t');
+test('PropLine props use the app format and ignore the No side',()=>{const p=L.props(ev);
   assert.deepEqual(p.find(x=>x.m==='rush').fd,[54.5,-114,-114]);assert.equal(p.find(x=>x.m==='td').fd[1],-155);assert.equal(p.find(x=>x.m==='td').dk[1],-115);assert.equal(p.length,2)});
+test('DraftKings college milestones: the one nearest FanDuel, else nearest even',()=>{const ms=(k,n,L)=>({key:k,line_type:'milestone',outcomes:L.map(([a,p])=>({name:a+'+ Yards',description:n,point:null,price:p}))});
+  const e={bookmakers:[{key:'draftkings',markets:[ms('player_rush_yds','Mark Fletcher (MIA)',[[40,-250],[50,-140],[60,105],[100,600]]),ms('player_pass_attempts','D Mensah (MIA)',[[32,-303],[36,-120],[40,180]])]},{key:'fanduel',markets:[mk('player_rush_yds',[{name:'Over',description:'Mark Fletcher Jr.',point:54.5,price:-114},{name:'Under',description:'Mark Fletcher Jr.',point:54.5,price:-114}]),ms('player_rush_yds','Mark Fletcher Jr.',[[100,500]])]}]};
+  const p=L.props(e),r=p.find(x=>x.m==='rush');assert.deepEqual(r.dk,[49.5,-140,null]);assert.equal(r.dkn,50);assert.deepEqual(r.fd,[54.5,-114,-114]);assert.equal(r.fdn,undefined);assert.equal(p.find(x=>x.m==='att').dkn,36)});

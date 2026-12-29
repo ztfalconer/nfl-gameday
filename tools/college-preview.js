@@ -21,11 +21,11 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue}){
   // against the spread: each finished game is read once and remembered
   const ids=[...new Map(events.flatMap(teams).map(t=>[t.id,t.team.abbreviation])).entries()];
   await pool(ids,4,async([id,abbr])=>{const L=d.seen[id]=d.seen[id]||{};
-    try{const G=(await Promise.all([2,3].map(s=>J(`${E}/teams/${id}/schedule?seasontype=${s}`).catch(()=>({}))))).flatMap(s=>s.events||[]).filter(g=>(!L[g.id]||props&&!d.logs[id]?.[g.id]?.d)&&g.competitions[0].status?.type?.completed);
+    try{const G=(await Promise.all([2,3].map(s=>J(`${E}/teams/${id}/schedule?seasontype=${s}`).catch(()=>({}))))).flatMap(s=>s.events||[]).filter(g=>(!L[g.id]||props&&!(d.logs[id]?.[g.id]?.v>=2))&&g.competitions[0].status?.type?.completed);
       await pool(G,4,async g=>{try{const j=await J(`${E}/summary?event=${g.id}`),hc=j.header.competitions[0].competitors,me=hc.find(x=>x.id===id),op=hc.find(x=>x.id!==id);
         const pc=j.pickcenter?.find(x=>x.spread!=null)||j.pickcenter?.[0],sg=me.homeAway==='home'?1:-1;
         L[g.id]={margin:+me.score-+op.score,points:+me.score+ +op.score,line:pc?.spread!=null?pc.spread*sg:null,total:pc?.overUnder??null};
-        if(props){const pl=Core.extract(j,id,{id:g.id})?.players||{};(d.logs[id]=d.logs[id]||{})[g.id]={d:g.date,p:Object.fromEntries(Object.values(pl).filter(p=>p.pass||p.rush||p.rec).map(p=>[p.full||p.name,[p.pass?.yds??null,p.rush?.yds??null,p.rec?.yds??null,p.rec?.rec??null,(p.rush?.td||0)+(p.rec?.td||0)]]))}}}catch(e){console.log('skip',g.id,e.message)}});
+        if(props){const pl=Core.extract(j,id,{id:g.id})?.players||{};(d.logs[id]=d.logs[id]||{})[g.id]={v:2,d:g.date,p:Object.fromEntries(Object.values(pl).filter(p=>p.pass||p.rush||p.rec).map(p=>[p.full||p.name,P.logLine(p)]))}}}catch(e){console.log('skip',g.id,e.message)}});
     }catch(e){console.log('schedule',abbr,e.message)}
     d.ats[id]={abbr,played:Object.keys(L).length,...P.record(Object.values(L))}});
   for(const k of Object.keys(d.seen))if(!ids.some(([id])=>id===k)&&Object.keys(d.seen).length>120){delete d.seen[k];delete d.ats[k]}
@@ -35,7 +35,7 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue}){
   if(ask.length)try{const list=await pl.events(plSport),miss=[];
     for(const e of ask){const c=teams(e),I={a:c.find(q=>q.homeAway==='away').id,h:c.find(q=>q.homeAway==='home').id},x=PL.find(list,I,e.date);if(!x){miss.push(e.name);continue}
       try{const o=await pl.odds(plSport,x.id,props),b=PL.lines(o,I),ts=new Date().toISOString();if(Object.keys(b).length){d.games[e.id]=b;done++}else miss.push(e.name+' (no lines)');
-        if(props){const L=PL.props(o,e.id,e.date,ts);console.log('props',e.name,L.length,'player lines from PropLine');if(L.length)d.props[e.id]={at:ts,list:L}}}catch(err){miss.push(e.name+' ('+err.message+')')}}
+        if(props){const L=PL.props(o);console.log('props',e.name,L.length,'player lines from PropLine');if(L.length)d.props[e.id]={at:ts,list:L}}}catch(err){miss.push(e.name+' ('+err.message+')')}}
     if(done)d.oddsAt=new Date().toISOString();console.log(key,'PropLine priced',done,'of',ask.length,'| requests left today',pl.left(),miss.length?'| missing: '+miss.join('; '):'');
   }catch(err){console.log(key,err.message)}
   for(const k of Object.keys(d.games))if(!events.some(e=>e.id===k))delete d.games[k];
@@ -69,7 +69,14 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue}){
       due:o=>ev.some(e=>new Date(e.date)-Date.now()<48*36e5)&&(!o.oddsAt||Date.now()-new Date(o.oddsAt)>10*36e5||ev.some(e=>!o.games?.[e.id]))})}
   // NFL playoffs: reuse the lines the NFL job saved on the ledger branch
   const led=process.env.NFL_ODDS;if(led&&fs.existsSync(led)){const rows=fs.readFileSync(led,'utf8').trim().split('\n').map(l=>{try{return JSON.parse(l)}catch(e){return {}}}).filter(r=>r.ko&&new Date(r.ko)>Date.now());
-    const d=P.archive(rows);fs.writeFileSync(path.join(OUT,'nfl.json'),JSON.stringify(d));console.log('nfl games with lines',Object.keys(d.games).length,'as of',d.oddsAt)}
+    const d=P.archive(rows);
+    // playoff games: fresher lines and more prop types from PropLine (display only, the model keeps its own source)
+    if(pl)try{const y=new Date(Date.now()-180*864e5).getUTCFullYear(),ev=(await Promise.all([1,2,3,5].map(w=>J(`${ES}football/nfl/scoreboard?seasontype=3&week=${w}&dates=${y}`).catch(()=>({}))))).flatMap(j=>j.events||[]).filter(e=>pre(e)&&teams(e).every(t=>+t.id>0)&&new Date(e.date)-Date.now()<5*864e5);
+      const list=ev.length?await pl.events('football_nfl'):[];
+      for(const e of ev){const c=teams(e),I={a:c.find(q=>q.homeAway==='away').id,h:c.find(q=>q.homeAway==='home').id},x=PL.find(list,I,e.date);if(!x){console.log('nfl not at PropLine',e.name);continue}
+        const o=await pl.odds('football_nfl',x.id,true),b=PL.lines(o,I),L=PL.props(o),ts=new Date().toISOString();if(Object.keys(b).length){d.games[e.id]=b;d.oddsAt=ts}if(L.length)d.props[e.id]={at:ts,list:L};console.log('nfl',e.name,L.length,'player lines from PropLine')}
+    }catch(err){console.log('nfl',err.message)}
+    fs.writeFileSync(path.join(OUT,'nfl.json'),JSON.stringify(d));console.log('nfl games with lines',Object.keys(d.games).length,'as of',d.oddsAt)}
   // basketball: today's Top 25 (every tournament game in March) plus my teams
   const b=(await J(ES+'basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates='+etDay(Date.now()).replace(/-/g,''))).events||[];
   await sport({key:'cbb',espn:'basketball/mens-college-basketball',odds:'basketball_ncaab',floor:bbFloor??Infinity,plSport:'basketball_ncaab',plDue:bbFloor!=null,

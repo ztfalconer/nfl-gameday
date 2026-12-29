@@ -1,7 +1,7 @@
 /* PropLine (prop-line.com): free plan, 1,000 requests a day, one request = one game with every market. Used for the football playoff and basketball;
    the NFL model stays on The Odds API. Its events carry ESPN team ids, so games are matched by id, not by name. */
-const B='https://api.prop-line.com/v1',BOOKS={draftkings:'DraftKings',fanduel:'FanDuel'},OH=require('./odds-history.js'),P=require('../../app/src/main/assets/preview-core.js');
-const PROPS='player_pass_yds,player_rush_yds,player_reception_yds,player_receptions,player_anytime_td',tid=s=>String(s||'').split(':').pop();
+const B='https://api.prop-line.com/v1',BOOKS={draftkings:1,fanduel:1},P=require('../../app/src/main/assets/preview-core.js');
+const tid=s=>String(s||'').split(':').pop();
 const bare=n=>String(n||'').replace(/\s*\([^)]*\)\s*$/,'');   // DraftKings names arrive as "Braden Pegan (UTAH)"
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const mains=b=>(b.markets||[]).filter(m=>(!m.line_type||m.line_type==='main')&&!m.period&&!m.suspended_at);
@@ -11,7 +11,22 @@ function lines(ev,ids){const flip=tid(ev.home_team_id)===ids.a||tid(ev.away_team
     const x={sp:{a:pp(s('spreads',A)),h:pp(s('spreads',H))},ml:{a:s('h2h',A)?.price??null,h:s('h2h',H)?.price??null},tot:{o:pp(t('Over')),u:pp(t('Under'))},at:b.last_update};
     if(x.sp.a[0]!=null||x.ml.a!=null||x.tot.o[0]!=null)out[b.key]=x}
   return out}
-function props(ev,gid,ko,ts){return P.propList(OH.propRows(gid,ko,{bookmakers:(ev.bookmakers||[]).filter(b=>BOOKS[b.key]).map(b=>({title:BOOKS[b.key],markets:mains(b).filter(m=>/^player_/.test(m.key)).map(m=>({...m,outcomes:(m.outcomes||[]).filter(o=>m.key!=='player_anytime_td'||!/^no$/i.test(o.name)).map(o=>({...o,description:bare(o.description),name:bare(o.name)}))}))}))},ts))}
+/* player props -> [{p, m, dk:[line,over,under], fd:[..], dkn/fdn}]. DraftKings lists college props as milestones ("100+ yards", over only) instead of over/unders:
+   the milestone nearest the other book's line is kept (else the one priced nearest even) and dkn/fdn holds its number. A "100+" is an over 99.5. */
+const MK={player_pass_yds:'pass',player_rush_yds:'rush',player_reception_yds:'recy',player_receptions:'rec',player_anytime_td:'td',player_pass_tds:'ptd',player_pass_completions:'cmp',player_pass_attempts:'att',player_pass_interceptions:'int',player_rush_attempts:'car',player_pass_rush_yds:'pr',player_rush_reception_yds:'rr',player_1st_td:'td1',player_2plus_td:'td2'};
+const PROPS=Object.keys(MK).join(','),SHORT={draftkings:'dk',fanduel:'fd'},imp=v=>v<0?-v/(100-v):100/(100+v);
+function props(ev){const O={},alt={},at=(n,m)=>{const k=P.person(n)+'|'+m;return O[k]=O[k]||{p:n,m}};
+  for(const b of ev.bookmakers||[]){const s=SHORT[b.key];if(!s)continue;
+    for(const m of b.markets||[]){const t=MK[m.key];if(!t||m.period||m.suspended_at)continue;
+      for(const o of m.outcomes||[]){const n=bare(o.description||o.name);if(!n||o.price==null)continue;
+        if(/^td/.test(t)){if(!/^no$/i.test(o.name))at(n,t)[s]=[null,o.price,null];continue}
+        const mile=/^(\d+)\+/.exec(o.name);
+        if(mile){const k=P.person(n)+'|'+t+'|'+s;(alt[k]=alt[k]||{n,t,s,L:[]}).L.push([+mile[1],o.price]);continue}
+        if(m.line_type&&m.line_type!=='main'||o.point==null)continue;
+        const x=at(n,t),v=x[s]=x[s]&&x[s][0]===o.point?x[s]:[o.point,null,null];v[/^over/i.test(o.name)?1:2]=o.price}}}
+  for(const {n,t,s,L} of Object.values(alt)){const x=at(n,t);if(x[s])continue;const other=x[s==='dk'?'fd':'dk'],ref=other&&!x[(s==='dk'?'fd':'dk')+'n']?other[0]:null;
+    const [N,price]=L.sort((a,b)=>ref!=null?Math.abs(a[0]-.5-ref)-Math.abs(b[0]-.5-ref):Math.abs(imp(a[1])-.5)-Math.abs(imp(b[1])-.5))[0];x[s]=[N-.5,price,null];x[s+'n']=N}
+  return Object.values(O)}
 function find(list,ids,date){return (list||[]).find(e=>{const x=[tid(e.home_team_id),tid(e.away_team_id)];return x.includes(ids.a)&&x.includes(ids.h)&&Math.abs(new Date(e.commence_time)-new Date(date))<36*36e5})}
 function client(key){let left=null;
   const get=async p=>{for(let i=0;;i++){await wait(300);const r=await fetch(B+p,{headers:{'X-API-Key':key}}).catch(()=>({ok:false,status:0}));if(r.ok){left=+(r.headers.get('x-daily-remaining')??NaN);return r.json()}

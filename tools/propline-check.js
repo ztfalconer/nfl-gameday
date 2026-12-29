@@ -1,8 +1,3 @@
-const K=process.env.PROPLINE_KEY.trim(),B='https://api.prop-line.com/v1';
-const J=async p=>{for(let i=0;i<6;i++){await new Promise(r=>setTimeout(r,400*2**i));const r=await fetch(B+p,{headers:{'X-API-Key':K}});if(r.ok)return r.json();if(r.status<500&&r.status!==429)return {err:r.status,t:(await r.text()).slice(0,300)}}return {err:'busy'}};
-(async()=>{for(const [s,re] of [['football_ncaaf',/Miami FL|Iowa/],['football_nfl',/Baltimore/]]){const ev=(await J(`/sports/${s}/events`)).filter(e=>re.test(e.away_team)&&new Date(e.commence_time)>Date.now());
-  for(const e of ev){console.log('\n##',e.away_team,'@',e.home_team);const mk=await J(`/sports/${s}/events/${e.id}/markets`);console.log('markets raw',JSON.stringify(mk).slice(0,1500));
-    const keys=[...new Set((JSON.stringify(mk).match(/"(player_[a-z0-9_]+)"/g)||[]).map(x=>x.slice(1,-1)))];console.log('player keys',keys.join(','));
-    const o=await J(`/sports/${s}/events/${e.id}/odds?bookmakers=draftkings,fanduel&markets=${keys.join(',')||'player_pass_yds,player_pass_tds,player_rush_yds,player_reception_yds,player_receptions,player_anytime_td'}`);if(o.err){console.log(o);continue}
-    for(const b of o.bookmakers||[]){const c={};for(const m of b.markets){const k=m.key+'|'+m.line_type+'|'+(m.period||'game');c[k]=c[k]||{n:0,P:new Set(),ex:null};c[k].n++;m.outcomes.forEach(x=>c[k].P.add(x.description||x.name));c[k].ex=c[k].ex||m.outcomes.slice(0,2).map(x=>[x.name,x.description,x.point,x.price].join('/')).join(' ; ')+' :: '+m.description}
-      console.log(b.key);for(const k in c)console.log('  ',k,'markets',c[k].n,'players',c[k].P.size,'|',c[k].ex)}}}})().catch(e=>console.log(String(e.message).replace(K,'***')));
+/* temporary: this week's NFL game through the same reader, to test the playoff page */
+const PL=require('./lib/propline.js'),c=PL.client(process.env.PROPLINE_KEY.trim());
+(async()=>{const e=(await c.events('football_nfl')).find(e=>/Ravens/.test(e.away_team)&&new Date(e.commence_time)>Date.now());console.log(JSON.stringify(PL.props(await c.odds('football_nfl',e.id,true))))})().catch(e=>console.log(e.message));
