@@ -190,7 +190,7 @@ function renderHeader(){
   $('counts').innerHTML=`<span class="lv"><b>${n.in}</b>${n.in?'<i class="dot"></i>':''}Live</span><span><b>${n.post}</b>Final</span><span><b>${n.pre}</b>Upcoming</span>`;
   $('title').textContent=CFY?cfpTitle():"College Football · "+new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 }
-function cfpTitle(){const p=featEv()&&CFP.parseEvent(featEv());return 'Playoff · '+(!p?'':p.rd===3?'National Championship':p.bowl?p.bowl+' Bowl '+CFP.ROUND[p.rd]:CFP.ROUND[p.rd])}
+function cfpTitle(){const p=featEv()&&CFP.parseEvent(featEv()), l=document.querySelector('#clock img');if(l&&p)l.src='logos/'+(p.rd===3?'cfp-final':'cfp')+'.png';return 'Playoff · '+(!p?'':p.rd===3?'National Championship':p.bowl?p.bowl+' Bowl '+CFP.ROUND[p.rd]:CFP.ROUND[p.rd])}
 if(CFY)$('clock').innerHTML='<img src="logos/cfp.png" alt="College Football Playoff" style="height:64px;display:block">';
 else setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET'},1000);
 

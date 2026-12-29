@@ -119,6 +119,7 @@ function extras(c){
 function setTab(v){const i=viewList().indexOf(v);if(i<0)return;view=i;if(nfl)applyView();else renderRight();sync();
   const y=q('phtabs').getBoundingClientRect().top+scrollY-60;if(scrollY>y)scrollTo(0,y)}
 function openGame(id){
+  if(!nfl&&openPreview(games.find(g=>g.id===id)))return;   // not started: lines and matchup
   const keep=nfl&&viewList()[view]==='match'&&!homeOpen();
   pinned=true;focIdx=-1;feature(id);
   if(nfl){view=keep?viewList().indexOf('match'):0;applyView()}

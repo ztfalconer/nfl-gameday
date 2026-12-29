@@ -30,6 +30,17 @@ table{width:100%;border-collapse:collapse}td,th{white-space:nowrap}
 .ld{margin-top:4px}.ld th{font-size:26px;text-align:left;height:46px}.ld th:nth-child(n+2){text-align:right;font-size:20px;font-weight:500;color:#b8b09a}.ld td{height:44px;font-size:24px;font-weight:700;border-top:1px solid #2a271c}.ld td small{font-size:19px;color:#b8b09a;font-weight:500;margin-left:8px}.ld td:nth-child(n+2){text-align:right}
 .cbb .cmp td{height:59px}body.cbb #stage{background:radial-gradient(1200px 600px at 20% -10%,#2a1630 0%,#05070c 60%)}.cbb .p{background:#0c1119;border-color:#26324a}.cbb .odds td,.cbb .cmp td,.cbb .ld td{border-color:#1d2636}.cbb .odds tr.k td{border-color:#3a4865}
 .none{position:absolute;left:0;top:460px;width:100%;text-align:center;font-size:36px;font-weight:700}.none small{display:block;font-size:26px;font-weight:400;color:#a49d8a}
+/* phone held upright (website only): the same panels, stacked */
+html.ph,html.ph body{overflow:auto;height:auto}html.ph #stage{position:static;width:auto;height:auto;min-height:100vh;transform:none!important;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 12px 24px}
+.ph header{order:1;display:block;height:auto}.ph header .logo{width:200px;height:auto;display:block}.ph #title{font-size:19px;white-space:normal;margin-top:12px}.ph .tour{height:44px!important;top:calc(10px + env(safe-area-inset-top));right:14px}.ph #pos{display:none}
+.ph #webrot{display:none!important}.ph .mid b+b::before{content:"· "}.ph #webbar{order:0;position:static!important;margin-bottom:12px}.ph #webbar button{font-size:15px;min-height:44px;padding:0 14px}.ph #body{order:2}
+.ph .match{grid-template-columns:1fr 1fr;height:auto;gap:12px 8px;margin:14px 0}.ph .mid{grid-row:1;grid-column:1/3}.ph .mid b{display:inline;font-size:17px;margin-right:6px}.ph .mid span{font-size:14px}
+.ph .tm,.ph .tm.h{flex-direction:column-reverse;gap:6px;text-align:center;justify-content:flex-end}.ph .tm img{width:64px;height:64px}.ph .tm b{font-size:22px;white-space:normal}.ph .tm b i{font-size:16px;margin-right:5px}.ph .tm small{font-size:14px}
+.ph .cols,.ph .stack{display:flex;flex-direction:column;height:auto;gap:12px}.ph .p{padding:14px;overflow:visible}.ph h2{font-size:18px}.ph .stack{order:0}
+.ph .odds th{height:58px}.ph .odds th img{height:42px}.ph .odds td{height:46px;font-size:17px}.ph .odds td:first-child{font-size:16px}.ph .odds td em{font-size:15px;margin-left:5px}.ph .odds .cat{font-size:13px;margin-left:5px}.ph .note{font-size:14px;margin-top:10px}
+.ph .cmp th{height:40px;font-size:17px}.ph .cmp td,.ph.ph .cbb .cmp td{height:40px;font-size:17px}.ph .cmp td:nth-child(2){font-size:14px}.ph .cmp th img,.ph .ld img{width:24px;height:24px;vertical-align:-6px;margin-right:6px}
+.ph .score b{font-size:34px}.ph .score small,.ph .score span{font-size:14px}.ph .bar{grid-template-columns:44px 1fr 44px;gap:8px;font-size:17px}.ph .bar p{font-size:14px}
+.ph .ld th{font-size:17px;height:36px}.ph .ld th:nth-child(n+2){font-size:13px}.ph .ld td{height:36px;font-size:16px}.ph .ld td small{font-size:13px;margin-left:5px}
 </style></head><body>
 <div id="stage"><header><img class="logo" src="falcons-nest.png" alt="The Falcons Nest Sportsbook"><div id="title"></div></header><img class="tour" id="tour" alt=""><div id="pos"></div><div id="body"><div class="none">Loading the matchup…</div></div></div>
 <script src="web.js"></script><script src="cfp-core.js"></script><script src="mm-core.js"></script><script src="preview-core.js"></script>
@@ -43,7 +54,10 @@ document.body.classList.toggle('cbb',CB);
 {const t=document.getElementById('tour'),l=CFY?'cfp':MMY?'mm':CB?'cbb':'';if(l){t.onload=()=>{document.getElementById('pos').style.right=t.offsetWidth+48+'px'};t.src='logos/'+l+'.png';if(l==='mm')t.style.height='84px'}else t.remove()}
 let id=Q.get('event'), next=[], evs=[], file=null, sum=null, seq=0;
 const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function fit(){const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,s=Math.min(W/1920,H/1080),st=$('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
+const PHONE=/^https?:/.test(location.protocol)&&Math.min(screen.width,screen.height)<=600;
+function fit(){
+  if(PHONE){const up=matchMedia('(orientation: portrait)').matches,m=document.querySelector('meta[name=viewport]'),v=up?'width=device-width, initial-scale=1, viewport-fit=cover':'width=1920';document.documentElement.classList.toggle('ph',up);if(m.content!==v)m.content=v;if(up){$('stage').removeAttribute('style');return}}
+  const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,s=Math.min(W/1920,H/1080),st=$('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
 addEventListener('resize',fit);fit();setTimeout(fit,500);
 const ET={timeZone:'America/New_York'}, dt=(d,o)=>new Date(d).toLocaleString('en-US',{...ET,...o});
 const logo=t=>`<img src="https://a.espncdn.com/i/teamlogos/ncaa/500-dark/${esc(t)}.png" alt="" onerror="this.onerror=()=>this.style.visibility='hidden';this.src=this.src.replace('500-dark','500')">`;
@@ -75,6 +89,7 @@ function draw(ev){
   const side=k=>{const x=c.competitors.find(t=>t.homeAway===k);return {id:x.id,seed:rk(x),abbr:x.team.abbreviation,name:x.team.location||x.team.shortDisplayName,rec:x.records?.find(r=>r.type==='total')?.summary||''}};
   const a=side('away'), h=side('home'), note=c.notes?.[0]?.headline||'';
   const mm=MMY&&MM.parseNote(note);
+  if(CFY&&g.rd===3){const t=$('tour');t.src='logos/cfp-final.png';t.alt='CFP National Championship'}   // the title game gets its own logo
   $('title').innerHTML=CFY?(g.rd===3?'<span>National Championship</span>':`<span>${esc(g.bowl?g.bowl+' Bowl':CFP.ROUND[g.rd])}</span>${g.bowl?' · '+CFP.ROUND[g.rd]:''}`):
     mm?`<span>${mm.rd<0?'Opening Round':MM.ROUND[mm.rd]}</span>${mm.region?' · '+esc(mm.region):''}`:`<span>${CB?'College Basketball':'College Football'}</span>${note&&note.length<44?' · '+esc(note):''}`;
   const i=next.indexOf(ev.id);$('pos').textContent=next.length>1&&i>=0?`◀ ▶ game ${i+1} of ${next.length}`:'';
