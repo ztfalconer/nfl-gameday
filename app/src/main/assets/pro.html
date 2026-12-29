@@ -134,7 +134,7 @@ const isFav=ev=>comp(ev).competitors.some(t=>FAVS.includes(t.id));
 const isTop=ev=>comp(ev).competitors.some(t=>rank(t));
 const rec=t=>(t.records||[]).find(r=>r.type==='total')?.summary||'';
 // dark-background versions, so black logos show up; falls back to the normal one if a team has none
-const logo=t=>(t.team?.logo||`https://a.espncdn.com/i/teamlogos/${LG}/500/${(t.team?.abbreviation||'').toLowerCase()}.png`).replace(/\/500\/(scoreboard\/)?/,'/500-dark/$1');
+const logo=t=>teamLogo((t.team?.logo||`https://a.espncdn.com/i/teamlogos/${LG}/500/${(t.team?.abbreviation||'').toLowerCase()}.png`).replace(/\/500\/(scoreboard\/)?/,'/500-dark/$1').replace('/500-dark/scoreboard/tor','/500-dark/tor'));
 addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.src.includes('/500-dark/'))i.src=i.src.replace('/500-dark/','/500/')},true);
 const short=t=>t.team?.shortDisplayName||t.team?.abbreviation;
 const REG=ICE?3:4;
@@ -213,6 +213,7 @@ function renderFeat(){
   const side=t=>{const lose=s==='post'&&!t.winner;const has=s==='in'&&c.situation?.possession===t.id;
     return `<div class="tm ${lose?'lose':''}"><img src="${logo(t)}" alt=""><div class="nm">${rk(t)}${esc(short(t))}</div><div class="rec">${esc(rec(t))}</div><div class="pts num">${s==='pre'?'':esc(t.score)}</div><div class="pos">${has?'● ball':''}</div></div>`};
   const st=s==='pre'?gTime(ev):esc(ev.status.type.shortDetail);
+  const xn=c.notes?.[0]?.headline||'',xl=eventLogo(LG,xn);
   // line score
   const per=Math.max(a.linescores?.length||0,h.linescores?.length||0);
   const lsHead=Array.from({length:per},(_,i)=>`<th>${i<REG?['1st','2nd','3rd','4th'][i]:ICE?(i===REG?'OT':'SO'):(i===REG?'OT':(i-REG+1)+'OT')}</th>`).join('');
@@ -242,10 +243,10 @@ function renderFeat(){
       return `<div class="srow"><span class="a num">${esc(av)}${ap?`<small>${esc(ap)}%</small>`:''}</span><div><div class="l">${l}</div><div class="bars"><i style="flex:${x/tot};background:${ac}"></i><i style="flex:${y/tot};background:${hc}"></i></div></div><span class="h num">${hp?`<small>${esc(hp)}%</small>`:''}${esc(hv)}</span></div>`}).join('');
   }else{
     const venue=c.venue?.fullName?`${c.venue.fullName}${c.venue.address?.city?', '+c.venue.address.city:''}`:'';
-    stats=`<div class="none" style="font-size:24px;flex-direction:column;gap:10px"><div>${esc(venue)}</div><div style="font-size:20px">${c.neutralSite?'Neutral site · ':''}${esc(net(ev))}</div><div style="font-size:20px;color:var(--mute)">Team stats start when the game does</div></div>`;
+    stats=`<div class="none" style="font-size:24px;flex-direction:column;gap:10px">${xl?`<img src="${xl}" alt="${esc(xn)}" style="height:230px;max-width:400px;object-fit:contain;margin-bottom:14px">`:''}<div>${esc(venue)}</div><div style="font-size:20px">${c.neutralSite?'Neutral site · ':''}${esc(net(ev))}</div><div style="font-size:20px;color:var(--mute)">Team stats start when the game does</div>${xl?'<div style="font-size:15px;color:var(--mute)">Logo courtesy of <a href="https://www.sportslogos.net/" style="color:inherit">SportsLogos.Net</a></div>':''}</div>`;
   }
   $('feat').innerHTML=`<div class="vh">${nextHint()}</div>${pinned?'<div class="pin">PINNED ●</div>':''}
-    <div class="score">${side(a)}<div class="mid"><div class="st ${s==='in'?'live':''}">${s==='in'?'<i class="dot"></i>':''}${st}</div><div class="sub">${esc(net(ev))}</div></div>${side(h)}</div>
+    <div class="score">${side(a)}<div class="mid">${xl&&s!=='pre'?`<img src="${xl}" alt="${esc(xn)}" style="height:84px;max-width:160px;object-fit:contain;display:block;margin:0 auto 10px">`:''}<div class="st ${s==='in'?'live':''}">${s==='in'?'<i class="dot"></i>':''}${st}</div><div class="sub">${esc(net(ev))}</div>${xl&&s!=='pre'?'<div style="font-size:12px;color:var(--mute);margin-top:4px">Logo: <a href="https://www.sportslogos.net/" style="color:inherit">SportsLogos.Net</a></div>':''}</div>${side(h)}</div>
     ${ls}${lp?`<div class="lp">${esc(lp)}</div>`:''}${wpHTML}${odds}<div class="stats">${stats}</div>`;
 }
 

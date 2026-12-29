@@ -57,7 +57,7 @@ with sync_playwright() as p:
     for n in range(1,5):
         pg.keyboard.press('ArrowDown');pg.wait_for_selector('.pt');pg.wait_for_timeout(200);o=pg.evaluate(OF.replace("'.p,","'.props,.tabs,.p,"));assert not o,('props',n,o);assert pg.evaluate("document.querySelectorAll('.pt td:first-child').length"),n;pg.screenshot(path=out/f'props{n}.png');print('props page',pg.inner_text('.tabs .on'),'rows',pg.locator('.pt tr').count())
     pg.keyboard.press('ArrowDown');assert pg.inner_text('.tabs .on')=='Touchdowns';pg.keyboard.press('Escape');pg.wait_for_selector('.odds')
-    pg.keyboard.press('ArrowRight');pg.wait_for_function("document.querySelector('#title').textContent.includes('Cotton')");pg.wait_for_timeout(200);pg.screenshot(path=out/'preview-thin.png')
+    pg.keyboard.press('ArrowRight');pg.wait_for_function("document.querySelector('#bowl')?.src.includes('cotton')");pg.wait_for_timeout(200);pg.screenshot(path=out/'preview-thin.png')
     pg.keyboard.press('Escape');pg.wait_for_url('**/cfp.html**');pg.wait_for_selector('.g.foc');assert spot()=='1-3',spot();pg.context.close()
     # a preview left open flips to the live tracker at kickoff
     pg=page(live);pg.goto((A/'preview.html').as_uri()+'?cfp=2026&event=401874299');pg.wait_for_url('**/cfb.html**');pg.context.close()

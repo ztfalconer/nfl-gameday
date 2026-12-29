@@ -1,3 +1,7 @@
+/* ESPN's dark-background set turns some teams plain white; these keep their colors because the normal logo reads fine on black */
+window.teamLogo=u=>String(u).replace(/\/(ncaa|nba)\/500-dark\/(\w+)\.png/,(m,l,t)=>(l==='nba'?['tor']:['333','2049','252','2084','228','150','2258','84','153','249','205','2534','218','2633','251','254','2363','357']).includes(t)?`/${l}/500/${t}.png`:m);
+/* special NBA and NHL games, from ESPN's name for them. The dated logos stop after this season. Logos courtesy of SportsLogos.Net */
+window.eventLogo=(lg,note,now=Date.now())=>{const n=String(note||''),y=now<Date.UTC(2027,7,1),k=lg==='nba'&&/NBA Finals/i.test(n)?'nba-finals':!y?'':lg==='nhl'&&/Winter Classic/i.test(n)?'winter-classic':lg==='nhl'&&/Stadium Series/i.test(n)?'stadium-series':/All-?Star/i.test(n)&&(lg==='nba'||lg==='nhl')?lg+'-all-star':'';return k?`logos/events/${k}.png`:null};
 /* Browser (PC / phone) controls. Inactive inside the Fire TV app, which loads pages from file://.
    Taps and clicks drive the same controls as the remote, so every screen behaves the same way. */
 (function(){

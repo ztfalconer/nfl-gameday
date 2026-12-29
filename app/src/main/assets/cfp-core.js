@@ -50,6 +50,6 @@ const feed=y=>`https://site.api.espn.com/apis/site/v2/sports/football/college-fo
 /* the bowl's own logo, from ESPN's name for the game ("Valero Alamo Bowl", "... Quarterfinal at the Vrbo Fiesta Bowl"). Logos courtesy of SportsLogos.Net */
 const BOWLS=['alamo','arizona','citrus','cotton','fiesta','first-responder','gator','liberty','music-city','orange','peach','pop-tarts','reliaquest','rose','sugar','sun','texas'];
 const bowlLogo=note=>{const n=' '+String(note||'').toLowerCase().replace(/[^a-z0-9]+/g,' ')+' ',b=BOWLS.find(k=>n.includes(' '+k.replace(/-/g,' ')+' bowl '));return b?'logos/bowls/'+b+'.png':null};
-const CREDIT='Bowl logo courtesy of <a href="https://www.sportslogos.net/">SportsLogos.Net</a>';
+const CREDIT='Logo courtesy of <a href="https://www.sportslogos.net/">SportsLogos.Net</a>';
 return {bowlLogo,CREDIT,SEASONS,ROUND,SLOT,parseNote,parseEvent,build,move,home,season,feed};
 });
