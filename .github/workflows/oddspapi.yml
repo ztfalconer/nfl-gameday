@@ -33,3 +33,6 @@ jobs:
           cd /tmp/o && git init -q -b odds-vault-free && git config user.name "nfl-gameday research" && git config user.email "actions@users.noreply.github.com"
           git add -A && git commit -qm "encrypted research prices" && git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" odds-vault-free
       - run: python -W ignore research/props_test.py /tmp/v/props.jsonl research/results/forecasts_2026.json.gz
+      - run: |
+          git clone -q --depth 1 --branch ledger https://github.com/${{ github.repository }} /tmp/ledger
+          python -W ignore research/props_robust.py /tmp/v/props.jsonl research/results/forecasts_2026.json.gz research/results/forecasts_2026_strict.json.gz /tmp/ledger /tmp/games.csv
