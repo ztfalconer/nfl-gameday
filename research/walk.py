@@ -1,11 +1,11 @@
 """Walk-forward out-of-sample means for every candidate (refit every 4 weeks on all earlier games). Usage: python walk.py <feat.pkl> <out.pkl> [stat ...]"""
 import sys, pickle, time, numpy as np, pandas as pd, features as F, models as M
-def run(X, stats, seasons, drop=(), only=None):
+def run(X, stats, seasons, drop=(), only=None, post=False):
     out = []
     X = X[X.gp.gt(0) & X.game_type.ne('SKIP')]; X = X.assign(t=X.season * 100 + X.week)
     for s in seasons:
-        for a in range(1, 19, 4):
-            te0 = X[(X.season == s) & X.week.between(a, a + 3) & (X.game_type == 'REG')]; tr0 = X[(X.t < s * 100 + a) & (X.played == 1)]
+        for a in range(1, 23 if post else 19, 4):
+            te0 = X[(X.season == s) & X.week.between(a, a + 3) & (post | (X.game_type == 'REG'))]; tr0 = X[(X.t < s * 100 + a) & (X.played == 1)]
             if not len(te0): continue
             vol = M.team_volume(tr0, te0)
             for st in stats:
