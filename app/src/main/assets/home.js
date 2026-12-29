@@ -8,7 +8,7 @@ let returnTo=null; // where Back goes from a page opened here
 
 const TEAMS=['ARI','ATL','BAL','BUF','CAR','CHI','CIN','CLE','DAL','DEN','DET','GB','HOU','IND','JAX','KC','LAC','LAR','LV','MIA','MIN','NE','NO','NYG','NYJ','PHI','PIT','SEA','SF','TB','TEN','WSH'];
 const logo=a=>`https://a.espncdn.com/i/teamlogos/nfl/500/${a.toLowerCase()}.png`;
-const COLS={menu:5,teams:8,games:4};
+const COLS={menu:4,teams:8,games:4};
 
 function tiles(){
   const live=events.filter(x=>state(x)==='in'), fin=events.filter(x=>state(x)==='post'), up=events.filter(x=>state(x)==='pre');
