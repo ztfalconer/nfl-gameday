@@ -1,15 +1,12 @@
-const PL=require('./lib/propline.js'),fs=require('fs'),K=process.env.PROPLINE_KEY.trim(),B='https://api.prop-line.com/v1',ES='https://site.api.espn.com/apis/site/v2/sports/';
+const fs=require('fs'),K=process.env.PROPLINE_KEY.trim(),B='https://api.prop-line.com/v1',ES='https://site.api.espn.com/apis/site/v2/sports/';
 const J=async p=>{for(let i=0;i<6;i++){await new Promise(r=>setTimeout(r,350*2**i));const r=await fetch(B+p,{headers:{'X-API-Key':K}});if(r.ok)return r.json();if(r.status<500&&r.status!==429)return {err:r.status}}return {err:'busy'}},E=async u=>{const r=await fetch(ES+u);if(!r.ok)throw new Error(r.status+' '+u);return r.json()};
-(async()=>{const S=await J('/sports');console.log('sports',S.map(s=>s.key).join(' '));
- for(const [s,path,name] of [['basketball_nba','basketball/nba',/Pistons/],['hockey_nhl','hockey/nhl',/Red Wings/]])try{
-  const ev=(await J(`/sports/${s}/events`)).filter(e=>new Date(e.commence_time)>Date.now()).sort((a,b)=>a.commence_time<b.commence_time?-1:1);
-  console.log('\n##',s,ev.length);let done=0;const mine=ev.filter(e=>name.test(e.home_team+e.away_team)),order=[...mine,...ev.filter(e=>!mine.includes(e))];
-  for(const e of order.slice(0,4)){const mk=await J(`/sports/${s}/events/${e.id}/markets`),keys=(Array.isArray(mk)?mk:[]).map(m=>m.key).filter(k=>/^player_|goalie/.test(k));console.log(e.away_team,'@',e.home_team,e.commence_time,keys.length,keys.join(','));
-   const o=await J(`/sports/${s}/events/${e.id}/odds?bookmakers=draftkings,fanduel&markets=h2h,spreads,totals${keys.length?','+keys.join(','):''}`);
-   for(const b of o.bookmakers||[]){const c={};for(const m of b.markets){const k=m.key+'|'+m.line_type;c[k]=c[k]||[new Set(),m.outcomes.slice(0,2).map(x=>[x.name,x.description,x.point,x.price].join('/')).join(' ; ')];m.outcomes.forEach(x=>c[k][0].add(x.description))}console.log('  ',b.key,Object.entries(c).filter(([k])=>/player|goalie/.test(k)).map(([k,v])=>`${k} ${v[0].size} [${v[1]}]`).join('\n      '))}
-   if(!done&&(mine.includes(e)||!mine.length)){done=1;const id=x=>String(x).split(':').pop(),logs={};
-    for(const t of [id(e.away_team_id),id(e.home_team_id)]){const g=((await E(`${path}/teams/${t}/schedule`)).events||[]).filter(x=>x.competitions[0].status.type.completed).slice(-25);logs[t]=[];for(const x of g)try{const j=await E(`${path}/summary?event=${x.id}`),p=j.boxscore.players?.find(q=>String(q.team.id)===t);logs[t].push({d:x.date,s:p?.statistics?.map(q=>({n:q.name,l:q.labels,a:(q.athletes||[]).filter(a=>a.stats?.length).map(a=>[a.athlete.displayName,a.stats])}))})}catch(err){}}
-    fs.writeFileSync(`out/${s}.json`,JSON.stringify({e:{away_team:e.away_team,home_team:e.home_team,a:id(e.away_team_id),h:id(e.home_team_id),date:e.commence_time},o,logs}))}}
- }catch(err){console.log(s,err.message)}
- for(const s of S.map(s=>s.key).filter(k=>/pga|golf|mlb|ufc|mma|ncaaf|nascar|tennis_atp$|epl/.test(k)).slice(0,8)){const ev=await J(`/sports/${s}/events`);if(!Array.isArray(ev))continue;const u=ev.filter(e=>new Date(e.commence_time)>Date.now());console.log(s,u.length,u.slice(0,3).map(e=>(e.away_team||'')+'@'+(e.home_team||e.name||'')+' '+e.commence_time).join(' | '))}
-})().catch(e=>console.log(String(e.message).replace(K,'***')));
+(async()=>{for(const [s,path,name] of [['basketball_nba','basketball/nba','Pistons'],['hockey_nhl','hockey/nhl','Red Wings']])try{
+  const sb=await E(path+'/scoreboard'),pre=sb.events.filter(e=>e.status.type.state==='pre'),y=await E(path+'/scoreboard?dates='+new Date(Date.now()-864e5).toLocaleDateString('en-CA',{timeZone:'America/New_York'}).replace(/-/g,'')),post=y.events.find(e=>e.status.type.state==='post');
+  const mine=pre.find(e=>e.name.includes(name))||pre[0],slim=j=>{for(const k of ['news','videos','article','standings','plays','winprobability','shotChart','gamepackageJSON','onIce','header_'])delete j[k];return j};
+  fs.writeFileSync(`out/${path.split('/')[1]}.json`,JSON.stringify({board:sb,pre:slim(await E(`${path}/summary?event=${mine.id}`)),post:slim(await E(`${path}/summary?event=${post.id}`)),postEv:post}));
+  console.log('\n##',s,'today',sb.events.length,mine.name);
+  const ev=(await J(`/sports/${s}/events`)).filter(e=>new Date(e.commence_time)>Date.now()&&new Date(e.commence_time)-Date.now()<30*36e5);
+  for(const e of ev){const mk=await J(`/sports/${s}/events/${e.id}/markets`),k=(Array.isArray(mk)?mk:[]).map(m=>m.key).filter(k=>/^player|goalie/.test(k));console.log(e.away_team,'@',e.home_team,e.away_team_id,e.home_team_id,e.commence_time,k.length)}
+  const x=ev.find(e=>s==='hockey_nhl'?/Red Wings/.test(e.away_team+e.home_team):true);
+  if(x){const keys=(await J(`/sports/${s}/events/${x.id}/markets`)).map(m=>m.key).filter(k=>/^player|goalie/.test(k));console.log(keys.join(','));fs.writeFileSync(`out/pl-${path.split('/')[1]}.json`,JSON.stringify(await J(`/sports/${s}/events/${x.id}/odds?bookmakers=draftkings,fanduel&markets=h2h,spreads,totals${keys.length?','+keys.join(','):''}`)))}
+ }catch(err){console.log(s,err.message)}})().catch(e=>console.log(String(e.message).replace(K,'***')));
