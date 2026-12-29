@@ -1,5 +1,5 @@
 """Free 2026 prop-price history (OddsPapi) for the V3 market test. For each finished game keeps, per player, statistic and book, the balanced
-over/under line at two moments: 20 hours before kickoff (when production usually bets) and 5 minutes before kickoff (close).
+over/under line at two moments: 20 hours before kickoff (when production usually bets) and 15 minutes before kickoff (close; every line shows as suspended at 5 minutes).
 History calls do not use the monthly quota; fixture and market lists do (about 20 of 250). Usage: python oddspapi_pull.py <games.csv> <out.jsonl> [max games]"""
 import sys, os, json, time, csv, datetime as dt, urllib.request, urllib.parse, urllib.error
 from zoneinfo import ZoneInfo
@@ -54,7 +54,7 @@ def main(gf, out, cap=9999):
             if not h: miss += 1; print('no history', gid); continue
             P = []
             for bk, d in (h.get('bookmakers') or {}).items():
-                for snap, T in (('bet', ko - dt.timedelta(hours=20)), ('close', ko - dt.timedelta(minutes=5))):
+                for snap, T in (('bet', ko - dt.timedelta(hours=20)), ('close', ko - dt.timedelta(minutes=15))):
                     best = {}; ts = T.strftime('%Y-%m-%dT%H:%M:%S')
                     for mid, m in d.get('markets', {}).items():
                         if mid not in M: continue

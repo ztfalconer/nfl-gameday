@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       games: { description: 'most games to pull this run', default: '9999' }
+      fresh: { description: 'ignore saved prices and start over', type: boolean, default: false }
 permissions: { contents: write }
 concurrency: { group: oddspapi, cancel-in-progress: false }
 env: { ODDSPAPI_KEY: '${{ secrets.ODDSPAPI_KEY }}', OMP_NUM_THREADS: '2' }
@@ -19,11 +20,10 @@ jobs:
       - run: |
           curl -sfL --retry 4 -o /tmp/games.csv https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv
           mkdir -p /tmp/v && touch /tmp/v/props.jsonl
+          [ '${{ inputs.fresh }}' = 'true' ] && exit 0
           if git ls-remote --exit-code --heads origin odds-vault-free >/dev/null; then
             git fetch -q --depth 1 origin odds-vault-free && git show FETCH_HEAD:props.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:ODDSPAPI_KEY | tar xz -C /tmp/v
           fi
-      - if: ${{ inputs.games == '0' }}
-        run: python -u research/oddspapi_diag.py
       - run: python -u research/oddspapi_pull.py /tmp/games.csv /tmp/v/props.jsonl ${{ inputs.games }}
       - name: Save encrypted
         if: always()
