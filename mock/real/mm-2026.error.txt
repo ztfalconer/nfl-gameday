@@ -1,1 +1,0 @@
-Error: 400 basketball/mens-college-basketball/scoreboard?groups=100&limit=200&dates=20260315-20260408
