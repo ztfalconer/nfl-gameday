@@ -1,0 +1,11 @@
+name: Bowl logos (one time)
+on: { push: { branches: [bowl-logos] } }
+permissions: { contents: write }
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          node tools/probe/b.js; cd out && git init -q -b bowl-files && git config user.name x && git config user.email actions@users.noreply.github.com && git add -A && git commit -qm "bowl logos" && git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" bowl-files
