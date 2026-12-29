@@ -22,6 +22,8 @@ jobs:
           if git ls-remote --exit-code --heads origin odds-vault-free >/dev/null; then
             git fetch -q --depth 1 origin odds-vault-free && git show FETCH_HEAD:props.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:ODDSPAPI_KEY | tar xz -C /tmp/v
           fi
+      - if: ${{ inputs.games == '0' }}
+        run: python -u research/oddspapi_diag.py
       - run: python -u research/oddspapi_pull.py /tmp/games.csv /tmp/v/props.jsonl ${{ inputs.games }}
       - name: Save encrypted
         if: always()
