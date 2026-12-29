@@ -37,5 +37,7 @@ with sync_playwright() as p:
     print('game page:',pg.inner_text('#title'));assert 'IOWA' in pg.inner_text('#feat').upper();pg.screenshot(path=out/'cfp-game.png')
     pg.keyboard.press('Escape');pg.wait_for_url('**/cfp.html**');pg.wait_for_selector('.g.foc');assert spot()=='0-3',spot()
     pg.keyboard.press('Escape');pg.wait_for_url('**tournaments=1');pg.keyboard.press('Escape');pg.wait_for_url('**/start.html');pg.wait_for_timeout(200);assert 'Tournaments' in pg.inner_text('.t.foc')
-    pg.context.close();b.close()
+    pg.context.close()
+    pg=page(now26);pg.goto((A/'cfp.html').as_uri()+'?year=2026');pg.wait_for_selector('.g');pg.add_style_tag(content='body{font-family:"Liberation Sans",Arial!important}');pg.wait_for_timeout(300)   # PC fonts run wider than the TV's
+    bad=pg.evaluate("[...document.querySelectorAll('.r b,.up span,.n')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent)");assert not bad,bad;pg.context.close();b.close()
 print('page errors:',errs or 'none');assert not errs;print('ok')

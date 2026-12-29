@@ -131,7 +131,9 @@ const rk=t=>rank(t)?`<i>${rank(t)}</i>`:'';
 const isFav=ev=>comp(ev).competitors.some(t=>FAVS.includes(t.id));
 const isTop=ev=>comp(ev).competitors.some(t=>rank(t));
 const rec=t=>(t.records||[]).find(r=>r.type==='total')?.summary||'';
-const logo=t=>t.team?.logo||`https://a.espncdn.com/i/teamlogos/ncaa/500/${t.id}.png`;
+// dark-background versions, so black logos show up; falls back to the normal one if a team has none
+const logo=t=>(t.team?.logo||`https://a.espncdn.com/i/teamlogos/ncaa/500/${t.id}.png`).replace('/ncaa/500/','/ncaa/500-dark/');
+addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.src.includes('/500-dark/'))i.src=i.src.replace('/500-dark/','/500/')},true);
 const short=t=>t.team?.shortDisplayName||t.team?.abbreviation;
 const gTime=ev=>{const d=new Date(ev.date),today=d.toDateString()===new Date().toDateString();return (today?'Today ':d.toLocaleDateString('en-US',{weekday:'short'})+' ')+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
 const net=ev=>comp(ev).broadcasts?.[0]?.names?.[0]||comp(ev).broadcast||'';
