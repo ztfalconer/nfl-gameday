@@ -79,6 +79,7 @@ function upcoming(){
   return evs.filter(e=>e.status.type.state==='pre'&&e.competitions[0].competitors.some(c=>rk(c)||FAV.includes(c.id))).sort((x,y)=>new Date(x.date)-new Date(y.date)).map(e=>e.id);
 }
 let view=0, last=null;
+let ahead=false;   // the NFL page still shows the finished week, so it can't open these games yet
 let po=null, season=null, seasonAt=0, sAt=0, S={};
 const poGame=k=>{const x=po?.G[k];return x&&x.state==='pre'&&x.teams.every(Boolean)?x:null};
 const poTrack=x=>`index.html?po=${POY}&week=${PO.WEEK[x.r]}&game=${encodeURIComponent(x.id)}`;
@@ -87,7 +88,7 @@ async function loadWeek(){
   const my=++seq;let want=id;
   try{
     if(!season||Date.now()-seasonAt>9e5)try{season=await get('https://raw.githubusercontent.com/ztfalconer/nfl-gameday/data/data.json?t='+Math.floor(Date.now()/9e5));seasonAt=Date.now()}catch(e){}
-    let board=await get(API+'/scoreboard');const nx=P.nextWeek(board);if(nx)board=await get(API+'/scoreboard'+nx);
+    let board=await get(API+'/scoreboard');const nx=P.nextWeek(board);ahead=!!nx;if(nx)board=await get(API+'/scoreboard'+nx);
     if(!want){want=id=(board.events||[]).filter(e=>e.status.type.state==='pre').sort((x,y)=>new Date(x.date)-new Date(y.date))[0]?.id||null;if(!want){$('body').innerHTML='<div class="none">No upcoming NFL games</div>';return}}
     const [s,f]=await Promise.all([get(API+'/summary?event='+encodeURIComponent(want)).catch(()=>null),getFile()]);
     if(my!==seq)return;
@@ -224,7 +225,7 @@ function draw(ev,px){
   $('body').innerHTML=`<div class="match"><div class="tm"><div><b><i>${a.seed??''}</i>${esc(a.name)}</b><small>${esc(a.rec)}</small></div>${logo(a.id)}</div>
     <div class="mid">${ev?`<b>${dt(ev.date,{weekday:'long',month:'short',day:'numeric'})}</b><b>${g.timeSet?dt(ev.date,{hour:'numeric',minute:'2-digit'})+' ET':'Time TBD'}</b>`:`<b>${esc((info[px.r==='c'?px.k:px.r==='sb'?'sbd':px.r]||'').replace(/ · .*/,''))}</b><b>${px.r==='sb'?'':'at '+esc(h.name)}</b>`}<span>${[g.net,g.venue].filter(Boolean).map(esc).join(' · ')}</span></div>
     <div class="tm h"><div><b><i>${h.seed??''}</i>${esc(h.name)}</b><small>${esc(h.rec)}</small></div>${logo(h.id)}</div></div>
-    ${view>0?propsHTML(a,h,ev):`<div class="cols"><section class="p"><h2>${dk||fd||!est?'Betting lines':'Estimated lines'}</h2>${lines}${ev?'<div class="note go" id="toprops">▼ Player props</div>':''}${NFL&&ev?'<div class="note" id="bets" style="cursor:pointer;color:#ffc93c;font-weight:700">OK: suggested bets for this game ›</div>':''}</section><section class="p">${cmp}</section><div class="stack"><section class="p">${likely}</section><section class="p"><h2>Leaders</h2>${leaders||'<div class="note">Season leaders aren’t posted yet.</div>'}</section></div></div>`}`;
+    ${view>0?propsHTML(a,h,ev):`<div class="cols"><section class="p"><h2>${dk||fd||!est?'Betting lines':'Estimated lines'}</h2>${lines}${ev?'<div class="note go" id="toprops">▼ Player props</div>':''}${NFL&&ev&&!ahead?'<div class="note" id="bets" style="cursor:pointer;color:#ffc93c;font-weight:700">OK: suggested bets for this game ›</div>':''}</section><section class="p">${cmp}</section><div class="stack"><section class="p">${likely}</section><section class="p"><h2>Leaders</h2>${leaders||'<div class="note">Season leaders aren’t posted yet.</div>'}</section></div></div>`}`;
 }
 window.handleBack=()=>{if(view>0&&last){view=0;draw(...last);return true}location.href=HOME;return true};
 window.toggleSeason=()=>{location.href='start.html'};
@@ -232,7 +233,7 @@ addEventListener('keydown',e=>{
   if(e.key==='Escape'||e.key==='Backspace'){handleBack();e.preventDefault();return}
   if((e.key==='ArrowDown'||e.key==='ArrowUp')&&last?.[0]){view=Math.max(0,Math.min(file?.props?.[last[0].id]?.list?.length?PAGES.length:1,view+(e.key==='ArrowDown'?1:-1)));draw(...last);e.preventDefault();return}
   const d={ArrowLeft:-1,ArrowRight:1}[e.key];
-  if(WEEK&&(e.key==='Enter'||e.key===' ')){location.href='index.html?game='+encodeURIComponent(id);e.preventDefault();return}
+  if(WEEK&&(e.key==='Enter'||e.key===' ')){if(ahead)return;location.href='index.html?game='+encodeURIComponent(id);e.preventDefault();return}
   if(NFL&&!WEEK){const x=poGame(box), i=next.indexOf(box);if((e.key==='Enter'||e.key===' ')&&x?.id){location.href=poTrack(x);e.preventDefault()}
     if(d&&next.length>1&&i>=0){box=next[(i+d+next.length)%next.length];try{sessionStorage.setItem('po-spot',JSON.stringify({year:POY,foc:box}))}catch(e){}Q.set('box',box);history.replaceState(null,'','?'+Q);load();e.preventDefault()}
     return}
