@@ -1,0 +1,99 @@
+23585 balanced quotes; matched to a forecast: 19327; games 192 (weeks {4: np.int64(16), 5: np.int64(15), 6: np.int64(14), 7: np.int64(14), 8: np.int64(14), 9: np.int64(15), 10: np.int64(14), 11: np.int64(13), 12: np.int64(16), 13: np.int64(14), 14: np.int64(15), 15: np.int64(16), 16: np.int64(16)}); median book margin 6.4%
+
+== price 20 hours before kickoff
+ALL       n  4842 games 192 over 0.486 | Brier market 0.2474 prod 0.2572 v3 0.2508 | prod-mkt +0.0098 [+0.0063,+0.0134] | v3-mkt +0.0034 [+0.0002,+0.0065] | v3-prod -0.0064 [-0.0094,-0.0036] | miss line 15.24 prod 16.17 v3 15.67
+pass_yds  n   281 games 177 over 0.537 | Brier market 0.2499 prod 0.2715 v3 0.2566 | prod-mkt +0.0216 [+0.0100,+0.0330] | v3-mkt +0.0067 [-0.0016,+0.0159] | v3-prod -0.0149 [-0.0266,-0.0016] | miss line 55.54 prod 60.58 v3 56.82
+rec       n  1928 games 192 over 0.477 | Brier market 0.2432 prod 0.2530 v3 0.2439 | prod-mkt +0.0098 [+0.0044,+0.0152] | v3-mkt +0.0007 [-0.0038,+0.0053] | v3-prod -0.0091 [-0.0134,-0.0049] | miss line 1.56 prod 1.57 v3 1.52
+rec_yds   n  1931 games 192 over 0.500 | Brier market 0.2502 prod 0.2559 v3 0.2524 | prod-mkt +0.0057 [+0.0017,+0.0099] | v3-mkt +0.0022 [-0.0017,+0.0062] | v3-prod -0.0035 [-0.0076,+0.0002] | miss line 20.90 prod 21.82 v3 21.29
+rush_yds  n   702 games 192 over 0.453 | Brier market 0.2501 prod 0.2668 v3 0.2628 | prod-mkt +0.0167 [+0.0074,+0.0264] | v3-mkt +0.0127 [+0.0033,+0.0223] | v3-prod -0.0040 [-0.0092,+0.0011] | miss line 21.09 prod 22.92 v3 22.61
+
+== closing price
+ALL       n  5142 games 192 over 0.482 | Brier market 0.2471 prod 0.2585 v3 0.2523 | prod-mkt +0.0114 [+0.0079,+0.0150] | v3-mkt +0.0051 [+0.0019,+0.0083] | v3-prod -0.0063 [-0.0091,-0.0035] | miss line 14.82 prod 15.84 v3 15.34
+pass_yds  n   282 games 177 over 0.539 | Brier market 0.2500 prod 0.2738 v3 0.2589 | prod-mkt +0.0238 [+0.0121,+0.0355] | v3-mkt +0.0090 [+0.0002,+0.0184] | v3-prod -0.0148 [-0.0268,-0.0013] | miss line 55.34 prod 60.80 v3 57.09
+rec       n  2062 games 192 over 0.473 | Brier market 0.2426 prod 0.2537 v3 0.2445 | prod-mkt +0.0111 [+0.0061,+0.0161] | v3-mkt +0.0019 [-0.0025,+0.0065] | v3-prod -0.0091 [-0.0134,-0.0050] | miss line 1.53 prod 1.55 v3 1.50
+rec_yds   n  2068 games 192 over 0.494 | Brier market 0.2503 prod 0.2576 v3 0.2545 | prod-mkt +0.0073 [+0.0033,+0.0114] | v3-mkt +0.0042 [+0.0002,+0.0082] | v3-prod -0.0031 [-0.0072,+0.0004] | miss line 20.45 prod 21.50 v3 20.94
+rush_yds  n   730 games 192 over 0.452 | Brier market 0.2500 prod 0.2691 v3 0.2652 | prod-mkt +0.0191 [+0.0091,+0.0291] | v3-mkt +0.0152 [+0.0051,+0.0250] | v3-prod -0.0039 [-0.0094,+0.0010] | miss line 20.75 prod 22.81 v3 22.41
+
+== does the model add anything to the market? (logistic: result ~ market + weight x model disagreement; 0 = nothing, 1 = model fully right)
+ALL       prod  weight +0.09 [-0.05, +0.22]
+ALL       v3    weight +0.31 [+0.12, +0.49]
+pass_yds  prod  weight -0.42 [-1.03, +0.15]
+pass_yds  v3    weight -0.18 [-1.09, +0.45]
+rec       prod  weight +0.15 [-0.00, +0.33]
+rec       v3    weight +0.49 [+0.26, +0.71]
+rec_yds   prod  weight +0.19 [+0.00, +0.40]
+rec_yds   v3    weight +0.42 [+0.19, +0.69]
+rush_yds  prod  weight -0.16 [-0.43, +0.08]
+rush_yds  v3    weight -0.18 [-0.50, +0.15]
+prod: blend chosen on weeks to 9 = 0.30; weeks 10-16 log loss: market 0.6864, chosen 0.6894, 15% 0.6873, 35% 0.6903, model alone 0.7194
+v3: blend chosen on weeks to 9 = 0.60; weeks 10-16 log loss: market 0.6864, chosen 0.6910, 15% 0.6862, 35% 0.6873, model alone 0.7035
+
+== betting at the recorded price 20 hours out, flat stakes, best of the two books
+production, 35% blend, any +EV   bets  2064 games 192 win 51.8% ROI -0.1% [-5.3, +4.9] | expected if market right -5.7% | max drawdown 79 units
+production alone, EV>5%          bets  2959 games 192 win 51.2% ROI -1.9% [-6.0, +2.4] | expected if market right -5.8% | max drawdown 130 units
+V3, 15% blend, any +EV           bets   238 games 122 win 54.2% ROI +7.4% [-5.1, +19.9] | expected if market right -5.6% | max drawdown 9 units
+V3, 35% blend, any +EV           bets  2026 games 192 win 53.0% ROI +2.7% [-2.0, +7.5] | expected if market right -5.7% | max drawdown 61 units
+V3 alone, EV>5%                  bets  2920 games 192 win 53.0% ROI +1.9% [-2.1, +6.0] | expected if market right -5.8% | max drawdown 67 units
+V3 alone, EV>15%                 bets  1408 games 192 win 53.3% ROI +3.6% [-2.4, +9.6] | expected if market right -5.8% | max drawdown 35 units
+blind: every over -7.5% -10.8% -4.2% | every under -3.8% -7.0% -0.5%
+
+== by category and cut (exploratory; q = corrected for all rows shown)
+     model           cut          group  bets  games    ROI%  if_market_right%     p     q
+V3, 35% bl  games played        (-1, 5]   628    122   7.956            -5.664 0.000 0.009
+V3, 35% bl      category            rec   792    190   6.202            -5.937 0.001 0.027
+V3, 35% bl category+side      rec under   580    184   6.118            -5.938 0.003 0.050
+V3, 35% bl category+side   rec_yds over   175    102  14.873            -5.525 0.004 0.050
+production category+side      rec under   497    175   6.899            -5.917 0.006 0.050
+V3, 35% bl      category        rec_yds   804    190   3.814            -5.474 0.007 0.050
+V3, 35% bl      position             WR   857    183   5.608            -5.724 0.007 0.050
+V3, 35% bl          side          under  1512    192   1.764            -5.644 0.008 0.050
+production  games played        (-1, 5]   623    126   5.537            -5.673 0.010 0.059
+production      category            rec   896    190   3.644            -5.922 0.011 0.059
+production      position             TE   364    146   9.493            -5.765 0.016 0.076
+V3, 35% bl    game total        (0, 42]   688     64   4.919            -5.647 0.017 0.076
+V3, 35% bl      model EV    (0.0, 0.02]   769    188   2.387            -5.644 0.022 0.085
+production      model EV    (0.0, 0.02]   672    188   3.443            -5.674 0.022 0.085
+production    game total       (42, 47]   739     65   3.944            -5.676 0.028 0.099
+V3, 35% bl  games played        (5, 10]   954    142   2.797            -5.654 0.032 0.106
+production          side          under  1115    188   1.571            -5.663 0.036 0.109
+V3, 35% bl          side           over   514    155   5.453            -5.701 0.037 0.109
+V3, 35% bl    game total       (42, 47]   699     65   2.303            -5.658 0.048 0.133
+V3, 35% bl      model EV    (0.05, 0.1]   408    155   4.704            -5.677 0.077 0.205
+V3, 35% bl category+side       rec over   212    117   6.434            -5.936 0.088 0.215
+V3, 35% bl      position             TE   374    149   4.510            -5.737 0.093 0.215
+V3, 35% bl category+side  rec_yds under   629    185   0.738            -5.460 0.099 0.215
+production      category        rec_yds   754    185   0.034            -5.506 0.101 0.215
+V3, 35% bl      model EV     (0.1, 9.0]   115     69  10.030            -5.724 0.102 0.215
+production  games played        (5, 10]   958    135   0.408            -5.681 0.106 0.215
+production category+side  rec_yds under   332    143   2.508            -5.473 0.112 0.215
+V3, 35% bl      position             QB   183    121   5.422            -5.496 0.113 0.215
+V3, 35% bl      model EV   (0.02, 0.05]   734    189   0.765            -5.654 0.122 0.224
+V3, 35% bl    game total       (47, 70]   639     63   0.745            -5.673 0.151 0.267
+production    game total        (0, 42]   726     64   0.776            -5.675 0.158 0.270
+production category+side pass_yds under    88     71 -18.380            -5.447 0.170 0.281
+production      category       pass_yds   111     91 -16.563            -5.445 0.186 0.299
+production      model EV    (0.05, 0.1]   496    170   0.082            -5.695 0.203 0.317
+production      position             WR   956    183  -1.369            -5.713 0.280 0.424
+production category+side       rec over   399    155  -0.412            -5.929 0.322 0.475
+V3, 35% bl category+side  rush_yds over    73     60 -16.953            -5.541 0.360 0.515
+production          side           over   949    180  -2.141            -5.700 0.388 0.541
+production      position             RB   575    178  -2.134            -5.638 0.411 0.559
+V3, 35% bl category+side rush_yds under   273    158  -0.865            -5.472 0.437 0.566
+production category+side   rec_yds over   422    158  -1.913            -5.532 0.438 0.566
+production      model EV   (0.02, 0.05]   644    185  -2.781            -5.646 0.501 0.625
+V3, 35% bl      category       pass_yds    84     74 -12.325            -5.513 0.507 0.625
+production  games played       (10, 20]   483     67  -8.533            -5.687 0.575 0.693
+V3, 35% bl      position             RB   612    183  -3.293            -5.569 0.608 0.717
+production      model EV     (0.1, 9.0]   252    127  -3.349            -5.755 0.712 0.820
+production category+side  rush_yds over   105     77  -7.996            -5.566 0.802 0.891
+production      position             QB   169    110  -7.104            -5.451 0.817 0.891
+V3, 35% bl      category       rush_yds   346    177  -4.260            -5.486 0.824 0.891
+V3, 35% bl  games played       (10, 20]   444     66  -4.943            -5.661 0.883 0.908
+production category+side rush_yds under   198    128  -4.508            -5.440 0.888 0.908
+production    game total       (47, 70]   599     63  -6.275            -5.691 0.891 0.908
+production      category       rush_yds   303    162  -5.717            -5.484 0.968 0.968
+
+== price movement, same book and line, 20h to close
+line unchanged 64% of 9170
+prod  market moved toward its side: +0.09 pts [+0.02, +0.15]; when the line moved it went its way 52% [50, 55]
+v3    market moved toward its side: +0.19 pts [+0.13, +0.25]; when the line moved it went its way 54% [52, 56]

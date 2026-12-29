@@ -1,0 +1,91 @@
+665589 quotes, 554198 usable, 208 games, weeks 3-16
+             games  lines  margin
+bk                               
+bet365-nj      205   6433     8.6
+betmgm         205   2233     7.0
+betrivers      208   2791     7.0
+caesars        208   6083     6.7
+circasports    189   1733     4.8
+draftkings     206   5612     5.7
+espnbet        208   5565     6.8
+fanatics       205   3485     7.0
+fanduel        208   5861     6.4
+kalshi         207  11191     1.0
+novig.us       208  23007     6.0
+pinnacle       208   5206     5.7
+
+== A. whose probability is most accurate? same lines, 20 hours out, 25-75% chance
+bet365-nj    n  3614 Brier 0.2468 | consensus of others minus this book -0.0004 [-0.0010, +0.0002]
+betmgm       n  1075 Brier 0.2464 | consensus of others minus this book -0.0003 [-0.0011, +0.0005]
+betrivers    n  1141 Brier 0.2499 | consensus of others minus this book -0.0000 [-0.0007, +0.0007]
+caesars      n  4732 Brier 0.2472 | consensus of others minus this book -0.0001 [-0.0004, +0.0002]
+circasports  n  1247 Brier 0.2499 | consensus of others minus this book -0.0003 [-0.0006, +0.0000]
+draftkings   n  3953 Brier 0.2467 | consensus of others minus this book -0.0001 [-0.0005, +0.0002]
+espnbet      n  3773 Brier 0.2466 | consensus of others minus this book +0.0000 [-0.0004, +0.0004]
+fanatics     n  1598 Brier 0.2473 | consensus of others minus this book -0.0010 [-0.0018, -0.0003]
+fanduel      n  4998 Brier 0.2472 | consensus of others minus this book -0.0002 [-0.0005, +0.0001]
+kalshi       n  3140 Brier 0.2459 | consensus of others minus this book +0.0001 [-0.0003, +0.0006]
+novig.us     n  5434 Brier 0.2474 | consensus of others minus this book +0.0002 [-0.0002, +0.0006]
+pinnacle     n  4628 Brier 0.2472 | consensus of others minus this book -0.0000 [-0.0004, +0.0003]
+
+== B. rule 1: DraftKings/FanDuel out of line with at least 3 other books, same line
+20h, expected value > 0%                             bets   172 games 117 odds 2.10 expected +1.3% ROI   -9.8% [-26.0, +7.2] | value at close +0.8% [+0.1, +1.4] on 158
+20h, expected value > 2% <-- main rule               bets    28 games  26 odds 2.13 expected +3.7% ROI   -1.8% [-42.2, +37.4] | value at close +2.4% [+0.5, +4.2] on 26
+20h, expected value > 4%                             bets 9
+3h, expected value > 0%                              bets   195 games 119 odds 2.08 expected +1.3% ROI   -3.5% [-17.8, +10.9] | value at close +0.5% [-0.3, +1.2] on 190
+3h, expected value > 2%                              bets    35 games  25 odds 2.25 expected +3.9% ROI  +12.8% [-24.1, +45.9] | value at close +2.3% [-1.2, +5.4] on 33
+3h, expected value > 4%                              bets 8
+close, expected value > 0%                           bets   233 games 138 odds 2.04 expected +1.5% ROI   +1.5% [-10.6, +13.8] | value at close +0.4% [+0.2, +0.7] on 233
+close, expected value > 2%                           bets    61 games  53 odds 2.15 expected +3.8% ROI  +13.8% [-13.6, +40.2] | value at close +2.4% [+1.8, +3.1] on 61
+close, expected value > 4%                           bets    15 games  15 odds 2.13 expected +7.1% ROI  +19.7% [-32.8, +67.1] 
+  main rule, weeks 3-9                               bets    19 games  17 odds 2.06 expected +4.0% ROI  +14.7% [-37.3, +59.2] | value at close +3.3% [+0.9, +5.5] on 17
+  main rule, weeks 10-16                             bets 9
+  main rule, DraftKings                              bets    20 games  20 odds 2.19 expected +3.4% ROI  -19.9% [-60.7, +26.0] | value at close +0.7% [-1.2, +2.5] on 19
+  main rule, FanDuel                                 bets 8
+  main rule, overs                                   bets 6
+  main rule, unders                                  bets    22 games  22 odds 2.13 expected +3.7% ROI  -12.8% [-53.6, +29.0] | value at close +2.0% [+0.2, +4.1] on 20
+  main rule, odds below +150                         bets    23 games  21 odds 2.01 expected +3.6% ROI  +19.6% [-23.1, +59.3] | value at close +2.4% [+0.1, +4.7] on 21
+  main rule, rush_yds                                bets 2
+  main rule, rec_yds                                 bets 4
+  main rule, rec                                     bets    22 games  21 odds 2.20 expected +3.7% ROI   -9.3% [-53.4, +32.5] | value at close +2.8% [+0.6, +5.0] on 21
+  main rule, pass_yds                                bets 0
+  fair price from pinnacle alone, > 2%               bets   196 games 127 odds 2.07 expected +3.4% ROI   -4.0% [-19.2, +10.3] | value at close -0.7% [-1.5, +0.1] on 173
+  fair price from novig.us alone, > 2%               bets   305 games 145 odds 1.98 expected +4.6% ROI   -8.7% [-21.1, +3.7] | value at close -0.7% [-1.4, -0.0] on 179
+  fair price from kalshi alone, > 2%                 bets   103 games  81 odds 2.06 expected +3.4% ROI   +0.2% [-18.0, +21.2] | value at close +1.8% [+0.7, +2.9] on 98
+
+== C. rule 2: does V3 add to the consensus? one line per player, 20 hours out
+5706 player lines, Brier: consensus 0.2475 V3 0.2543 V3 without late info 0.2556
+v3   weights on all weeks {'rec': np.float64(0.27), 'rec_yds': np.float64(0.17), 'rush_yds': np.float64(-0.02), 'pass_yds': np.float64(-0.01)} | weeks 8+ n 3839: log loss change vs consensus +0.0015 [-0.0010, +0.0043]
+v3s  weights on all weeks {'rec': np.float64(0.26), 'rec_yds': np.float64(0.18), 'rush_yds': np.float64(-0.06), 'pass_yds': np.float64(-0.22)} | weeks 8+ n 3839: log loss change vs consensus +0.0012 [-0.0013, +0.0039]
+
+== D. bets from the combined probability, weeks 8+ (weights from earlier weeks only)
+consensus + v3, > 0%                                 bets  1310 games 133 odds 1.97 expected +4.6% ROI   -2.1% [-8.5, +4.2] | value at close -3.3% [-3.7, -3.0] on 1184
+consensus + v3, > 2%                                 bets   855 games 132 odds 1.99 expected +6.6% ROI   -1.7% [-9.2, +5.4] | value at close -2.9% [-3.3, -2.5] on 777
+consensus + v3, > 4%                                 bets   539 games 129 odds 2.00 expected +8.8% ROI   +0.2% [-9.0, +9.1] | value at close -2.7% [-3.2, -2.2] on 489
+consensus + v3s, > 0%                                bets  1349 games 133 odds 1.96 expected +4.6% ROI   -0.7% [-7.4, +5.5] | value at close -3.4% [-3.7, -3.0] on 1204
+consensus + v3s, > 2%                                bets   880 games 132 odds 1.98 expected +6.6% ROI   +1.7% [-5.4, +8.8] | value at close -2.9% [-3.3, -2.4] on 790
+consensus + v3s, > 4%                                bets   562 games 131 odds 2.00 expected +8.6% ROI   +1.4% [-7.9, +10.1] | value at close -2.6% [-3.1, -2.1] on 504
+rule 1 where V3 (no late info) agrees                bets    15 games  15 odds 2.14 expected +3.9% ROI   -6.4% [-57.0, +45.3] 
+rule 1 where V3 disagrees                            bets 13
+
+== E. price shopping: expected return of a blind bet against the consensus, 20 hours out
+one book {'bet365-nj': '-7.3%', 'betmgm': '-6.5%', 'betrivers': '-6.6%', 'caesars': '-6.3%', 'draftkings': '-5.5%', 'espnbet': '-6.1%', 'fanatics': '-6.9%', 'fanduel': '-6.2%'}
+best of DraftKings and FanDuel -5.0%
+best of all 8 -3.8%, share of sides at or above fair 6%
+
+== F. touchdowns
+two-sided books {'kalshi': 3587, 'draftkings': 1083, 'circasports': 974}
+fair price from two-sided books: n 3610 mean 0.212 scored 0.214
+Brier two-sided 0.1464 V3 0.1487 difference +0.0023 [+0.0009, +0.0038]
+TD yes, 20h, > 0%                                    bets   482 games 184 odds 12.38 expected +13.2% ROI  +27.1% [-8.8, +68.1] | value at close +7.2% [+2.3, +12.8] on 482
+TD yes, 20h, > 2%                                    bets   341 games 161 odds 13.54 expected +18.3% ROI  +50.9% [+5.9, +105.9] | value at close +11.2% [+4.4, +19.9] on 341
+TD yes, 20h, > 4%                                    bets   195 games 119 odds 15.90 expected +29.5% ROI  +69.3% [-1.8, +158.1] | value at close +19.1% [+7.0, +33.7] on 195
+TD yes, 20h, > 10%                                   bets    96 games  72 odds 19.26 expected +52.7% ROI +104.2% [-16.1, +260.2] | value at close +40.3% [+17.2, +67.6] on 96
+TD yes, close, > 0%                                  bets   712 games 193 odds 12.98 expected +11.4% ROI  +32.9% [+0.8, +67.3] | value at close +11.4% [+8.0, +15.3] on 712
+TD yes, close, > 2%                                  bets   557 games 186 odds 14.18 expected +14.3% ROI  +40.9% [+5.9, +85.7] | value at close +14.3% [+10.2, +19.4] on 557
+TD yes, close, > 4%                                  bets   303 games 150 odds 16.63 expected +23.4% ROI  +62.7% [+4.0, +125.1] | value at close +23.4% [+16.2, +32.5] on 303
+TD yes, close, > 10%                                 bets   167 games 104 odds 20.07 expected +36.7% ROI  +61.7% [-20.5, +170.5] | value at close +36.7% [+23.4, +52.1] on 167
+every TD yes, decimal odds 1-2, best of two          bets   303 games 172 odds 1.71 expected +0.0% ROI   -7.0% [-16.7, +2.6] 
+every TD yes, decimal odds 2-3, best of two          bets   492 games 200 odds 2.55 expected +0.0% ROI   -1.2% [-12.8, +10.4] 
+every TD yes, decimal odds 3-6, best of two          bets  1318 games 208 odds 4.53 expected +0.0% ROI   -9.8% [-19.7, -0.2] 
+every TD yes, decimal odds 6-200, best of two        bets  2220 games 208 odds 16.71 expected +0.0% ROI  -12.1% [-27.2, +2.6] 
