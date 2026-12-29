@@ -1,15 +1,15 @@
 """Free 2026 prop-price history (OddsPapi) for the V3 market test. For each finished game keeps, per player, statistic and book, the balanced
 over/under line at two moments: 20 hours before kickoff (when production usually bets) and 15 minutes before kickoff (close; every line shows as suspended at 5 minutes).
 History calls do not use the monthly quota; fixture and market lists do (about 20 of 250). Usage: python oddspapi_pull.py <games.csv> <out.jsonl> [max games]"""
-import sys, os, json, time, csv, datetime as dt, urllib.request, urllib.parse, urllib.error
+import sys, os, json, time, csv, threading, datetime as dt, urllib.request, urllib.parse, urllib.error
 from zoneinfo import ZoneInfo
 from props_pull import NAME
-K = os.environ.get('ODDSPAPI_KEY', '').strip(); UTC = dt.timezone.utc; last = [0.]
+K = os.environ.get('ODDSPAPI_KEY', '').strip(); UTC = dt.timezone.utc; last = [0.]; LK = threading.Lock()
 STAT = {'Rush Yards': 'rush_yds', 'Receiving Yards': 'rec_yds', 'Receptions': 'rec', 'Pass Yards': 'pass_yds'}
 rows = lambda x: x if isinstance(x, list) else next((v for v in (x or {}).values() if isinstance(v, list)), [])
 def get(path, **q):
     for i in range(6):
-        time.sleep(max(0, 3.6 - (time.time() - last[0]))); last[0] = time.time()
+        with LK: time.sleep(max(0, 3.6 - (time.time() - last[0]))); last[0] = time.time()
         try:
             r = urllib.request.Request(f'https://api.oddspapi.io/v4/{path}?' + urllib.parse.urlencode({**q, 'apiKey': K}), headers={'User-Agent': 'nfl-gameday-research', 'Accept': 'application/json'})
             with urllib.request.urlopen(r, timeout=180) as h: return json.load(h)
