@@ -51,6 +51,7 @@ jobs:
           mkdir -p site/app && cp -r app/src/main/assets/. site/app/
           # portrait-phone layer: website only, not in the APK
           cp web/phone.css web/phone-icon.png site/app/ && sed "s/__WEBV__/${GITHUB_SHA::7}/" web/phone.js >> site/app/web.js
+          sed -Ei "s/(<script src=\"[a-z-]+\.js)(\?v=[0-9a-f]+)?\"/\1?v=${GITHUB_SHA::7}\"/g" site/app/*.html   # new release, new script addresses: a browser never mixes old and new files
           printf '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=app/start.html"><title>Falcons Nest Sportsbook</title><body style="background:#05070c;color:#e9eef6;font:20px sans-serif"><p><a style="color:#ffc93c" href="app/start.html">Open Falcons Nest Sportsbook</a> &middot; <a style="color:#8794a8" href="fn.apk">Fire TV app (build ${{ github.run_number }})</a></p>' > site/index.html
           cd site && git init -q -b site
           git config user.name "nfl-gameday build" && git config user.email "actions@users.noreply.github.com"
