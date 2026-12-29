@@ -1,0 +1,18 @@
+const test=require('node:test'),assert=require('node:assert/strict'),S=require('../tools/lib/sharp.js');
+const r=(sportsbook,market_type,selection_type,line,odds_american,x={})=>({sportsbook,market_type,selection_type,line,odds_american,is_main_line:true,is_active:true,...x}),alt={is_main_line:false},pl=n=>({player_name:n});
+test('SharpAPI: main spread and total, alternates and first-half prices ignored, home and away can be flipped',()=>{
+  const R=[r('fanduel','point_spread','home',-3.5,-110),r('fanduel','point_spread','away',3.5,-110),r('fanduel','point_spread','home',-7,150,alt),r('fanduel','point_spread','away',7,-150,alt),r('fanduel','total_points','over',47.5,-105),r('fanduel','total_points','under',47.5,-115),r('fanduel','moneyline','home',null,-180),r('fanduel','moneyline','away',null,155),r('betmgm','moneyline','away',null,155),r('draftkings','moneyline','home',null,-170,{market_segment:'1st_half'})];
+  const x=S.lines(R,'football_nfl',false);assert.deepEqual(Object.keys(x),['fanduel']);assert.deepEqual(x.fanduel.sp,{a:[3.5,-110],h:[-3.5,-110]});assert.deepEqual(x.fanduel.tot,{o:[47.5,-105],u:[47.5,-115]});assert.deepEqual(x.fanduel.ml,{a:155,h:-180});
+  assert.deepEqual(S.lines(R,'football_nfl',true).fanduel.ml,{a:-180,h:155})});
+test('SharpAPI props: two-sided main, 2+ scorers, a near milestone kept and a lone long shot dropped',()=>{const N=pl('Kingston Flemings');
+  const p=S.props([r('draftkings','player_assists','over',5.5,-134,N),r('draftkings','player_assists','under',5.5,102,N),r('draftkings','player_assists','over',8.5,353,{...N,...alt}),r('fanduel','player_assists','over',11.5,1800,{...N,...alt}),
+    r('draftkings','player_points','over',12.5,-110,pl('Coen Carr')),r('draftkings','player_points','over',19.5,600,{...pl('Coen Carr'),...alt})],'basketball_ncaab');
+  const a=p.find(x=>x.m==='ast');assert.deepEqual(a.dk,[5.5,-134,102]);assert.equal(a.fd,undefined);const b=p.find(x=>x.m==='pts');assert.deepEqual(b.dk,[12.5,-110,null]);assert.equal(b.dkn,13);
+  const h=S.props([r('fanduel','anytime_goal_scorer','other',null,145,pl('Alex DeBrincat')),r('fanduel','player_goals','over',1.5,950,{...pl('Alex DeBrincat'),...alt}),r('fanduel','player_goals','over',.5,145,pl('Alex DeBrincat'))],'hockey_nhl');
+  assert.deepEqual(h.find(x=>x.m==='gl').fd,[null,145,null]);assert.deepEqual(h.find(x=>x.m==='gl2').fd,[null,950,null])});
+test('SharpAPI games are matched by name and start time',()=>{const t='2026-12-30T02:00:00Z',E=[{id:'ncaaf_houstoncougars_oregonducks_2026-12-29_b3',home_team:'Oregon',away_team:'Houston',start_time:t},{id:'ncaab_bethunecookmanwildca_cincinnatibearcats_2026-12-29_b2',home_team:'Cincinnati Bearcats',away_team:'Bethune-Cookman Wildcats',start_time:t}];
+  assert.deepEqual(S.find(E,{an:'Houston Cougars',hn:'Oregon Ducks'},t,true),{id:E[0].id,flip:false});assert.deepEqual(S.find(E,{an:'Oregon Ducks',hn:'Houston Cougars'},t,true),{id:E[0].id,flip:true});
+  assert.equal(S.find(E,{an:'Bethune-Cookman Wildcats',hn:'Cincinnati Bearcats'},t,true).id,E[1].id);assert.equal(S.find(E,{an:'Oregon State Beavers',hn:'Houston Christian Huskies'},t,true),null);assert.equal(S.find(E,{an:'Houston Cougars',hn:'Oregon Ducks'},'2026-12-31T02:00Z',true),null);
+  assert.deepEqual(S.find([{id:'x',home_team:'MTL Canadiens',away_team:'CBJ Blue Jackets',start_time:t}],{an:'Columbus Blue Jackets',hn:'Montreal Canadiens'},t,false),{id:'x',flip:false})});
+test('filling holes never replaces a price that is already there',()=>{const o=S.fill([{p:'A B',m:'pts',dk:[10.5,-110,-110]}],[{p:'A B',m:'pts',dk:[11.5,1,1],fd:[10.5,-105,-115]},{p:'C D',m:'pts',fd:[3.5,1,1]}]);
+  assert.deepEqual(o[0].dk,[10.5,-110,-110]);assert.deepEqual(o[0].fd,[10.5,-105,-115]);assert.equal(o.length,2)});

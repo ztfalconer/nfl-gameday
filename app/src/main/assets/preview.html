@@ -107,9 +107,9 @@ const livePx={};
 async function fresher(id){
   if(!file)file={};if(!id)return;
   if(window.LIVE_URL&&!document.hidden){const at=livePx[id]?.asked||0;
-    if(Date.now()-at>45000)try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),6000),r=await fetch(`${LIVE_URL}/live?sport=${Q.get('sport')}&event=${encodeURIComponent(id)}`,{signal:ctl.signal});clearTimeout(t);const j=r.ok?await r.json():null;livePx[id]={...(j?.at?j:livePx[id]),asked:Date.now()}}catch(e){livePx[id]={...livePx[id],asked:Date.now()}}}
+    if(Date.now()-at>45000)try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),10000),r=await fetch(`${LIVE_URL}/live?sport=${Q.get('sport')}&event=${encodeURIComponent(id)}`,{signal:ctl.signal});clearTimeout(t);const j=r.ok?await r.json():null;livePx[id]={...(j?.at?j:livePx[id]),asked:Date.now()}}catch(e){livePx[id]={...livePx[id],asked:Date.now()}}}
   const x=livePx[id];if(!x?.at||new Date(x.at)<=new Date(file.at?.[id]||0))return;
-  file.at={...file.at,[id]:x.at};if(x.lines&&Object.keys(x.lines).length)file.games={...file.games,[id]:x.lines};if(x.props?.length)file.props={...file.props,[id]:{at:x.at,list:x.props}};
+  file.sharp={...file.sharp,[id]:x.delayed?1:0};file.at={...file.at,[id]:x.at};if(x.lines&&Object.keys(x.lines).length)file.games={...file.games,[id]:x.lines};if(x.props?.length)file.props={...file.props,[id]:{at:x.at,list:x.props}};
 }
 async function loadNFL(){
   if(WEEK)return loadWeek();
@@ -167,7 +167,7 @@ function propsHTML(a,h,ev){
     return `<section class="p"><table class="pt"><tr>${head(t,`<th>${DK}</th><th>${FD}</th><th>Avg</th><th>Last 3</th><th>Hit</th>`)}</tr>${
       PG[1].filter(m=>G[m].length).map(m=>`<tr class="gp"><td colspan="6">${MARK[m]}</td></tr>`+G[m].slice(0,ICE&&m!=='sog'?(PG[1].length===2?9:3):ICE?12:PG[1].length===2?9:6).map(x=>`<tr><td>${esc(x.p)}</td><td>${cell(x.dk,x.dkn)}</td><td>${cell(x.fd,x.fdn)}</td><td>${f1(x.avg)}</td><td>${f1(x.l3)}</td><td>${x.hit} of ${x.g}</td></tr>`).join('')).join('')||'<tr><td>None posted yet</td></tr>'}</table></section>`};
   const A_=tbl(a),H_=tbl(h),big=Math.max(...[A_,H_].map(t=>t.split('<tr').length))<=16?' big':'';
-  const mile=pr.list.some(x=>x.dkn), when=`Prices as of ${dt(pr.at,{weekday:'short',hour:'numeric',minute:'2-digit'})} ET.`;
+  const mile=pr.list.some(x=>x.dkn), when=`Prices as of ${dt(pr.at,{weekday:'short',hour:'numeric',minute:'2-digit'})} ET.${file?.sharp?.[ev?.id]?' Data provided by SharpAPI.':''}`;
   return `${tabs}<div class="props${big}">${A_}${H_}</div><div class="pfoot">${EVT(PG)?(ICE?'Scored = games with a goal this season.':'Scored = games with a rushing or receiving touchdown this season.')+' Green = the better price.':`Small numbers are over / under prices.${mile?' “100+” means 100 or more, no under offered.':''} Hit = games over the line this season.`} ${when} ▲▼ change page</div>`;
 }
 function draw(ev,px){
@@ -197,7 +197,7 @@ function draw(ev,px){
   const pr=NFL?project(a,h,px.r==='sb'||px.neutral):null, est=pr&&{sp:-Math.round(pr.margin*2)/2||0,tot:Math.round(pr.total*2)/2,ml:p=>{const o=p>=.5?-100*p/(1-p):100*(1-p)/p;return Math.round(o/5)*5}};
   const lines=dk||fd?`<table class="odds"><tr><th></th><th><img src="logos/dk.png" alt="DraftKings"></th><th><img src="logos/fd.png" alt="FanDuel"></th></tr>
     ${R(a.abbr,SPR,'sp',b=>b.sp.a)}${R(h.abbr,SPR,'sp',b=>b.sp.h)}${R(a.abbr,'to win','ml',b=>[null,b.ml.a],1)}${R(h.abbr,'to win','ml',b=>[null,b.ml.h])}${R('Over','total','o',b=>b.tot.o,1)}${R('Under','total','u',b=>b.tot.u)}</table>
-    <div class="note">${fd?'<span class="gr">Green</span> = the better bet of the two. ':''}${open&&open.sp.h[0]!=null?`Opened <b>${fav(open.sp.h[0])}</b>${open.tot.o[0]!=null?`, total <b>${open.tot.o[0]}</b>`:''}.`:''}<br>${fresh?'Lines as of '+dt(fgAt,{weekday:'short',hour:'numeric',minute:'2-digit'})+' ET.':'Lines from ESPN, updated live.'}${split(B)}</div>`:est?`<table class="odds"><tr><th></th><th style="font-size:24px;color:#a5b0c2">Our estimate</th></tr>
+    <div class="note">${fd?'<span class="gr">Green</span> = the better bet of the two. ':''}${open&&open.sp.h[0]!=null?`Opened <b>${fav(open.sp.h[0])}</b>${open.tot.o[0]!=null?`, total <b>${open.tot.o[0]}</b>`:''}.`:''}<br>${fresh?'Lines as of '+dt(fgAt,{weekday:'short',hour:'numeric',minute:'2-digit'})+' ET.'+(file.sharp?.[ev.id]?' Data provided by SharpAPI.':''):'Lines from ESPN, updated live.'}${split(B)}</div>`:est?`<table class="odds"><tr><th></th><th style="font-size:24px;color:#a5b0c2">Our estimate</th></tr>
     ${[[a.abbr,'spread',P.pt(-est.sp)],[h.abbr,'spread',P.pt(est.sp)],[a.abbr,'to win',P.fmt(est.ml(1-pr.pHome)),1],[h.abbr,'to win',P.fmt(est.ml(pr.pHome))],['Total','over/under',est.tot,1]].map(([n,c,v,k])=>`<tr${k?' class="k"':''}><td>${esc(n)}<span class="cat">${c}</span></td><td>${v}</td></tr>`).join('')}</table>
     <div class="note">${ev?'<b>Sportsbooks haven’t posted this game yet.</b>':'<b>Sportsbooks don’t post lines until a matchup is official.</b>'} These are estimates from your NFL model, not prices you can bet. DraftKings and FanDuel show here once they’re out.</div>`:'<div class="note">No lines posted yet.</div>';
   function split(B){const s=B.filter(Boolean).map(b=>b.sp.h[0]);return s.length===2&&s[0]*s[1]<0?' <b>The two books favor different teams.</b>':''}

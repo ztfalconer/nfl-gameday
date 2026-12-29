@@ -4,8 +4,11 @@ permissions: { contents: read }
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
-      - env: { SHARPAPI_KEY: '${{ secrets.SHARPAPI_KEY }}', PROPLINE_KEY: '${{ secrets.PROPLINE_KEY }}' }
-        run: node tools/probe/sharp.js
+      - run: |
+          mkdir -p out; Y=$(date -u -d '-6 months' +%Y)
+          git fetch -q --depth=1 origin ledger && git show FETCH_HEAD:odds/odds-$Y.jsonl > nfl-odds.jsonl
+      - env: { SHARPAPI_KEY: '${{ secrets.SHARPAPI_KEY }}', PROPLINE_KEY: 'off', NFL_ODDS: nfl-odds.jsonl, SH_MAX: '330' }
+        run: node tools/college-preview.js out; node -e "for(const k of ['cfb','nfl','cbb','nba','nhl'])try{const d=JSON.parse(require('fs').readFileSync('out/'+k+'.json'));console.log('RESULT',k,'games',Object.keys(d.at).length,'props',Object.values(d.props).map(p=>p.list.length).join(' '))}catch(e){console.log('RESULT',k,e.message)}"

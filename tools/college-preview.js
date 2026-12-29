@@ -1,9 +1,9 @@
 /* Data for the college preview pages: DraftKings + FanDuel lines (The Odds API, 3 credits per sport per run) and records against the spread (ESPN, free).
    node tools/college-preview.js OUTDIR   env: ODDS_API_KEY. Separate from the NFL model and its data.
    Football: playoff games, priced only within 48 hours of one. Basketball: Top 25, Spartans and Sun Devils games, priced once a day, see lib/credit-plan.js.
-   PropLine (free) prices both; The Odds API is the backup.
+   PropLine (free) prices everything; SharpAPI (free) fills in when it runs low, then The Odds API for the college lines.
    Credits: the NFL model's prices come first, so basketball stops at the floor in lib/credit-plan.js and the playoff at 40. */
-const fs=require('fs'),path=require('path'),P=require('../app/src/main/assets/preview-core.js'),CFP=require('../app/src/main/assets/cfp-core.js'),Core=require('../app/src/main/assets/core.js'),OH=require('./lib/odds-history.js'),PL=require('./lib/propline.js');
+const fs=require('fs'),path=require('path'),P=require('../app/src/main/assets/preview-core.js'),CFP=require('../app/src/main/assets/cfp-core.js'),Core=require('../app/src/main/assets/core.js'),OH=require('./lib/odds-history.js'),PL=require('./lib/propline.js'),SH=require('./lib/sharp.js');
 const OUT=process.argv[2],KEY=process.env.ODDS_API_KEY,ES='https://site.api.espn.com/apis/site/v2/sports/',OA='https://api.the-odds-api.com/v4/sports';
 const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status+' '+u.replace(/apiKey=[^&]+/,'apiKey=***'));return r}, J=async u=>(await get(u)).json();
 const pool=async(L,n,f)=>{let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<L.length)await f(L[i++])}))};
@@ -11,6 +11,12 @@ const etDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
 const who=c=>{const a=c.find(q=>q.homeAway==='away'),h=c.find(q=>q.homeAway==='home');return {a:a.id,h:h.id,an:a.team.displayName,hn:h.team.displayName}};
 const teams=e=>e.competitions[0].competitors, pre=e=>e.status.type.state==='pre';
 const pl=(process.env.PROPLINE_KEY||'').trim()?PL.client(process.env.PROPLINE_KEY.trim()):null;
+const sh=(process.env.SHARPAPI_KEY||'').trim()?SH.client(process.env.SHARPAPI_KEY.trim()):null,shLists={};
+/* one game from SharpAPI, when PropLine is out of requests, down, or missing the game: {lines, props} or null. SH_MAX keeps a run inside its time limit */
+const SH_MAX=+process.env.SH_MAX||110;
+async function backup(plSport,e,I){if(!sh||sh.used()>SH_MAX)return null;
+  try{const list=shLists[plSport]=shLists[plSport]||await sh.events(plSport),x=SH.find(list,I,e.date,/ncaa/.test(plSport));if(!x){console.log('SharpAPI: not listed',e.name);return null}
+    const rows=await sh.odds(plSport,x.id),b=SH.lines(rows,plSport,x.flip);console.log('SharpAPI',e.name,rows.length,'prices');return Object.keys(b).length?{lines:b,props:SH.props(rows,plSport)}:null}catch(err){console.log('SharpAPI',e.name,err.message);return null}}
 let credits=null;
 const bbFloor=require('./lib/credit-plan.js')(etDay(Date.now()),new Date().toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'short'}),+new Date().toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',hourCycle:'h23'}));
 
@@ -20,7 +26,7 @@ const RESERVE=350, stale=(e,at)=>{const left=new Date(e.date)-Date.now();return 
 async function sport({key,espn,odds,events,floor,due,props,plSport,plDue,hoops}){
   const file=path.join(OUT,key+'.json'),old=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):{}, E=ES+espn;
   if(!events.length)return console.log(key,'no upcoming games');
-  const d={at:old.at||{},games:old.games||{},props:old.props||{},logs:old.logs||{},ats:old.ats||{},seen:old.seen||{},oddsAt:old.oddsAt,checked:new Date().toISOString()};
+  const d={at:old.at||{},games:old.games||{},props:old.props||{},logs:old.logs||{},ats:old.ats||{},seen:old.seen||{},oddsAt:old.oddsAt,sharp:old.sharp||{},checked:new Date().toISOString()};
   // against the spread: each finished game is read once and remembered
   const ids=[...new Map(events.flatMap(teams).map(t=>[t.id,t.team.abbreviation])).entries()];
   await pool(ids,4,async([id,abbr])=>{const L=d.seen[id]=d.seen[id]||{};
@@ -36,13 +42,16 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue,hoops})
   console.log(key,Object.values(d.ats).map(r=>`${r.abbr} ${P.rec(r.w,r.l,r.p)} (${r.n} of ${r.played})`).join(', '));
   // PropLine first (free); The Odds API only fills in when it fails
   let done=0;const ask=pl&&plDue?events.filter(e=>stale(e,d.at[e.id])):[];
-  if(ask.length)try{const list=await pl.events(plSport),miss=[];
-    for(const e of ask){if(pl.left()!=null&&pl.left()<RESERVE){console.log(key,'stopping: keeping',RESERVE,'requests for the live service');break}const c=teams(e),I=who(c),x=PL.find(list,I,e.date);if(!x){miss.push(e.name);continue}
-      try{const o=await pl.odds(plSport,x.id,props),b=PL.lines(o,I),ts=new Date().toISOString();if(Object.keys(b).length){d.games[e.id]=b;d.at[e.id]=ts;done++}else miss.push(e.name+' (no lines)');
-        if(props){const L=PL.props(o);console.log('props',e.name,L.length,'player lines from PropLine');if(L.length)d.props[e.id]={at:ts,list:L}}}catch(err){miss.push(e.name+' ('+err.message+')')}}
-    if(done)d.oddsAt=new Date().toISOString();console.log(key,'PropLine priced',done,'of',ask.length,'| requests left today',pl.left(),miss.length?'| missing: '+miss.join('; '):'');
-  }catch(err){console.log(key,err.message)}
-  for(const k of Object.keys(d.games))if(!events.some(e=>e.id===k)){delete d.games[k];delete d.at[k]}
+  if(ask.length){let list=null;const miss=[];try{list=await pl.events(plSport)}catch(err){console.log(key,err.message)}
+    for(const e of ask){const c=teams(e),I=who(c),low=pl.left()!=null&&pl.left()<RESERVE,x=list&&!low?PL.find(list,I,e.date):null;let b=null,L=[],from='PropLine';
+      if(x)try{const o=await pl.odds(plSport,x.id,props);b=PL.lines(o,I);if(props)L=PL.props(o)}catch(err){miss.push(e.name+' ('+err.message+')')}
+      if(!b||!Object.keys(b).length){const s=await backup(plSport,e,I);if(s){b=s.lines;L=props?s.props:[];from='SharpAPI'}}
+      else if(new Date(e.date)-Date.now()<12*36e5&&SH.holes(b,L,props)){const s=await backup(plSport,e,I);if(s){b={...s.lines,...b};if(props)L=SH.fill(L,s.props);from='PropLine + SharpAPI'}}   // one book missing on game day
+      const ts=new Date().toISOString();if(b&&Object.keys(b).length){d.games[e.id]=b;d.at[e.id]=ts;done++;if(/Sharp/.test(from))d.sharp[e.id]=1;else delete d.sharp[e.id]}else miss.push(e.name+(low?' (saving requests)':x?' (no lines)':''));
+      if(L.length){console.log('props',e.name,L.length,'player lines from',from);d.props[e.id]={at:ts,list:L}}}
+    if(done)d.oddsAt=new Date().toISOString();console.log(key,'priced',done,'of',ask.length,'| PropLine requests left today',pl.left(),'| SharpAPI used this run',sh?.used()??'off',miss.length?'| missing: '+miss.join('; '):'');
+  }
+  for(const k of Object.keys(d.games))if(!events.some(e=>e.id===k)){delete d.games[k];delete d.at[k];delete d.sharp[k]}
   if(done||pl&&(!plDue||!ask.length))console.log(key,'| Odds API credits left',credits);
   else if(KEY&&due(old)&&credits>=floor){
     const r=await get(`${OA}/${odds}/odds?apiKey=${KEY}&regions=us&markets=h2h,spreads,totals&oddsFormat=american&bookmakers=draftkings,fanduel`), list=await r.json();
@@ -78,13 +87,14 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue,hoops})
     // this week and the playoffs: fresher lines and more prop types from PropLine (display only, the model keeps its own source)
     if(pl)try{let old={};try{old=JSON.parse(fs.readFileSync(path.join(OUT,'nfl.json')))}catch(e){}
       const y=new Date(Date.now()-180*864e5).getUTCFullYear(),F=`${ES}football/nfl/scoreboard`,now=await J(F).catch(()=>({})),nx=P.nextWeek(now),all=(await Promise.all([F,...(nx?[F+nx]:[]),...[1,2,3,5].map(w=>`${F}?seasontype=3&week=${w}&dates=${y}`)].map(u=>J(u).catch(()=>({}))))).flatMap(j=>j.events||[]);
-      const ev=[...new Map(all.map(e=>[e.id,e])).values()].filter(e=>pre(e)&&teams(e).every(t=>+t.id>0));d.at={};
-      for(const e of ev){const t=old.at?.[e.id];if(t){d.at[e.id]=t;if(old.games?.[e.id])d.games[e.id]=old.games[e.id];if(old.props?.[e.id])d.props[e.id]=old.props[e.id]}}
-      const ask=ev.filter(e=>stale(e,d.at[e.id])),list=ask.length?await pl.events('football_nfl'):[];let n=0;
-      for(const e of ask){if(pl.left()<RESERVE){console.log('nfl stopping at the reserve');break}
-        const c=teams(e),I=who(c),x=PL.find(list,I,e.date);if(!x){console.log('nfl not at PropLine',e.name);continue}
-        try{const o=await pl.odds('football_nfl',x.id,true),b=PL.lines(o,I),L=PL.props(o),ts=new Date().toISOString();if(Object.keys(b).length){d.games[e.id]=b;d.at[e.id]=ts;d.oddsAt=ts;n++}if(L.length)d.props[e.id]={at:ts,list:L}}catch(err){console.log('nfl',e.name,err.message)}}
-      console.log('nfl PropLine priced',n,'of',ask.length,'due,',ev.length,'upcoming | requests left today',pl.left())
+      const ev=[...new Map(all.map(e=>[e.id,e])).values()].filter(e=>pre(e)&&teams(e).every(t=>+t.id>0));d.at={};d.sharp={};
+      for(const e of ev){const t=old.at?.[e.id];if(t){d.at[e.id]=t;if(old.sharp?.[e.id])d.sharp[e.id]=1;if(old.games?.[e.id])d.games[e.id]=old.games[e.id];if(old.props?.[e.id])d.props[e.id]=old.props[e.id]}}
+      const ask=ev.filter(e=>stale(e,d.at[e.id]));let n=0,list=null;if(ask.length)try{list=await pl.events('football_nfl')}catch(err){console.log('nfl',err.message)}
+      for(const e of ask){const c=teams(e),I=who(c),x=list&&!(pl.left()<RESERVE)?PL.find(list,I,e.date):null;let b=null,L=[];
+        if(x)try{const o=await pl.odds('football_nfl',x.id,true);b=PL.lines(o,I);L=PL.props(o)}catch(err){console.log('nfl',e.name,err.message)}
+        if(!b||!Object.keys(b).length){const s=await backup('football_nfl',e,I);if(s){b=s.lines;L=s.props;d.sharp[e.id]=1}}else delete d.sharp[e.id];
+        const ts=new Date().toISOString();if(b&&Object.keys(b).length){d.games[e.id]=b;d.at[e.id]=ts;d.oddsAt=ts;n++}if(L.length)d.props[e.id]={at:ts,list:L}}
+      console.log('nfl priced',n,'of',ask.length,'due,',ev.length,'upcoming | PropLine requests left today',pl.left())
     }catch(err){console.log('nfl',err.message)}
     fs.writeFileSync(path.join(OUT,'nfl.json'),JSON.stringify(d));console.log('nfl games with lines',Object.keys(d.games).length,'as of',d.oddsAt)}
   // basketball: today's Top 25 (every tournament game in March) plus my teams
