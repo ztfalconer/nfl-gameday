@@ -27,6 +27,7 @@ with sync_playwright() as p:
     pg.route('**/*',route);pg.on('pageerror',lambda e:errs.append(str(e)))
     for n,u in [('home','start.html'),('tour','start.html?tournaments=1'),('preview','preview.html?sport=cfb&cfp=2026&event=401874299')]:
         pg.goto(B+u);pg.wait_for_timeout(900);pg.screenshot(path=out/f'ph-{n}.png',full_page=True);print(n,pg.evaluate(OV))
+    pg.locator('#toprops').tap();pg.wait_for_selector('.pt');pg.wait_for_timeout(300);pg.screenshot(path=out/'ph-props.png',full_page=True);print('props',pg.evaluate(OV));pg.locator('#tolines').tap();pg.wait_for_selector('.odds')
     pg.goto(B+'cfb.html');pg.wait_for_selector('.ch');pg.wait_for_timeout(500)
     k=pg.evaluate("games.findIndex(e=>state(e)==='pre'&&comp(e).competitors.every(t=>+t.id>0))");pg.locator('#strip .ch').nth(k).tap();pg.wait_for_timeout(700);print('upcoming game opens:',pg.url.split('/')[-1])
     b.close()

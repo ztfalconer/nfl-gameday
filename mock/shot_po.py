@@ -15,7 +15,7 @@ svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="5
 OVER="""()=>{const t=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()},L=[...document.querySelectorAll('.g,.up,.dn,.top,.next,.win,.conf,.bye,.hunt')].map(e=>[e,/^(up|dn|conf)/.test(e.className)?t(e):e.getBoundingClientRect()]).filter(x=>x[1].width),o=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const[a,A]=L[i],[b,B]=L[j];if(a.contains(b)||b.contains(a))continue;if(A.left<B.right-2&&B.left<A.right-2&&A.top<B.bottom-2&&B.top<A.bottom-2)o.push([a.className+':'+a.textContent.trim().slice(0,24),b.className+':'+b.textContent.trim().slice(0,24)])}
  document.querySelectorAll('.r b,.up span,.hunt div').forEach(e=>{if(e.scrollWidth>e.clientWidth+1&&e.clientWidth)o.push('cut '+e.textContent)});return o}"""
 bk=lambda s,p1,p2,ma,mh,t:{'sp':{'a':[s,p1],'h':[-s,p2]},'ml':{'a':ma,'h':mh},'tot':{'o':[t,-110],'u':[t,-110]}}
-nflodds={'games':{dv[0]['id']:{'draftkings':bk(1.5,-110,-110,105,-125,46.5),'fanduel':bk(1.5,-105,-115,108,-126,46.5)}},'oddsAt':'2026-01-17T15:00:00Z'}   # made-up prices
+nflodds={'games':{dv[0]['id']:{'draftkings':bk(1.5,-110,-110,105,-125,46.5),'fanduel':bk(1.5,-105,-115,108,-126,46.5)}},'oddsAt':'2026-01-17T15:00:00Z','props':{dv[0]['id']:{'at':'2026-01-17T15:00:00Z','list':rd('nfl-props')}}}   # made-up lines; props are saved regular-season prices
 OF="()=>[...document.querySelectorAll('.p,.stack,.match,.tm')].filter(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1).map(e=>[e.className,e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight,e.textContent.trim().slice(0,30)])"
 errs=[]
 with sync_playwright() as p:
@@ -42,6 +42,7 @@ with sync_playwright() as p:
     pg=page('divisional');pg.goto((A/'start.html').as_uri()+'?tournaments=1');pg.wait_for_timeout(500);pg.locator('.t[data-k=po]').click() if False else None
     print('tile:',pg.inner_text('#po'));pg.evaluate("location.href='playoffs.html'");pg.wait_for_url('**/playoffs.html');pg.wait_for_selector('.g.foc');spot=lambda:pg.get_attribute('.g.foc','data-g')
     s0=spot();pg.keyboard.press('Enter');pg.wait_for_url('**/preview.html**');pg.wait_for_selector('.odds');pg.wait_for_timeout(400);pg.screenshot(path=out/'po-lines.png');print('upcoming',s0,'opens',pg.inner_text('#title'),pg.evaluate(OF))
+    pg.keyboard.press('ArrowDown');pg.wait_for_selector('.pt');pg.wait_for_timeout(300);pg.screenshot(path=out/'po-props.png');print('  props',pg.locator('.pt tr').count(),pg.evaluate(OF));pg.keyboard.press('ArrowUp');pg.wait_for_selector('.odds')
     pg.keyboard.press('Enter');pg.wait_for_url('**/index.html**');pg.wait_for_timeout(700);print('  OK then opens',pg.evaluate("viewList()[view]"));pg.keyboard.press('Escape')
     pg.wait_for_url('**/playoffs.html**');pg.wait_for_selector('.g.foc');assert spot()==s0,spot()
     pg.keyboard.press('ArrowLeft') if s0[0]=='a' else pg.keyboard.press('ArrowRight');k=spot();pg.keyboard.press('Enter');pg.wait_for_url('**/index.html**week=1**');pg.wait_for_timeout(900);print('finished',k,'opens',pg.evaluate("[viewList()[view],featEv()?.shortName]"));pg.screenshot(path=out/'po-final.png')
