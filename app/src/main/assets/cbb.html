@@ -187,7 +187,7 @@ async function loadMine(){ // Spartans and Sun Devils: last result and next game
 function renderHeader(){
   const n={in:0,pre:0,post:0};games.forEach(e=>n[state(e)]++);
   $('counts').innerHTML=`<span class="lv"><b>${n.in}</b>${n.in?'<i class="dot"></i>':''}Live</span><span><b>${n.post}</b>Final</span><span><b>${n.pre}</b>Upcoming</span>`;
-  $('title').textContent=MMY?'March Madness · '+(featId===Q.get('event')?Q.get('round'):'All games'):"Men's College Basketball · "+new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  $('title').textContent=MMY?'March Madness · '+(featId===Q.get('event')?Q.get('round'):'All games'):"College Basketball · "+new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 }
 if(MMY)$('clock').innerHTML='<img src="logos/mm.png" alt="March Madness" style="height:62px;display:block">';
 else setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET'},1000);
