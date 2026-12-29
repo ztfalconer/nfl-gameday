@@ -17,7 +17,7 @@ header{display:flex;align-items:center;height:64px;margin-bottom:14px}header .lo
 .r.w,.r.w i{color:#3fe08a;font-weight:800}.r.l,.r.l i{color:#ff8585;font-weight:600}.r.l b{text-decoration:line-through}.r.l img{opacity:.55}.r.e{color:#8d8672;font-weight:500;font-size:25px}
 .up{position:absolute;left:4px;right:0;bottom:calc(100% + 8px);white-space:nowrap;line-height:1.15}.up b{display:block;font-size:27px;color:#ffc93c}.up span{font-size:20px;font-weight:600;color:#fff}
 .dn{position:absolute;left:14px;top:calc(100% + 7px);font-size:22px;line-height:1;font-weight:700;color:#a49d8a;white-space:nowrap}.g.live .dn{color:#ff6b6b}
-.top{position:absolute;left:732px;top:-68px;width:400px;height:236px;object-fit:contain}.toptxt{position:absolute;left:692px;top:10px;width:480px;text-align:center;font-size:54px;line-height:1.05;font-weight:800;color:#ffc93c}
+.top{position:absolute;left:732px;top:-68px;width:400px;height:236px;object-fit:contain}
 .champ{border:2px solid #ffc93c;background:#1c1708}.champ .up{text-align:center;left:0}
 .win{position:absolute;left:742px;width:380px;height:64px;border-radius:12px;background:#ffc93c;color:#0b0d12;padding:0 22px;display:flex;align-items:center;justify-content:space-between;font-size:30px;font-weight:800}
 .next{position:absolute;left:652px;bottom:2px;width:560px}.next h3{text-align:center;font-size:26px;margin-bottom:10px}
@@ -55,7 +55,7 @@ function wires(){let d='';for(const q of [0,1]){const y=QY[q];d+=`M298 ${y+86}H3
   return `<svg width="1864" height="968" fill="none" stroke="#6b5f3c" stroke-width="2"><path d="${d}"/><path d="${d}" transform="matrix(-1 0 0 1 1864 0)"/></svg>`}
 function draw(){
   if(!m||m.phase==='empty'){$('board').innerHTML=`<div class="none">${m?'The playoff bracket isn’t out yet':'Loading the bracket…'}</div>`;return}
-  const top=YEAR===2026?`<img class="top" src="logos/cfp-final.png" alt="2027 CFP National Championship, Las Vegas">`:`<div class="toptxt">College Football Playoff</div>`;
+  const top='<img class="top" src="logos/cfp.png" alt="College Football Playoff">';
   let h=wires()+top+m.G.flat().map(box).join('');
   if(m.champion)h+=`<div class="win" style="top:670px"><span>Champion</span><span>${m.champion.seed??''} ${esc(m.champion.name)}</span></div>`;
   const n=m.next.slice(0,4);
