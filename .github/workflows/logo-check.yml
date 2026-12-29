@@ -1,0 +1,10 @@
+name: Logo check
+on: { push: { branches: [logo-check] } }
+permissions: { contents: read }
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install -q pillow && python3 tools/probe/l.py
