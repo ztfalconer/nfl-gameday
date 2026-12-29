@@ -10,13 +10,14 @@ function compare(ours,theirs){for(const b of ['dk','fd']){let n=0,line=0,price=0
   console.log('sports',(await J('/sports')).filter(s=>/football|basketball/.test(s.key)).map(s=>s.key+':'+s.active).join(' '));
   for(const s of ['football_ncaaf','football_nfl','basketball_ncaab'])try{
     const ev=(await J(`/sports/${s}/events`)).filter(e=>new Date(e.commence_time)>Date.now()).sort((a,b)=>a.commence_time<b.commence_time?-1:1);console.log('\n##',s,'upcoming',ev.length);
-    const pick=s==='basketball_ncaab'?ev.slice(0,8):s==='football_nfl'?ev.slice(0,6):ev.filter(e=>/Miami|Georgia|Notre Dame|Texas Long|Wake/.test(e.home_team+e.away_team)).slice(0,6);
+    const pick=s==='basketball_ncaab'?ev.slice(0,8):s==='football_nfl'?ev.slice(0,2):ev.filter(e=>/Miami|Georgia|Notre Dame|Texas Long|Wake/.test(e.home_team+e.away_team)).slice(0,6);
     for(const e of pick){const l=await J(`/sports/${s}/events/${e.id}/odds`);const bk=(l.bookmakers||[]).filter(main);
       console.log('\n'+e.away_team,'@',e.home_team,e.commence_time,'| books',(l.bookmakers||[]).map(b=>b.key).join(','));
-      for(const b of bk)console.log('  lines',b.key,b.last_update||'',b.markets.filter(m=>['h2h','spreads','totals'].includes(m.key)&&(!m.period||/full|game/i.test(m.period))).map(m=>m.key+' '+m.outcomes.slice(0,2).map(o=>`${o.name} ${o.point??''} ${o.price}`).join(' / ')).join(' | '));
+      for(const b of bk){if(!J.m){J.m=1;console.log('  market shape',JSON.stringify(b.markets.slice(0,5)).slice(0,1500))}}
+      for(const b of bk)console.log('  lines',b.key,b.last_update||'',b.markets.filter(m=>['h2h','spreads','totals'].includes(m.key)&&(!m.period||/full|game/i.test(m.period))).map(m=>m.key+' '+m.outcomes.slice(0,2).map(o=>`${o.name} ${o.point??''} ${o.price}`).join(' / ')).slice(0,3).join(' | '));
       if(s!=='basketball_ncaab'){const p=await J(`/sports/${s}/events/${e.id}/odds?markets=${M}&bookmakers=draftkings,fanduel`);if(!J.shown){J.shown=1;console.log('  sample',JSON.stringify(p).slice(0,700))}
         const list=P.propList(OH.propRows('x',e.commence_time,{...p,bookmakers:(p.bookmakers||[]).filter(main)},new Date().toISOString()));console.log('  props',JSON.stringify(cnt(list)));
-        if(s==='football_ncaaf'){const g=/Miami H/.test(e.home_team+e.away_team)&&cfb.props?.['401874299'];if(g){console.log('  ours',g.at,JSON.stringify(cnt(g.list)));compare(g.list,list);console.log('  our lines',cfb.oddsAt,JSON.stringify(cfb.games['401874299']))}}
+        if(s==='football_ncaaf'){const g=/Miami (H|FL)/.test(e.home_team+e.away_team)&&cfb.props?.['401874299'];if(g){console.log('  ours',g.at,JSON.stringify(cnt(g.list)));compare(g.list,list);console.log('  our lines',cfb.oddsAt,JSON.stringify(cfb.games['401874299']))}}
         else{const id=Object.keys(nfl.props).find(k=>nfl.props[k].list.filter(x=>list.some(y=>P.person(y.p)===P.person(x.p))).length>8&&led.some(r=>r.gid===k&&Math.abs(new Date(r.ko)-new Date(e.commence_time))<36e5));if(id){console.log('  ours',nfl.props[id].at);compare(nfl.props[id].list,list)}}}}
   }catch(err){console.log(s,String(err.message).replace(K||'\0','***'))}
   console.log('\nquota',JSON.stringify(J.h))})().catch(e=>{console.log('failed',String(e.message).replace(K||'\0','***'))});
