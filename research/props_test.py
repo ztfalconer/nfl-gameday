@@ -11,7 +11,7 @@ for r in json.load(gzip.open(sys.argv[2], 'rt')): F[(r[0], nn(r[3]), r[5])] = r
 q = {}; lines = 0; un = set()
 for g in map(json.loads, open(sys.argv[1])):
     for bk, snap, pid, st, ot, line, o, u, ts in g['odds']:
-        if pid not in names: continue
+        if pid not in names or not ot: continue   # markets without the overtime label are mostly a different bet (see quote_check.py)
         k = (g['game_id'], names[pid], st); lines += 1; z = q.setdefault((k, snap), {}); 
         if bk not in z or ot > z[bk][0]: z[bk] = (ot, line, o, u, ts)
 rows = []

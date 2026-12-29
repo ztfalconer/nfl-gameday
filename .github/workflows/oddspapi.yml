@@ -51,11 +51,14 @@ jobs:
           U="https://github.com/${{ github.repository }}"; git clone -q --depth 1 --branch history $U /tmp/history; git clone -q --depth 1 --branch ledger $U /tmp/ledger
           node research/prod_export.js /tmp/history /tmp/k/lines.json /tmp/k/prod.jsonl 2025 2026
           python -W ignore research/export_forecasts.py /tmp/k/feat.pkl /tmp/k/oof.pkl /tmp/k/prod.jsonl /tmp/k/f.gz
+          python -W ignore research/export_forecasts.py /tmp/k/feat.pkl /tmp/k/strict.pkl /tmp/k/prod.jsonl /tmp/k/fs.gz
           python -W ignore research/export_all.py /tmp/k/feat.pkl /tmp/k/oof.pkl /tmp/k/strict.pkl /tmp/k/prod.jsonl /tmp/k/all.gz /tmp/k/oof.pkl
       - name: Results
         run: |
           mkdir /tmp/r && cd /tmp/r && git init -q -b market
           python -W ignore $GITHUB_WORKSPACE/research/props_test.py /tmp/v/props.jsonl /tmp/k/f.gz | tee season_test.txt
+          python -W ignore $GITHUB_WORKSPACE/research/props_robust.py /tmp/v/props.jsonl /tmp/k/f.gz /tmp/k/fs.gz /tmp/ledger /tmp/games.csv | tee robust.txt
           python -W ignore $GITHUB_WORKSPACE/research/books_test.py /tmp/v/books.jsonl /tmp/k/all.gz | tee books_test.txt
+          python -W ignore $GITHUB_WORKSPACE/research/quote_check.py /tmp/v/books.jsonl /tmp/k/all.gz /tmp/v/props.jsonl /tmp/k/f.gz /tmp/ledger /tmp/games.csv | tee quote_check.txt
           git config user.name "nfl-gameday research" && git config user.email "actions@users.noreply.github.com" && git add -A && git commit -qm "market test $(date -u +%F)"
           git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" market
