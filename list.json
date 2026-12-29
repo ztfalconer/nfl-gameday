@@ -1,0 +1,269 @@
+{
+ "notes": [
+  [
+   "401874424",
+   "ECU VS SC",
+   "JLab Birmingham Bowl",
+   "in"
+  ],
+  [
+   "401874425",
+   "OKST VS CLEM",
+   "Pop-Tarts Bowl",
+   "pre"
+  ],
+  [
+   "401874426",
+   "HOU VS ORE",
+   "Valero Alamo Bowl",
+   "pre"
+  ],
+  [
+   "401874427",
+   "LOU VS AUB",
+   "TaxSlayer Gator Bowl",
+   "pre"
+  ],
+  [
+   "401874428",
+   "PSU VS UK",
+   "Liberty Mutual Music City Bowl",
+   "pre"
+  ],
+  [
+   "401874299",
+   "MIA VS UTAH",
+   "College Football Playoff Quarterfinal at the Vrbo Fiesta Bowl",
+   "pre"
+  ],
+  [
+   "401874429",
+   "FLA VS NEB",
+   "ReliaQuest Bowl",
+   "pre"
+  ],
+  [
+   "401874396",
+   "SMU VS UCLA",
+   "Old El Paso Sun Bowl",
+   "pre"
+  ],
+  [
+   "401874430",
+   "USC VS MISS",
+   "Las Vegas Bowl",
+   "pre"
+  ],
+  [
+   "401874431",
+   "BAY VS MIZ",
+   "Kinder's Texas Bowl",
+   "pre"
+  ],
+  [
+   "401874320",
+   "IOWA VS ND",
+   "College Football Playoff Quarterfinal at the Goodyear Cotton Bowl Classic",
+   "pre"
+  ],
+  [
+   "401874342",
+   "BYU VS UGA",
+   "College Football Playoff Quarterfinal at the Chick-fil-A Peach Bowl",
+   "pre"
+  ],
+  [
+   "401874321",
+   "TEX VS WAKE",
+   "College Football Playoff Quarterfinal at the Rose Bowl Game Pres. by Prudential",
+   "pre"
+  ],
+  [
+   "401874432",
+   "OU VS WIS",
+   "Ethos Citrus Bowl",
+   "pre"
+  ],
+  [
+   "401874433",
+   "MEM VS LT",
+   "SERVPRO First Responder Bowl",
+   "pre"
+  ],
+  [
+   "401923399",
+   "OHIO VS NDSU",
+   "Snoop Dogg Arizona Bowl",
+   "pre"
+  ],
+  [
+   "401874395",
+   "ISU VS LSU",
+   "AutoZone Liberty Bowl",
+   "pre"
+  ],
+  [
+   "401874300",
+   "TBD VS TBD",
+   "College Football Playoff Semifinal at the Capital One Orange Bowl",
+   "pre"
+  ],
+  [
+   "401874301",
+   "TBD VS TBD",
+   "College Football Playoff Semifinal at the Allstate Sugar Bowl",
+   "pre"
+  ],
+  [
+   "401874322",
+   "TBD VS TBD",
+   "College Football Playoff National Championship Presented by AT&T",
+   "pre"
+  ]
+ ],
+ "out": {
+  "alamo": {
+   "name": "Alamo-Bowl",
+   "games": [
+    "401874426"
+   ],
+   "light": "alamo.png",
+   "dark": "alamo-dark.png",
+   "darkPage": "/logos/view/183448582023/Alamo-Bowl-Logo/2023/Primary-Dark-Logo"
+  },
+  "arizona": {
+   "name": "Arizona-Bowl",
+   "games": [
+    "401923399"
+   ],
+   "light": "arizona.png",
+   "dark": "arizona-dark.png",
+   "darkPage": "/logos/view/593546832024/Arizona-Bowl-Logo/2024/Primary-Dark-Logo"
+  },
+  "citrus": {
+   "name": "Citrus-Bowl",
+   "games": [
+    "401874432"
+   ],
+   "light": "citrus.png",
+   "dark": "citrus-dark.png",
+   "darkPage": "/logos/view/547860202027/Citrus-Bowl-Logo/2027/Primary-Dark-Logo"
+  },
+  "cotton": {
+   "name": "Cotton-Bowl-Classic",
+   "games": [
+    "401874320"
+   ],
+   "light": "cotton.png",
+   "dark": "cotton-dark.png",
+   "darkPage": "/logos/view/184033722027/Cotton-Bowl-Classic-Logo/2027/Primary-Dark-Logo"
+  },
+  "fiesta": {
+   "name": "Fiesta-Bowl",
+   "games": [
+    "401874299"
+   ],
+   "light": "fiesta.png"
+  },
+  "first-responder": {
+   "name": "First-Responder-Bowl",
+   "games": [
+    "401874433"
+   ],
+   "light": "first-responder.png",
+   "dark": "first-responder-dark.png",
+   "darkPage": "/logos/view/664544162018/First-Responder-Bowl-Logo/2018/Primary-Dark-Logo"
+  },
+  "gator": {
+   "name": "Gator-Bowl",
+   "games": [
+    "401874427"
+   ],
+   "light": "gator.png",
+   "dark": "gator-dark.png",
+   "darkPage": "/logos/view/682647462018/Gator-Bowl-Logo/2018/Primary-Dark-Logo"
+  },
+  "liberty": {
+   "name": "Liberty-Bowl",
+   "games": [
+    "401874395"
+   ],
+   "light": "liberty.png"
+  },
+  "music-city": {
+   "name": "Music-City-Bowl",
+   "games": [
+    "401874428"
+   ],
+   "light": "music-city.png",
+   "dark": "music-city-dark.png",
+   "darkPage": "/logos/view/186265262025/Music-City-Bowl-Logo/2025/Primary-Dark-Logo"
+  },
+  "orange": {
+   "name": "Orange-Bowl",
+   "games": [
+    "401874300"
+   ],
+   "light": "orange.png"
+  },
+  "peach": {
+   "name": "Peach-Bowl",
+   "games": [
+    "401874342"
+   ],
+   "light": "peach.png",
+   "dark": "peach-dark.png",
+   "darkPage": "/logos/view/519687602018/Peach-Bowl-Logo/2018/Primary-Dark-Logo"
+  },
+  "pop-tarts": {
+   "name": "Pop-Tarts-Bowl",
+   "games": [
+    "401874425"
+   ],
+   "light": "pop-tarts.png",
+   "dark": "pop-tarts-dark.png",
+   "darkPage": "/logos/view/687663462023/Pop-Tarts-Bowl-Logo/2023/Primary-Dark-Logo"
+  },
+  "reliaquest": {
+   "name": "ReliaQuest-Bowl",
+   "games": [
+    "401874429"
+   ],
+   "light": "reliaquest.png",
+   "dark": "reliaquest-dark.png",
+   "darkPage": "/logos/view/687858052026/ReliaQuest-Bowl-Logo/2026/Primary-Dark-Logo"
+  },
+  "rose": {
+   "name": "Rose-Bowl",
+   "games": [
+    "401874321"
+   ],
+   "light": "rose.png",
+   "dark": "rose-dark.png",
+   "darkPage": "/logos/view/186974492027/Rose-Bowl-Logo/2027/Primary-Dark-Logo"
+  },
+  "sugar": {
+   "name": "Sugar-Bowl",
+   "games": [
+    "401874301"
+   ],
+   "light": "sugar.png"
+  },
+  "sun": {
+   "name": "Sun-Bowl",
+   "games": [
+    "401874396"
+   ],
+   "light": "sun.png",
+   "dark": "sun-dark.png",
+   "darkPage": "/logos/view/187294602026/Sun-Bowl-Logo/2026/Primary-Dark-Logo"
+  },
+  "texas": {
+   "name": "Texas-Bowl",
+   "games": [
+    "401874431"
+   ],
+   "light": "texas.png"
+  }
+ }
+}
