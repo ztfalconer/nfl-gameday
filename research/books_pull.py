@@ -15,7 +15,7 @@ def main(gf, out, cap):
         k = dt.datetime.strptime(g['gameday'] + ' ' + g['gametime'], '%Y-%m-%d %H:%M').replace(tzinfo=ZoneInfo('America/New_York')).astimezone(O.UTC)
         if k + dt.timedelta(hours=6) < now: G[g['game_id']] = (NAME[g['home_team']], NAME[g['away_team']], k)
     print('saved', len(have), 'to pull', len(G), flush=True)
-    if not G: return
+    if not G: return names(out)
     fx = {}; days = sorted({v[2].date() for v in G.values()}); d = days[0]
     while d <= days[-1]:
         for f in O.rows(O.get('fixtures', sportId=14, tournamentId=31, **{'from': str(d - dt.timedelta(days=1)), 'to': str(d + dt.timedelta(days=8))})):
@@ -51,9 +51,9 @@ def main(gf, out, cap):
         if len(seen) < 6: print('too few books, will retry next run', gid, len(seen)); continue
         f.write(json.dumps(dict(game_id=gid, odds=P)) + '\n'); f.flush(); n += 1
         if n % 10 == 0 or n < 3: print(n, gid, 'books', len(seen), 'quotes', len(P), flush=True)
-    f.close(); nm = {}
-    for t in ((O.get('players', sportId=14) or {}).get('participants') or {}).values():
-        for q in t.get('players', []): nm[str(q['playerId'])] = q['playerName']
+    f.close(); names(out)
+def names(out):
+    nm = O.player_names()
     if nm:
-        old = json.load(open(out + '.names')) if os.path.exists(out + '.names') else {}; ids = {str(o[2]) for x in open(out) for o in json.loads(x)['odds']}; old.update({k: nm[k] for k in ids if k in nm}); json.dump(old, open(out + '.names', 'w')); print('names', len(old), 'of', len(ids))
+        old = json.load(open(out + '.names')) if os.path.exists(out + '.names') else {}; ids = {str(o[2]) for x in open(out) for o in json.loads(x)['odds']}; old.update({k: nm[k] for k in ids if k in nm}); json.dump(old, open(out + '.names', 'w')); c = [str(o[2]) for x in open(out) for o in json.loads(x)['odds']]; print('names', len(old), 'of', len(ids), '| quotes without a name %.1f%%' % (100 * sum(i not in old for i in c) / len(c)))
 if __name__ == '__main__': main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 9999)

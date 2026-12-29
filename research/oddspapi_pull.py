@@ -20,6 +20,13 @@ def get(path, **q):
             if e.code < 500: return None
         except Exception as e: print(path, type(e).__name__)
         time.sleep(4 * (i + 1))
+def player_names():
+    nm = {}
+    for k, v in (get('participants', sportId=14) or {}).items():
+        if isinstance(v, str) and ', ' in v: nm[str(int(k) - 10 ** 12) if int(k) > 10 ** 12 else k] = v
+    for t in ((get('players', sportId=14) or {}).get('participants') or {}).values():
+        for q in t.get('players', []): nm[str(q['playerId'])] = q['playerName']
+    return nm
 def markets():
     """marketId -> (stat, line, includes overtime, {outcomeId: over|under})"""
     out = {}
@@ -74,8 +81,6 @@ def main(gf, out, cap=9999):
             f.write(json.dumps(dict(game_id=gid, fixture=fx[key], kickoff=ko.isoformat(), odds=P)) + '\n'); f.flush(); n += 1
             if n % 10 == 0 or n < 4: print(n, gid, len(P), 'balanced lines', flush=True)
     print('pulled', n, 'missing', miss)
-    ids = {str(o[2]) for x in map(json.loads, open(out)) for o in x['odds']}; nm = {}
-    for t in ((get('players', sportId=14) or {}).get('participants') or {}).values():
-        for q in t.get('players', []): nm[str(q['playerId'])] = q['playerName']
+    ids = {str(o[2]) for x in map(json.loads, open(out)) for o in x['odds']}; nm = player_names()
     json.dump({k: nm[k] for k in ids if k in nm}, open(out + '.names', 'w')); print('names', len([k for k in ids if k in nm]), 'of', len(ids))
 if __name__ == '__main__': main(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 9999)
