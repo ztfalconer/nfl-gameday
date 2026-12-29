@@ -1,5 +1,5 @@
 /* SharpAPI (sharpapi.io): free plan, DraftKings + FanDuel, player props included, 12 requests a minute, prices 60 seconds behind. Stands in for PropLine when that
-   runs low or is down, and prices the half-hour runs. Returns the same shapes as propline.js. A game takes 3-6 requests (200 prices a page). */
+   runs low or is down, and prices the half-hour runs. Returns the same shapes as propline.js. A game takes 2-6 requests, an NBA game about 10 (200 prices a page). */
 const B='https://api.sharpapi.io/api/v1',P=require('../../app/src/main/assets/preview-core.js');
 const MAIN={basketball:['point_spread','total_points'],football:['point_spread','total_points'],hockey:['puck_line','total_goals']};
 const MK={
@@ -51,5 +51,5 @@ function client(key,gap=5200){let last=0,n=0;
     if(i>=2||!gap||r.status&&r.status!==429&&r.status<500)throw new Error('SharpAPI '+r.status);await wait(15e3)}};
   const all=async(p,max)=>{const rows=[];let cur='';for(let i=0;i<max;i++){const o=await get(p+(cur?'&cursor='+encodeURIComponent(cur):''));rows.push(...(o.data||[]));cur=o.pagination?.has_more&&o.pagination.next_cursor;if(!cur)break}return rows};
   return {used:()=>n,events:s=>all(`/events?league=${LG[s][0]}&limit=200`,4).then(L=>L.map(({id,home_team,away_team,start_time})=>({id,home_team,away_team,start_time}))),
-    odds:(s,id)=>all(`/odds?event_id=${encodeURIComponent(id)}&sportsbook=draftkings,fanduel&limit=200&market=${encodeURIComponent(['moneyline',...MAIN[LG[s][1]],...Object.keys(MK[LG[s][1]])].join(','))}`,9)}}
+    odds:(s,id)=>all(`/odds?event_id=${encodeURIComponent(id)}&sportsbook=draftkings,fanduel&limit=200&market=${encodeURIComponent(['moneyline',...MAIN[LG[s][1]],...Object.keys(MK[LG[s][1]])].join(','))}`,11)}}
 module.exports={client,find,lines,props,fill,holes};

@@ -24,8 +24,8 @@ export default {async fetch(req,env,ctx){
       }catch(e){why='PropLine down'}
       if(!env.SHARPAPI_KEY)return {none:why};
       const sh=SH.client(env.SHARPAPI_KEY,0),list=await cached('sh-events/'+sp[0],1800,()=>sh.events(sp[0])),x=SH.find(list,g,g.date,/ncaa/.test(sp[0]));if(!x)return {none:why};
-      const rows=await sh.odds(sp[0],x.id),lines=SH.lines(rows,sp[0],x.flip);if(!Object.keys(lines).length)return {none:why};
-      return {at:new Date(Date.now()-6e4).toISOString(),lines,props:SH.props(rows,sp[0]),delayed:true}});   // their free prices run a minute behind
+      return cached(`sh/${sp[0]}/${id}`,sp[0]==='basketball_nba'?110:55,async()=>{const rows=await sh.odds(sp[0],x.id),lines=SH.lines(rows,sp[0],x.flip);if(!Object.keys(lines).length)return {none:why};
+      return {at:new Date(Date.now()-6e4).toISOString(),lines,props:SH.props(rows,sp[0]),delayed:true}})});   // their free prices run a minute behind
     return out(v,200,v.at?30:0);
   }catch(e){return out({error:'prices unavailable'},502)}
 }};
