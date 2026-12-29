@@ -1,0 +1,175 @@
+Season market test, 2026 weeks 4-16, DraftKings and FanDuel via OddsPapi (free plan). Aggregates only.
+29788 balanced quotes; matched to a forecast: 19439; games 192 (weeks {4: np.int64(16), 5: np.int64(15), 6: np.int64(14), 7: np.int64(14), 8: np.int64(14), 9: np.int64(15), 10: np.int64(14), 11: np.int64(13), 12: np.int64(16), 13: np.int64(14), 14: np.int64(15), 15: np.int64(16), 16: np.int64(16)}); median book margin 6.4%
+
+== price 20 hours before kickoff
+ALL       n  4870 games 192 over 0.488 | Brier market 0.2478 prod 0.2568 v3 0.2507 | prod-mkt +0.0091 [+0.0056,+0.0126] | v3-mkt +0.0030 [-0.0001,+0.0061] | v3-prod -0.0061 [-0.0090,-0.0034] | miss line 15.29 prod 16.14 v3 15.66
+pass_yds  n   282 games 177 over 0.543 | Brier market 0.2499 prod 0.2696 v3 0.2550 | prod-mkt +0.0197 [+0.0081,+0.0312] | v3-mkt +0.0051 [-0.0033,+0.0144] | v3-prod -0.0146 [-0.0264,-0.0013] | miss line 56.96 prod 60.80 v3 57.09
+rec       n  1928 games 192 over 0.477 | Brier market 0.2432 prod 0.2530 v3 0.2439 | prod-mkt +0.0098 [+0.0044,+0.0152] | v3-mkt +0.0007 [-0.0038,+0.0054] | v3-prod -0.0091 [-0.0133,-0.0049] | miss line 1.56 prod 1.57 v3 1.52
+rec_yds   n  1931 games 192 over 0.500 | Brier market 0.2502 prod 0.2561 v3 0.2526 | prod-mkt +0.0059 [+0.0019,+0.0100] | v3-mkt +0.0024 [-0.0015,+0.0064] | v3-prod -0.0035 [-0.0077,+0.0002] | miss line 20.89 prod 21.82 v3 21.28
+rush_yds  n   729 games 192 over 0.465 | Brier market 0.2526 prod 0.2639 v3 0.2621 | prod-mkt +0.0113 [+0.0025,+0.0208] | v3-mkt +0.0095 [+0.0004,+0.0189] | v3-prod -0.0018 [-0.0070,+0.0033] | miss line 20.67 prod 22.38 v3 22.13
+
+== closing price
+ALL       n  5169 games 192 over 0.486 | Brier market 0.2474 prod 0.2574 v3 0.2515 | prod-mkt +0.0100 [+0.0065,+0.0137] | v3-mkt +0.0041 [+0.0008,+0.0072] | v3-prod -0.0060 [-0.0088,-0.0032] | miss line 14.94 prod 15.81 v3 15.31
+pass_yds  n   282 games 177 over 0.560 | Brier market 0.2500 prod 0.2671 v3 0.2511 | prod-mkt +0.0171 [+0.0048,+0.0298] | v3-mkt +0.0011 [-0.0099,+0.0125] | v3-prod -0.0160 [-0.0277,-0.0029] | miss line 57.14 prod 60.80 v3 57.09
+rec       n  2062 games 192 over 0.473 | Brier market 0.2426 prod 0.2537 v3 0.2446 | prod-mkt +0.0111 [+0.0061,+0.0161] | v3-mkt +0.0020 [-0.0024,+0.0066] | v3-prod -0.0091 [-0.0133,-0.0049] | miss line 1.53 prod 1.55 v3 1.50
+rec_yds   n  2068 games 192 over 0.498 | Brier market 0.2503 prod 0.2566 v3 0.2535 | prod-mkt +0.0062 [+0.0021,+0.0105] | v3-mkt +0.0031 [-0.0009,+0.0070] | v3-prod -0.0031 [-0.0072,+0.0005] | miss line 20.51 prod 21.50 v3 20.94
+rush_yds  n   757 games 192 over 0.462 | Brier market 0.2515 prod 0.2665 v3 0.2648 | prod-mkt +0.0150 [+0.0055,+0.0251] | v3-mkt +0.0133 [+0.0031,+0.0231] | v3-prod -0.0017 [-0.0071,+0.0033] | miss line 20.51 prod 22.34 v3 21.99
+
+== does the model add anything to the market? (logistic: result ~ market + weight x model disagreement; 0 = nothing, 1 = model fully right)
+ALL       prod  weight +0.13 [+0.01, +0.26]
+ALL       v3    weight +0.35 [+0.18, +0.50]
+pass_yds  prod  weight -0.05 [-0.70, +0.30]
+pass_yds  v3    weight +0.12 [-0.65, +0.53]
+rec       prod  weight +0.15 [-0.00, +0.33]
+rec       v3    weight +0.49 [+0.26, +0.71]
+rec_yds   prod  weight +0.18 [-0.02, +0.38]
+rec_yds   v3    weight +0.41 [+0.18, +0.68]
+rush_yds  prod  weight -0.09 [-0.35, +0.13]
+rush_yds  v3    weight -0.14 [-0.43, +0.17]
+prod: blend chosen on weeks to 9 = 0.35; weeks 10-16 log loss: market 0.6878, chosen 0.6904, 15% 0.6881, 35% 0.6904, model alone 0.7181
+v3: blend chosen on weeks to 9 = 0.60; weeks 10-16 log loss: market 0.6878, chosen 0.6911, 15% 0.6872, 35% 0.6879, model alone 0.7033
+
+== betting at the recorded price 20 hours out, flat stakes, best of the two books
+production, 35% blend, any +EV   bets  2095 games 192 win 52.1% ROI +1.3% [-3.8, +6.4] | expected if market right -5.7% | max drawdown 53 units
+production alone, EV>5%          bets  2990 games 192 win 51.5% ROI -0.9% [-5.0, +3.5] | expected if market right -5.8% | max drawdown 103 units
+V3, 15% blend, any +EV           bets   264 games 128 win 56.8% ROI +18.6% [+6.2, +31.1] | expected if market right -5.6% | max drawdown 9 units
+V3, 35% blend, any +EV           bets  2051 games 192 win 53.2% ROI +3.9% [-0.9, +8.8] | expected if market right -5.7% | max drawdown 61 units
+V3 alone, EV>5%                  bets  2957 games 192 win 52.8% ROI +2.1% [-2.0, +6.1] | expected if market right -5.8% | max drawdown 64 units
+V3 alone, EV>15%                 bets  1440 games 192 win 53.5% ROI +5.2% [-1.1, +11.3] | expected if market right -5.8% | max drawdown 36 units
+blind: every over -6.8% -10.2% -3.7% | every under -4.2% -7.4% -1.0%
+
+== by category and cut (exploratory; q = corrected for all rows shown)
+     model           cut          group  bets  games    ROI%  if_market_right%     p     q
+V3, 35% bl  games played        (-1, 5]   630    122   9.167            -5.668 0.000 0.001
+V3, 35% bl      position             QB   209    128  18.758            -5.589 0.000 0.007
+V3, 35% bl      model EV     (0.1, 9.0]   133     76  29.002            -5.807 0.000 0.008
+V3, 35% bl          side           over   538    157  11.325            -5.730 0.001 0.013
+V3, 35% bl      category            rec   794    190   5.971            -5.938 0.001 0.013
+V3, 35% bl category+side   rec_yds over   179    103  15.456            -5.532 0.003 0.027
+V3, 35% bl category+side      rec under   586    184   5.427            -5.937 0.004 0.031
+production category+side      rec under   497    175   6.899            -5.917 0.006 0.038
+production  games played        (-1, 5]   626    127   6.162            -5.676 0.006 0.038
+V3, 35% bl      position             WR   851    183   5.545            -5.724 0.007 0.039
+V3, 35% bl      category        rec_yds   804    190   3.588            -5.477 0.009 0.045
+production      category            rec   896    190   3.644            -5.922 0.011 0.049
+V3, 35% bl          side          under  1513    192   1.231            -5.646 0.015 0.057
+V3, 35% bl    game total       (42, 47]   704     65   3.962            -5.662 0.016 0.057
+production    game total       (42, 47]   748     65   4.982            -5.680 0.016 0.057
+production      position             TE   366    146   8.895            -5.767 0.019 0.059
+V3, 35% bl      model EV    (0.0, 0.02]   752    188   2.773            -5.646 0.020 0.059
+production      model EV    (0.0, 0.02]   673    188   3.569            -5.674 0.021 0.059
+production category+side  rush_yds over   131     89  16.092            -5.703 0.022 0.059
+V3, 35% bl    game total        (0, 42]   702     64   4.801            -5.660 0.022 0.059
+V3, 35% bl  games played        (5, 10]   966    144   3.121            -5.665 0.024 0.062
+production          side          under  1115    188   1.571            -5.663 0.036 0.087
+V3, 35% bl      model EV    (0.05, 0.1]   422    156   5.982            -5.670 0.039 0.090
+production  games played        (5, 10]   976    136   1.771            -5.692 0.046 0.102
+production      model EV     (0.1, 9.0]   275    132   7.316            -5.798 0.052 0.107
+production      position             QB   197    125   9.757            -5.562 0.053 0.107
+V3, 35% bl    game total       (47, 70]   645     63   2.784            -5.683 0.060 0.115
+V3, 35% bl category+side       rec over   208    117   7.500            -5.941 0.063 0.115
+V3, 35% bl category+side  rush_yds over    95     73  15.976            -5.731 0.063 0.115
+production    game total        (0, 42]   737     64   2.088            -5.684 0.084 0.148
+V3, 35% bl      category       rush_yds   367    178   3.244            -5.537 0.088 0.151
+production      category       rush_yds   329    166   3.695            -5.545 0.091 0.151
+production          side           over   980    181   0.999            -5.716 0.098 0.157
+production      category        rec_yds   757    185  -0.114            -5.508 0.108 0.166
+production category+side  rec_yds under   332    143   2.508            -5.473 0.112 0.166
+V3, 35% bl      position             TE   378    151   3.880            -5.739 0.112 0.166
+V3, 35% bl category+side  rec_yds under   625    185   0.189            -5.461 0.143 0.205
+production category+side pass_yds under    88     71 -18.380            -5.447 0.170 0.237
+production      model EV    (0.05, 0.1]   501    171   0.253            -5.698 0.184 0.251
+V3, 35% bl      model EV   (0.02, 0.05]   744    188  -0.687            -5.665 0.227 0.301
+production      category       pass_yds   113     93 -14.721            -5.454 0.267 0.346
+production      position             WR   956    183  -1.369            -5.713 0.280 0.354
+production category+side       rec over   399    155  -0.412            -5.929 0.322 0.397
+production      position             RB   576    178  -1.977            -5.639 0.387 0.466
+production category+side   rec_yds over   425    159  -2.162            -5.535 0.467 0.541
+V3, 35% bl category+side rush_yds under   272    159  -1.203            -5.469 0.470 0.541
+V3, 35% bl  games played       (10, 20]   455     66  -1.835            -5.674 0.486 0.548
+production      model EV   (0.02, 0.05]   646    185  -2.803            -5.647 0.501 0.553
+V3, 35% bl      position             RB   613    185  -3.509            -5.574 0.643 0.695
+V3, 35% bl      category       pass_yds    86     75 -10.003            -5.524 0.655 0.695
+production    game total       (47, 70]   610     63  -4.156            -5.702 0.711 0.739
+production category+side rush_yds under   198    128  -4.508            -5.440 0.888 0.905
+production  games played       (10, 20]   493     67  -5.792            -5.695 0.986 0.986
+
+== price movement, same book and line, 20h to close
+line unchanged 64% of 9241
+prod  market moved toward its side: +0.09 pts [+0.02, +0.15]; when the line moved it went its way 53% [51, 55]
+v3    market moved toward its side: +0.19 pts [+0.13, +0.25]; when the line moved it went its way 54% [52, 56]
+
+STRESS TESTS
+unmatched player-games 1244 of 6417 | by week 3: 441
+V3 as built, weight 0.10, any +EV                          bets    59 games  46 ROI  +56.7% [+23.8, +88.7]
+V3 as built, weight 0.15, any +EV                          bets   264 games 128 ROI  +18.6% [+6.2, +31.1]
+V3 as built, weight 0.20, any +EV                          bets   708 games 177 ROI  +10.5% [+1.8, +18.7]
+V3 as built, weight 0.25, any +EV                          bets  1216 games 192 ROI   +4.5% [-2.0, +11.2]
+V3 as built, weight 0.35, any +EV                          bets  2051 games 192 ROI   +3.9% [-0.9, +8.8]
+V3 as built, weight 0.50, any +EV                          bets  2821 games 192 ROI   +2.4% [-1.7, +6.5]
+V3 as built, weight 1.00, any +EV                          bets  3913 games 192 ROI   +2.3% [-1.3, +5.8]
+V3 as built, weight 0.15, CLOSING price                    bets   330 games 133 ROI  +16.8% [+4.2, +29.2]
+V3 as built, weight 0.35, CLOSING price                    bets  2216 games 192 ROI   +2.3% [-2.3, +6.9]
+V3 as built, weight 0.15, weeks 4-9                        bets   106 games  55 ROI  +16.5% [-2.7, +36.2]
+V3 as built, weight 0.15, weeks 10-16                      bets   158 games  73 ROI  +20.1% [+5.5, +35.3]
+V3 as built, weight 0.15, DraftKings only                  bets   237 games 121 ROI  +10.6% [-3.0, +23.9]
+V3 as built, weight 0.15, FanDuel only                     bets   151 games  86 ROI  +21.0% [+3.7, +36.9]
+V3 as built, weight 0.15, both-book average as market      bets   437 games 163 ROI  +12.2% [+2.2, +21.8]
+V3 as built, weight 0.35, weeks 4-9                        bets   865 games  88 ROI  +10.8% [+4.2, +18.0]
+V3 as built, weight 0.35, weeks 10-16                      bets  1186 games 104 ROI   -1.2% [-7.8, +5.4]
+V3 as built, weight 0.35, DraftKings only                  bets  1895 games 188 ROI   +3.1% [-2.1, +8.0]
+V3 as built, weight 0.35, FanDuel only                     bets  1596 games 192 ROI   +2.2% [-3.1, +7.7]
+V3 as built, weight 0.35, both-book average as market      bets  2202 games 192 ROI   +3.7% [-1.0, +8.7]
+   Brier minus market [0.003, -0.0001, 0.0061]
+   weight on disagreement weeks 4-9: +0.60
+   weight on disagreement weeks 10-16: +0.19
+V3 without late information, weight 0.10, any +EV          bets    54 games  41 ROI  +47.9% [+15.3, +83.1]
+V3 without late information, weight 0.15, any +EV          bets   294 games 132 ROI  +12.2% [-0.1, +24.8]
+V3 without late information, weight 0.20, any +EV          bets   778 games 179 ROI   +8.9% [+1.0, +17.0]
+V3 without late information, weight 0.25, any +EV          bets  1340 games 190 ROI   +6.2% [-0.8, +12.2]
+V3 without late information, weight 0.35, any +EV          bets  2179 games 192 ROI   +4.2% [-0.4, +8.7]
+V3 without late information, weight 0.50, any +EV          bets  2914 games 192 ROI   +2.2% [-1.8, +6.1]
+V3 without late information, weight 1.00, any +EV          bets  3972 games 192 ROI   +1.4% [-2.3, +4.9]
+V3 without late information, weight 0.15, CLOSING price    bets   357 games 142 ROI  +13.2% [+0.9, +24.5]
+V3 without late information, weight 0.35, CLOSING price    bets  2331 games 192 ROI   +1.8% [-2.7, +6.3]
+V3 without late information, weight 0.15, weeks 4-9        bets   118 games  54 ROI  +17.7% [-1.2, +36.5]
+V3 without late information, weight 0.15, weeks 10-16      bets   176 games  78 ROI   +8.6% [-7.5, +24.0]
+V3 without late information, weight 0.15, DraftKings only  bets   266 games 127 ROI   +4.3% [-8.3, +17.6]
+V3 without late information, weight 0.15, FanDuel only     bets   168 games  93 ROI  +18.2% [+3.2, +32.7]
+V3 without late information, weight 0.15, both-book average as market bets   474 games 165 ROI   +8.7% [-1.1, +18.7]
+V3 without late information, weight 0.35, weeks 4-9        bets   925 games  88 ROI  +11.1% [+4.4, +17.7]
+V3 without late information, weight 0.35, weeks 10-16      bets  1254 games 104 ROI   -0.9% [-7.1, +5.1]
+V3 without late information, weight 0.35, DraftKings only  bets  2018 games 188 ROI   +3.0% [-1.8, +7.7]
+V3 without late information, weight 0.35, FanDuel only     bets  1713 games 192 ROI   +2.2% [-2.9, +7.5]
+V3 without late information, weight 0.35, both-book average as market bets  2317 games 192 ROI   +3.6% [-0.9, +8.2]
+   Brier minus market [0.0039, 0.0006, 0.0073]
+   weight on disagreement weeks 4-9: +0.58
+   weight on disagreement weeks 10-16: +0.16
+production, weight 0.10, any +EV                           bets   120 games  80 ROI  +23.2% [+1.6, +45.9]
+production, weight 0.15, any +EV                           bets   467 games 159 ROI   +1.4% [-8.1, +11.2]
+production, weight 0.20, any +EV                           bets   921 games 187 ROI   +3.4% [-4.2, +10.9]
+production, weight 0.25, any +EV                           bets  1346 games 189 ROI   +1.0% [-4.9, +6.8]
+production, weight 0.35, any +EV                           bets  2095 games 192 ROI   +1.3% [-3.8, +6.4]
+production, weight 0.50, any +EV                           bets  2872 games 192 ROI   -1.7% [-6.0, +2.7]
+production, weight 1.00, any +EV                           bets  3943 games 192 ROI   -2.7% [-6.3, +0.8]
+production, weight 0.15, CLOSING price                     bets   550 games 169 ROI   -0.5% [-9.3, +8.3]
+production, weight 0.35, CLOSING price                     bets  2327 games 192 ROI   -1.5% [-5.8, +3.0]
+production, weight 0.15, weeks 4-9                         bets   174 games  69 ROI   +3.3% [-12.8, +21.1]
+production, weight 0.15, weeks 10-16                       bets   293 games  90 ROI   +0.2% [-10.3, +11.8]
+production, weight 0.15, DraftKings only                   bets   423 games 152 ROI   -2.6% [-12.4, +7.4]
+production, weight 0.15, FanDuel only                      bets   313 games 135 ROI   +1.0% [-10.4, +12.8]
+production, weight 0.15, both-book average as market       bets   637 games 176 ROI   +1.4% [-7.0, +9.8]
+production, weight 0.35, weeks 4-9                         bets   869 games  88 ROI   +7.4% [-1.0, +16.2]
+production, weight 0.35, weeks 10-16                       bets  1226 games 104 ROI   -3.0% [-9.0, +2.9]
+production, weight 0.35, DraftKings only                   bets  1952 games 187 ROI   -0.3% [-5.3, +4.8]
+production, weight 0.35, FanDuel only                      bets  1698 games 192 ROI   -2.1% [-7.5, +3.1]
+production, weight 0.35, both-book average as market       bets  2254 games 192 ROI   +0.0% [-4.8, +4.7]
+   Brier minus market [0.0091, 0.0056, 0.0126]
+   weight on disagreement weeks 4-9: +0.28
+   weight on disagreement weeks 10-16: +0.04
+
+the 15% V3 bets: mean model prob on side 0.71, market 0.47, margin 6.0%, mean odds 2.07, share over 0.28, by stat {'rec': 101, 'rush_yds': 91, 'rec_yds': 68, 'pass_yds': 4}, by pos {'WR': 107, 'RB': 86, 'QB': 38, 'TE': 33}, median games this season 7
+distinct players 127 | units: total 49.2, top 5 players 24.4
+shuffled-edge ROI, 95% range: weight .15 [-14.4, 9.9], .35 [-8.3, -0.1]
+app record vs history, bet: 916 shared, same line 81%, median price gap on same line 0.000, within .05: 96%
+app record vs history, close: 952 shared, same line 53%, median price gap on same line 0.038, within .05: 64%
