@@ -42,7 +42,7 @@ tr[data-p]{cursor:pointer}.pt tr.foc td{background:#ffc93c;color:#14100a!importa
 .mk{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.mk b{cursor:pointer;font-size:20px;line-height:36px;padding:0 14px;border:1px solid #2a3550;border-radius:9px;color:#c9d2e0}.mk .on{background:#ffc93c;border-color:#ffc93c;color:#14100a}
 .lad th{height:44px;font-size:20px;font-weight:600;color:#a5b0c2}.lad th img{height:36px;border-radius:7px}.lad td{height:40px;font-size:24px;font-weight:700;text-align:center;border-top:1px solid #1d2636}.lad td:first-child{text-align:left}.lad td em{font-style:normal;font-size:19px;color:#a5b0c2;font-weight:600;margin-left:8px}.lad td.best{color:#3fe08a}.lad tr.main td{background:#1b2436}
 .avg{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:6px 0 12px}.avg b{display:block;font-size:46px;line-height:1.1}.avg span{font-size:20px;color:#a5b0c2}
-.log{position:relative;display:flex;align-items:flex-end;gap:10px;height:430px;margin-top:46px;border-bottom:2px solid #3a4865}.log div{flex:1;min-width:0;position:relative;background:#56627a;border-radius:6px 6px 0 0;text-align:center}.log div.y{background:#2fae6b}.log div b{position:absolute;left:-10px;right:-10px;top:-32px;font-size:23px}.log i{position:absolute;left:0;right:0;border-top:3px dashed #ffc93c}.log i span{position:absolute;right:0;top:-30px;font-style:normal;font-size:19px;font-weight:700;color:#ffc93c;background:#0c1119;padding:0 6px}
+.log{position:relative;display:flex;align-items:flex-end;gap:10px;height:548px;margin-top:46px;border-bottom:2px solid #3a4865}.log div{flex:1;min-width:0;position:relative;background:#56627a;border-radius:6px 6px 0 0;text-align:center}.log div.y{background:#2fae6b}.log div b{position:absolute;left:-10px;right:-10px;top:-32px;font-size:23px;z-index:2;text-shadow:0 0 5px #05070c,0 0 5px #05070c}.log i{position:absolute;left:0;right:0;border-top:3px dashed #ffc93c}.log i span{position:absolute;right:0;top:-30px;font-style:normal;font-size:19px;font-weight:700;color:#ffc93c;background:#0c1119;padding:0 6px}
 .dates{display:flex;gap:10px;margin-top:8px}.dates span{flex:1;min-width:0;text-align:center;font-size:17px;color:#a5b0c2;white-space:nowrap}
 /* phone held upright (website only): the same panels, stacked */
 html.ph,html.ph body{overflow:auto;height:auto}html.ph #stage{position:static;width:auto;height:auto;min-height:100vh;transform:none!important;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 12px 24px}
@@ -184,6 +184,7 @@ function propsHTML(a,h,ev){
   return `${tabs}<div class="props${big}">${A_}${H_}</div><div class="pfoot">${EVT(PG)?(ICE?'Scored = games with a goal this season.':'Scored = games with a rushing or receiving touchdown this season.')+' Green = the better price.':`Small numbers are over / under prices.${mile?' “100+” means 100 or more, no under offered.':''} Hit = games over the line this season.`} ${pr.list.some(x=>!x.dk||!x.fd)?'– = not posted by that book yet.':''} ${when} ▲▼ change page · OK pick a player</div>`;
 }
 /* one player: every number both books offer, how often he got there, and his recent games */
+const CHIP={pts:'Points',thr:'Threes',pra:'Pts + reb + ast',ptr:'Pts + reb',pta:'Pts + ast',rta:'Reb + ast',ptd:'Passing TDs',pr:'Pass + rush yards',rr:'Rush + rec yards',car:'Carries',att:'Attempts',int:'Interceptions'};
 const short=n=>String(n).split(' ').filter(w=>!/^(jr|sr|ii|iii|iv|v)\.?$/i.test(w)).pop();
 function whoHTML(a,h,ev,pr){
   let t=null,G=null;for(const [x,y] of [[a,h],[h,a]]){const g=P.teamProps(pr.list,logsOf(x),logsOf(y));if(Object.values(g).some(L=>L.some(q=>P.person(q.p)===P.person(who.p)))){t=x;G=g;break}}
@@ -194,7 +195,7 @@ function whoHTML(a,h,ev,pr){
   const rows=ev1?[['Anytime',x,1],['First',x.first,0],['2 or more',x.two,2]].filter(q=>q[1]).map(([n,q,k])=>`<tr><td>${n}</td>${two(q.dk?.[1],q.fd?.[1])}<td>${k?V.filter(v=>v>=k).length+' of '+V.length:'–'}</td><td>${k?V.slice(-5).filter(v=>v>=k).length+' of '+Math.min(5,V.length):'–'}</td></tr>`).join('')
     :P.ladder(x,V).map(q=>`<tr class="${q.main?'main':''}"><td>${q.n}+</td>${two(q.dk,q.fd,q.dku,q.fdu)}<td>${q.hit} of ${V.length}</td><td>${q.l5} of ${Math.min(5,V.length)}</td></tr>`).join('');
   const line=ev1?.5:x.line,R=L.slice(-15),top=Math.max(line*1.15||1,...R.map(g=>g.v),1);
-  return `<div class="who"><section class="p"><h2>${logo(t.id)}${esc(x.p)}</h2><div class="mk">${mine.map(k=>`<b data-mk="${k}"${k===m?' class="on"':''}>${MARK[k]}</b>`).join('')}</div>
+  return `<div class="who"><section class="p"><h2>${logo(t.id)}${esc(x.p)}</h2><div class="mk">${mine.map(k=>`<b data-mk="${k}"${k===m?' class="on"':''}>${CHIP[k]||MARK[k]}</b>`).join('')}</div>
     <table class="lad"><tr><th></th><th><img src="logos/dk.png" alt="DraftKings"></th><th><img src="logos/fd.png" alt="FanDuel"></th><th>Season</th><th>Last 5</th></tr>${rows}</table></section>
     <section class="p"><div class="avg"><div><b>${f1(mean(V))}</b><span>Season average</span></div><div><b>${f1(mean(V.slice(-5)))}</b><span>Last 5</span></div><div><b>${V.length?Math.max(...V):'–'}</b><span>Season high</span></div><div><b>${V.filter(v=>v>line).length} of ${V.length}</b><span>${ev1?'Games with one':'Over '+line}</span></div></div>
     <div class="log">${R.map(g=>`<div class="${g.v>line?'y':''}" style="height:${Math.max(.6,g.v/top*92)}%"><b>${g.v}</b></div>`).join('')}<i style="bottom:${line/top*92}%"><span>${ev1?'':line}</span></i></div><div class="dates">${R.map(g=>`<span>${dt(g.d,{month:'numeric',day:'numeric'})}</span>`).join('')}</div></section></div>
@@ -207,7 +208,8 @@ function injHTML(a,h){
   const T=t=>`<section class="p"><table class="pt inj"><tr><th>${logo(t.id)}${esc(t.name)}</th><th></th><th>Injury</th><th>Status</th><th>Expected back</th></tr>${injOf(t).slice(0,19).map(i=>`<tr><td>${esc(i.n)}</td><td>${esc(i.pos)}</td><td>${esc(i.part||'–')}</td><td class="${col(i.st)}">${esc(i.st)}</td><td>${i.ret&&new Date(i.ret+'T23:59Z')>Date.now()?day(i.ret):'–'}</td></tr>`).join('')||'<tr><td>Nobody listed</td></tr>'}</table></section>`;
   return `<div class="props">${T(a)}${T(h)}</div><div class="pfoot">From ESPN${file?.injAt?', checked '+dt(file.injAt,{weekday:'short',hour:'numeric',minute:'2-digit'})+' ET':''}. Expected back is ESPN’s estimate. ▲▼ change page</div>`;
 }
-const outs=t=>{if(!(NFL||PRO))return '';const L=injOf(t).filter(i=>/^Out|Doubtful|Game-time/.test(i.st)||!NFL&&/Reserve/.test(i.st));return L.length?`<small class="out">Out or doubtful: ${L.slice(0,3).map(i=>esc(short(i.n))).join(', ')}${L.length>3?' +'+(L.length-3):''}</small>`:''};
+const outs=t=>{if(!(NFL||PRO))return '';const I=injOf(t),O=I.filter(i=>/^Out|Suspen/.test(i.st)||!NFL&&/Reserve/.test(i.st)),Dq=I.filter(i=>/Doubtful|Game-time/.test(i.st)),nm=(l,L,n)=>L.length?`${l}: ${L.slice(0,n).map(i=>esc(short(i.n))).join(', ')}${L.length>n?' +'+(L.length-n):''}`:'';
+  const T=[nm('Out',O,Dq.length?2:3),nm(NFL?'Doubtful':'Game-time',Dq,O.length?1:3)].filter(Boolean).join(' · ');return T?`<small class="out">${T}</small>`:''};
 function draw(ev,px){
   last=[ev,px];
   if(!ev&&!px){$('body').innerHTML='<div class="none">Game not found</div>';return}
@@ -272,7 +274,7 @@ function draw(ev,px){
   mark();
 }
 const rowsOf=()=>[...document.querySelectorAll('.props tr[data-p]')];
-function mark(){const R=rowsOf();if(pick>=R.length)pick=R.length-1;R.forEach((r,i)=>r.classList.toggle('foc',i===pick))}
+function mark(){const R=rowsOf();if(R.length&&pick>=R.length)pick=R.length-1;R.forEach((r,i)=>r.classList.toggle('foc',i===pick))}
 function openWho(r){who={p:r.dataset.p,m:r.dataset.m,list:rowsOf().map(q=>[q.dataset.p,q.dataset.m])};draw(...last);scrollTo(0,0)}
 window.handleBack=()=>{if(who&&!who.direct){who=null;draw(...last);return true}if(pick>=0){pick=-1;mark();return true}if(view>0&&last&&!who){view=0;draw(...last);return true}location.href=HOME;return true};
 window.toggleSeason=()=>{location.href='start.html'};

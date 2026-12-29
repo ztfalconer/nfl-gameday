@@ -44,7 +44,7 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue,hoops,b
   for(const k of Object.keys(d.seen))if(!ids.some(([id])=>id===k)&&Object.keys(d.seen).length>120){delete d.seen[k];delete d.ats[k]}
   console.log(key,Object.values(d.ats).map(r=>`${r.abbr} ${P.rec(r.w,r.l,r.p)} (${r.n} of ${r.played})`).join(', '));
   // PropLine first (free); The Odds API only fills in when it fails
-  let done=0;const ask=pl&&plDue?events.filter(e=>stale(e,d.at[e.id],big?.has(e.id))):[];
+  let done=0;const ask=pl&&plDue?events.filter(e=>stale(e,old.pv>=2?d.at[e.id]:null,big?.has(e.id))):[];
   if(ask.length){let list=null;const miss=[];try{list=await pl.events(plSport)}catch(err){console.log(key,err.message)}
     for(const e of ask){const c=teams(e),I=who(c),low=pl.left()!=null&&pl.left()<RESERVE,x=list&&!low?PL.find(list,I,e.date):null;let b=null,L=[],from='PropLine';
       if(x)try{const o=await pl.odds(plSport,x.id,props);b=PL.lines(o,I);if(props)L=PL.props(o)}catch(err){miss.push(e.name+' ('+err.message+')')}
@@ -75,7 +75,7 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue,hoops,b
     }
   for(const k of Object.keys(d.props))if(!events.some(e=>e.id===k))delete d.props[k];
   for(const k of Object.keys(d.logs))if(!ids.some(([id])=>id===k))delete d.logs[k];
-  d.ev=evs(events);if(big)for(const k of big)if(d.ev[k])d.ev[k].big=1;if(!/college/.test(espn))await hurt(d,E,events);
+  d.pv=2;d.ev=evs(events);if(big)for(const k of big)if(d.ev[k])d.ev[k].big=1;if(!/college/.test(espn))await hurt(d,E,events);
   fs.writeFileSync(file,JSON.stringify(d));
 }
 (async()=>{
@@ -95,7 +95,7 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue,hoops,b
       const y=new Date(Date.now()-180*864e5).getUTCFullYear(),F=`${ES}football/nfl/scoreboard`,now=await J(F).catch(()=>({})),nx=P.nextWeek(now),all=(await Promise.all([F,...(nx?[F+nx]:[]),...[1,2,3,5].map(w=>`${F}?seasontype=3&week=${w}&dates=${y}`)].map(u=>J(u).catch(()=>({}))))).flatMap(j=>j.events||[]);
       const ev=[...new Map(all.map(e=>[e.id,e])).values()].filter(e=>pre(e)&&teams(e).every(t=>+t.id>0));d.at={};d.sharp={};
       for(const e of ev){const t=old.at?.[e.id];if(t){d.at[e.id]=t;if(old.sharp?.[e.id])d.sharp[e.id]=1;if(old.games?.[e.id])d.games[e.id]=old.games[e.id];if(old.props?.[e.id])d.props[e.id]=old.props[e.id]}}
-      const ask=ev.filter(e=>stale(e,d.at[e.id],e.season?.type===3));let n=0,list=null;if(ask.length)try{list=await pl.events('football_nfl')}catch(err){console.log('nfl',err.message)}
+      d.pv=2;const ask=ev.filter(e=>stale(e,old.pv>=2?d.at[e.id]:null,e.season?.type===3));let n=0,list=null;if(ask.length)try{list=await pl.events('football_nfl')}catch(err){console.log('nfl',err.message)}
       for(const e of ask){const c=teams(e),I=who(c),x=list&&!(pl.left()<RESERVE)?PL.find(list,I,e.date):null;let b=null,L=[];
         if(x)try{const o=await pl.odds('football_nfl',x.id,true);b=PL.lines(o,I);L=PL.props(o)}catch(err){console.log('nfl',e.name,err.message)}
         if(!b||!Object.keys(b).length){const s=await backup('football_nfl',e,I);if(s){b=s.lines;L=s.props;d.sharp[e.id]=1}}else delete d.sharp[e.id];
