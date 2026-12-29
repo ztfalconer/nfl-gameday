@@ -26,7 +26,7 @@ body{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color
   <div class="tiles" id="tiles"></div>
   <div class="foot" id="foot"></div>
 </div>
-<script src="web.js"></script><script src="mm-core.js"></script><script src="cfp-core.js"></script>
+<script src="web.js"></script><script src="mm-core.js"></script><script src="cfp-core.js"></script><script src="nfl-po-core.js"></script>
 <script>
 const BUILD=parseInt('__BUILD__')||0;
 function fit(){const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,s=Math.min(W/1920,H/1080),st=document.getElementById('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
@@ -40,7 +40,7 @@ const T={
   tour:['start.html?tournaments=1',L('cfp')+L('mm'),'Tournaments','CFP, March Madness, NFL Playoffs'],
   cfp:['cfp.html',L('cfp'),'College Playoff','The full bracket, live'],
   mm:['mm.html',L('mm'),'March Madness','Selection Sunday is Mar 14'],
-  po:['index.html',L('nfl'),'NFL Playoffs','Wild Card weekend starts Jan 16'],
+  po:['playoffs.html',L('nfl'),'NFL Playoffs','Wild Card weekend starts Jan 16'],
 };
 // college football has its own tile during the season (late August to early December); bowl games sit under Tournaments after that
 const cfbSeason=MD>='08-20'&&MD<'12-07', bowls=MD>='12-07'||MD<'01-28';
@@ -76,6 +76,9 @@ const cy=CFP.season(new Date());
 if(cy)for(const k of ['cfp','tour'])line(k,CFP.feed(cy),ev=>{const m=CFP.build(ev,cy),x=m.live[0]||m.next[0];
   if(m.champion)return k==='cfp'?m.champion.name+' won the title':'';if(!x)return '';
   const g=(k==='tour'?'CFP: ':'')+x.teams.map(t=>t.abbr).join(' vs ');return x.state==='in'?g+' · live now':g+' · '+new Date(x.date).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'2-digit'}).replace(',','')});
+if(show.includes('po')&&(MD>='11-15'||MD<'02-20')){const y=PO.season(new Date());
+  Promise.all([fetch(PO.standings(y)).then(r=>r.json()),...PO.feeds(y).map(u=>fetch(u).then(r=>r.ok?r.json():{}).catch(()=>({})))]).then(([s,...w])=>{const m=PO.build(w.flatMap(x=>x.events||[]),s),x=m.live[0]||m.next[0],l=Object.values(m.teams).find(t=>t.abbr==='DET');
+    set('po',m.champion?m.champion.name+' won the Super Bowl':x?x.teams.map(t=>t.abbr).join(' vs ')+(x.state==='in'?' · live now':' · '+new Date(x.date).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'2-digit'}).replace(',','')):m.projected&&l&&l.clinch!=='e'?`Lions: ${l.seed<=7?l.seed+' seed':'in the hunt'}, ${l.rec}`:'')}).catch(()=>{})}
 const my=MM.season(new Date());if(my)line('mm',E+'basketball/mens-college-basketball/scoreboard?groups=100&limit=200&dates='+my,ev=>liveN(ev)?liveN(ev)+' live now':'The full bracket, live');
 fetch('https://api.github.com/repos/ztfalconer/nfl-gameday/releases/latest').then(r=>r.json()).then(r=>{const m=/build\s+(\d+)/i.exec(r.name||'');
   if(BUILD&&m&&+m[1]>BUILD){upd=`<span class="upd">Update ready · build ${m[1]}</span> · github.com/ztfalconer/nfl-gameday/releases/download/b${m[1]}/nfl-gameday.apk`;draw()}}).catch(()=>{});

@@ -1,0 +1,17 @@
+const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path'),PO=require('../app/src/main/assets/nfl-po-core.js');
+const J=n=>JSON.parse(fs.readFileSync(path.join(__dirname,'../mock/real/'+n+'.json'))), ev=()=>J('nfl-2025').events, S25=J('nfl-standings-2025'), S26=J('nfl-standings-2026');
+const ab=x=>x.teams.map(t=>t&&t.abbr), note=e=>e.competitions[0].notes[0].headline;
+test('2025 playoffs, real ESPN data: every game lands in its box',()=>{const m=PO.build(ev(),S25);
+  assert.deepEqual(m.lost,[]);assert.equal(m.done,13);assert.equal(m.champion.abbr,'SEA');assert.equal(m.phase,'over');
+  assert.deepEqual(['aw0','aw1','aw2'].map(k=>ab(m.G[k])),[['NE','LAC'],['JAX','BUF'],['PIT','HOU']]);
+  assert.deepEqual(ab(m.G.ad0),['DEN','BUF']);assert.deepEqual(ab(m.G.ad1),['NE','HOU']);assert.deepEqual(ab(m.G.nd0),['SEA','SF']);assert.deepEqual(ab(m.G.nd1),['CHI','LAR']);
+  assert.deepEqual(ab(m.G.ac),['DEN','NE']);assert.deepEqual(ab(m.G.sb),['NE','SEA']);assert.equal(m.bye.a.abbr,'DEN')});
+test('reseeding: after the wild card round the next matchups match what the NFL played',()=>{const full=PO.build(ev(),S25), m=PO.build(ev().filter(e=>/Wild Card/.test(note(e))),S25);
+  for(const k of ['ad0','ad1','nd0','nd1']){assert.equal(m.G[k].id,null);assert.deepEqual(ab(m.G[k]),ab(full.G[k]))}});
+test('winners move on before ESPN lists the next round',()=>{const m=PO.build(ev().filter(e=>/Wild Card|Divisional/.test(note(e))),S25);assert.deepEqual(ab(m.G.ac),['DEN','NE']);assert.deepEqual(ab(m.G.nc),['SEA','LAR']);
+  const n=PO.build(ev().filter(e=>!/Super/.test(note(e))),S25);assert.deepEqual(ab(n.G.sb),['NE','SEA'])});
+test('before the playoffs: matchups if the season ended today',()=>{const m=PO.build([],S26);assert.equal(m.phase,'projected');assert.deepEqual(ab(m.G.nw2),['NYG','DET']);assert.deepEqual(ab(m.G.aw0),['DEN','NE']);assert.deepEqual(ab(m.G.ad0),['BUF',null]);assert.equal(m.bye.n.abbr,'SF');
+  assert.deepEqual(m.hunt.n.map(t=>t.abbr),['LAR','GB','WSH']);assert.deepEqual(m.hunt.a.map(t=>t.abbr),['CLE'])});
+test('a half-finished wild card round leaves the divisional round open',()=>{const m=PO.build(ev().filter(e=>/AFC Wild Card/.test(note(e))).slice(0,2),S25);assert.deepEqual(ab(m.G.ad0),['DEN',null]);assert.deepEqual(ab(m.G.ad1),[null,null])});
+test('games with no teams yet are skipped',()=>{const e=ev().find(e=>/Divisional/.test(note(e)));e.competitions[0].competitors.forEach(c=>{c.id='-1';c.team.abbreviation='TBD'});const m=PO.build([e],S25);assert.equal(m.G.ad0.id,null);assert.deepEqual(m.lost,[])});
+test('arrows reach every box and mirror',()=>{const seen=new Set(['sb']),q=['sb'];while(q.length){const k=q.pop();for(const d of ['up','down','left','right']){const n=PO.move(k,d);if(!seen.has(n)){seen.add(n);q.push(n)}}}assert.equal(seen.size,13);assert.equal(PO.move('nd0','right'),'nw0');assert.equal(PO.season('2027-01-20'),2026);assert.equal(PO.season('2026-12-29'),2026)});

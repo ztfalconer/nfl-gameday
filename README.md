@@ -21,3 +21,4 @@ Full-screen NFL scoreboard and live game stats for Fire TV (Fire OS). Personal u
 - `mm.html?year=2026` loads last year's tournament from ESPN, to check the bracket against real data.
 - Games open in `cbb.html?mm=YEAR&event=ID&date=YYYYMMDD`; Back returns to the same spot in the bracket.
 - `python3 mock/shot_mm.py OUT` takes screenshots and walks the pages with a simulated remote, on made-up data (`mock/mm-feed.js`).
+- `playoffs.html` is the NFL playoffs; logic in `nfl-po-core.js` (reseeding included). Before the playoffs it shows the matchups if the season ended today, from ESPN's standings. Games open in `index.html?po=YEAR&week=N&game=ID`. Check it with `python3 mock/shot_po.py OUT`.

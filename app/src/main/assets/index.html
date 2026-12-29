@@ -370,7 +370,9 @@ const API = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl';
 const FAV = 'DET';                // shown first when it's playing
 const ROTATE_MS = 40000;          // rotate featured game among live games
 let view = 0; // index into viewList() for the featured game
-let board = null, events = [], featId = null, pinned = false, lastOk = 0, rotT = 0, summary = null;
+const Q = new URLSearchParams(location.search), PO = +Q.get('po')||null; // opened from the playoff bracket for one game
+let poFirst = !!PO;
+let board = null, events = [], featId = PO?Q.get('game'):null, pinned = !!PO, lastOk = 0, rotT = 0, summary = null;
 
 /* ---------- scaling ---------- */
 function fit(){const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight;const s=Math.min(W/1920,H/1080);const st=document.getElementById('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
@@ -407,11 +409,12 @@ function closeness(ev){const {a,h}=teams(ev);return Math.abs((+a.score||0)-(+h.s
 /* ---------- data ---------- */
 async function loadBoard(){
   try{
-    board = await getJSON(API+'/scoreboard');
+    board = await getJSON(API+(PO?`/scoreboard?seasontype=3&week=${+Q.get('week')||1}&dates=${PO}`:'/scoreboard'));
     events = (board.events||[]).slice().sort((x,y)=>{
       const o={in:0,pre:1,post:2};const d=o[state(x)]-o[state(y)];return d||new Date(x.date)-new Date(y.date)});
     lastOk=Date.now();
     if(!featId||!events.find(e=>e.id===featId)) featId=pickFeatured();
+    if(poFirst){poFirst=false;if(featEv()&&state(featEv())==='pre')view=Math.max(0,viewList().indexOf('match'))} // not started: matchup and bets first
     renderHeader();renderGrid();renderStrip();applyView();window.Home&&Home.isOpen()&&Home.render();
     await loadSummary();
   }catch(e){console.warn(e)}
@@ -659,6 +662,7 @@ window.handleBack=()=>{
   if(Home.isOpen())return Home.back();
   if(focIdx>=0){focIdx=-1;renderStrip();return true}
   if(Screens.back())return true;
+  if(PO){location.href='playoffs.html?year='+PO;return true}
   if(Home.hasReturn()){view=0;document.body.classList.remove('bx');return Home.backFromApp()}
   if(Screens.isOpen()||view!==0){closeAll();return true}
   Home.open();return true;
@@ -695,7 +699,7 @@ setTimeout(()=>location.reload(), ((24*60+240)-(new Date().getHours()*60+new Dat
 </script>
 <script src="screens.js"></script>
 <script src="home.js"></script>
-<script>Home.open()</script>
+<script>if(!PO)Home.open()</script>
 <script src="web.js"></script>
 </body>
 </html>

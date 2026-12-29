@@ -3,7 +3,7 @@
    Turn the phone sideways and the full TV board comes back. */
 (function(){
 if(!/^https?:$/.test(location.protocol))return;
-if(/(mm|cfp|preview)\.html/.test(location.pathname))return;   // the brackets keep their full board; they have no portrait layout yet
+if(/(mm|cfp|preview|playoffs)\.html/.test(location.pathname))return;   // the brackets keep their full board; they have no portrait layout yet
 const H=document.documentElement, V='__WEBV__';
 const page=/cbb\.html/.test(location.pathname)?'cbb':/cfb\.html/.test(location.pathname)?'cfb':/index\.html/.test(location.pathname)?'nfl':'start';
 const meta=document.querySelector('meta[name=viewport]');
@@ -140,6 +140,7 @@ function goBack(){
   if(c&&c.kind==='detail'&&c.back){Screens.back();const m=cur();if(m){m.sel=null;Screens.refresh()}}
   else if(homeOpen()||Home.hasReturn()){if(c)c.sel=null;handleBack()}
   else if(!onPage()&&view!==0){Screens.close();view=0;applyView()}
+  else if(PO){location.href='playoffs.html?year='+PO;return}
   else toggleSeason();
   sync();top0();
 }
