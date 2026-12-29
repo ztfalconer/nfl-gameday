@@ -20,6 +20,9 @@ async function backup(plSport,e,I){if(!sh||sh.used()>SH_MAX)return null;
 /* who's hurt, from ESPN's own list, for the teams in these games (ESPN has none for college teams) */
 async function hurt(d,E,events){try{const L=(await J(E+'/injuries')).injuries||[],ids=new Set(events.flatMap(teams).map(t=>String(t.id)));if(!L.length)return;d.inj=Object.fromEntries(L.filter(t=>ids.has(String(t.id))).map(t=>[t.id,P.injSort((t.injuries||[]).map(P.injury)).slice(0,26)]));d.injAt=new Date().toISOString()}catch(err){console.log('injuries',err.message)}}
 const evs=L=>Object.fromEntries(L.map(e=>{const c=teams(e),s=k=>{const t=c.find(q=>q.homeAway===k);return [String(t.id),t.team.abbreviation,t.team.shortDisplayName||t.team.location||t.team.displayName]};return [e.id,{d:e.date,a:s('away'),h:s('home')}]}));
+/* jersey numbers from ESPN's rosters, only for players in the logs or the props, read once a day per team */
+async function shirts(d,E,events,old){d.num={};await pool([...new Set(events.flatMap(teams).map(t=>String(t.id)))],4,async id=>{const o=old?.[id];if(o&&Date.now()-new Date(o.at)<20*36e5){d.num[id]=o;return}
+  try{d.num[id]={at:new Date().toISOString(),m:P.numbers(await J(`${E}/teams/${id}/roster`))}}catch(err){if(o)d.num[id]=o;console.log('roster',id,err.message)}})}
 let credits=null;
 const bbFloor=require('./lib/credit-plan.js')(etDay(Date.now()),new Date().toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'short'}),+new Date().toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',hourCycle:'h23'}));
 
@@ -76,6 +79,7 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue,hoops,b
   for(const k of Object.keys(d.props))if(!events.some(e=>e.id===k))delete d.props[k];
   for(const k of Object.keys(d.logs))if(!ids.some(([id])=>id===k))delete d.logs[k];
   d.pv=2;d.ev=evs(events);if(big)for(const k of big)if(d.ev[k])d.ev[k].big=1;if(!/college/.test(espn))await hurt(d,E,events);
+  await shirts(d,E,events,old.num);
   fs.writeFileSync(file,JSON.stringify(d));
 }
 (async()=>{
@@ -100,7 +104,7 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue,hoops,b
         if(x)try{const o=await pl.odds('football_nfl',x.id,true);b=PL.lines(o,I);L=PL.props(o)}catch(err){console.log('nfl',e.name,err.message)}
         if(!b||!Object.keys(b).length){const s=await backup('football_nfl',e,I);if(s){b=s.lines;L=s.props;d.sharp[e.id]=1}}else delete d.sharp[e.id];
         const ts=new Date().toISOString();if(b&&Object.keys(b).length){d.games[e.id]=b;d.at[e.id]=ts;d.oddsAt=ts;n++}if(L.length)d.props[e.id]={at:ts,list:L}}
-      d.ev=evs(ev);await hurt(d,ES+'football/nfl',ev);
+      d.ev=evs(ev);await hurt(d,ES+'football/nfl',ev);await shirts(d,ES+'football/nfl',ev,old.num);
       console.log('nfl priced',n,'of',ask.length,'due,',ev.length,'upcoming | PropLine requests left today',pl.left())
     }catch(err){console.log('nfl',err.message)}
     fs.writeFileSync(path.join(OUT,'nfl.json'),JSON.stringify(d));console.log('nfl games with lines',Object.keys(d.games).length,'as of',d.oddsAt)}

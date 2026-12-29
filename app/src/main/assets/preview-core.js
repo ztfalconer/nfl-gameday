@@ -120,5 +120,11 @@ function gaps(file,now=Date.now()){const out=[];
 const BIG={QB:0,RB:1,WR:1,TE:1,G:1,C:1,F:1,PG:1,SG:1,SF:1,PF:1,LW:1,RW:1,D:2},STAT={Out:0,'Injured Reserve':1,Doubtful:2,'Game-time decision':3,'Day-To-Day':4,Questionable:4,Probable:6};
 const injSort=L=>[...(L||[])].sort((a,b)=>(a.pos==='QB'?0:1)-(b.pos==='QB'?0:1)||(STAT[a.st]??5)-(STAT[b.st]??5)||(BIG[a.pos]??3)-(BIG[b.pos]??3));
 const injury=i=>({n:i.athlete?.displayName||'',pos:i.athlete?.position?.abbreviation||'',st:/GTD/.test(i.details?.fantasyStatus?.abbreviation||i.details?.fantasyStatus?.description||'')&&!/Reserve/.test(i.status)?'Game-time decision':i.status||'',part:[/not specified|undisclosed/i.test(i.details?.side||'x')?'':i.details?.side,i.details?.type].filter(Boolean).join(' '),ret:i.details?.returnDate||null,d:i.date||null});
-return {games,ladder,gaps,win,injury,injSort,nextWeek,archive,findGame,propList,teamProps,logLine,hoopLog,iceLog,person,num,prob,fmt,pt,espnBook,better,outlook,record,rec,norm,apiGame};
+/* ESPN roster -> {player: jersey number}. Football and hockey come in position groups, basketball as one list */
+const numbers=r=>Object.fromEntries((r?.athletes||[]).flatMap(a=>a.items||[a]).filter(a=>a.jersey!=null&&a.jersey!==''&&(a.displayName||a.fullName)).map(a=>[person(a.displayName||a.fullName),String(a.jersey)]));
+/* a plain jersey back in the team's two colors; the number takes whichever color can be read on it */
+const lum=h=>{const v=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]},contrast=(a,b)=>{const x=lum(a)+.05,y=lum(b)+.05;return x>y?x/y:y/x},hex=c=>/^[0-9a-f]{6}$/i.test(c||'')?c:null;
+function jersey(num,color,alt){let c=hex(color)||'3a4865',a=hex(alt)||'ffffff';if(contrast(c,a)<1.25)a=lum(c)>.4?'111111':'ffffff';const ink=contrast(c,a)>=3?a:lum(c)>.3?'111111':'ffffff',n=String(num??'').replace(/\D/g,'').slice(0,2);
+  return `<svg class="jy" viewBox="0 0 48 46" aria-hidden="true"><path d="M16 2Q24 7 32 2L46 9L42 20L36 17V43Q24 46 12 43V17L6 20L2 9Z" fill="#${c}" stroke="#${lum(c)<.02&&lum(a)<.05?'8794a8':a}" stroke-width="2" stroke-linejoin="round"/>${n?`<text x="24" y="33.5" text-anchor="middle" font-size="22" font-weight="800" fill="#${ink}">${n}</text>`:''}</svg>`}
+return {numbers,jersey,games,ladder,gaps,win,injury,injSort,nextWeek,archive,findGame,propList,teamProps,logLine,hoopLog,iceLog,person,num,prob,fmt,pt,espnBook,better,outlook,record,rec,norm,apiGame};
 });
