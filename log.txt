@@ -1,0 +1,32 @@
+
+## basketball_nba today 9 Chicago Bulls at Atlanta Hawks
+Orlando Magic @ Charlotte Hornets nba:1610612753 nba:1610612766 2026-12-30T00:00:00Z 45
+Chicago Bulls @ Atlanta Hawks nba:1610612741 nba:1610612737 2026-12-30T00:00:00Z 49
+Los Angeles Clippers @ Indiana Pacers nba:1610612746 nba:1610612754 2026-12-30T00:00:00Z 49
+Miami Heat @ Dallas Mavericks nba:1610612748 nba:1610612742 2026-12-30T01:00:00Z 49
+Milwaukee Bucks @ Oklahoma City Thunder nba:1610612749 nba:1610612760 2026-12-30T01:00:00Z 49
+San Antonio Spurs @ Memphis Grizzlies nba:1610612759 nba:1610612763 2026-12-30T01:00:00Z 49
+Brooklyn Nets @ Portland Trail Blazers nba:1610612751 nba:1610612757 2026-12-30T03:00:00Z 49
+Philadelphia 76ers @ Sacramento Kings nba:1610612755 nba:1610612758 2026-12-30T03:00:00Z 49
+Houston Rockets @ Los Angeles Lakers nba:1610612745 nba:1610612747 2026-12-30T03:30:00Z 49
+New Orleans Pelicans @ Detroit Pistons nba:1610612740 nba:1610612765 2026-12-31T00:00:00Z 0
+Washington Wizards @ Toronto Raptors nba:1610612764 nba:1610612761 2026-12-31T00:30:00Z 0
+Boston Celtics @ Chicago Bulls nba:1610612738 nba:1610612741 2026-12-31T01:00:00Z 0
+player_assists,player_blocks,player_blocks_steals,player_defensive_rebounds,player_double_double,player_fantasy_score,player_field_goals_attempted,player_field_goals_made,player_first_basket,player_first_field_goal,player_free_throws_attempted,player_free_throws_made,player_h2h_assists,player_h2h_assists_spread,player_h2h_assists_total,player_h2h_points,player_h2h_points_spread,player_h2h_points_total,player_h2h_rebounds,player_h2h_rebounds_spread,player_h2h_rebounds_total,player_h2h_threes,player_h2h_threes_spread,player_h2h_threes_total,player_most_assists,player_most_points,player_most_pra,player_most_rebounds,player_most_threes,player_offensive_rebounds,player_points,player_points_10plus,player_points_15plus,player_points_assists,player_points_rebounds,player_points_rebounds_assists,player_rebounds,player_rebounds_assists,player_steals,player_threes,player_threes_attempted,player_triple_double,player_turnovers,player_twos_attempted,player_twos_made
+
+## hockey_nhl today 11 Detroit Red Wings at New York Rangers
+Nashville Predators @ Tampa Bay Lightning nhl:18 nhl:14 2026-12-30T00:00:00Z 17
+Detroit Red Wings @ New York Rangers nhl:17 nhl:3 2026-12-30T00:00:00Z 17
+Carolina Hurricanes @ Pittsburgh Penguins nhl:12 nhl:5 2026-12-30T00:00:00Z 17
+Dallas Stars @ Ottawa Senators nhl:25 nhl:9 2026-12-30T00:00:00Z 17
+Columbus Blue Jackets @ Montreal Canadiens nhl:29 nhl:8 2026-12-30T00:00:00Z 17
+San Jose Sharks @ Calgary Flames nhl:28 nhl:20 2026-12-30T01:00:00Z 17
+Vegas Golden Knights @ Chicago Blackhawks nhl:54 nhl:16 2026-12-30T01:00:00Z 17
+New Jersey Devils @ Utah Mammoth nhl:1 nhl:68 2026-12-30T02:00:00Z 17
+St. Louis Blues @ Colorado Avalanche nhl:19 nhl:21 2026-12-30T02:00:00Z 17
+Philadelphia Flyers @ Seattle Kraken nhl:4 nhl:55 2026-12-30T02:40:00Z 17
+Toronto Maple Leafs @ Anaheim Ducks nhl:10 nhl:24 2026-12-30T03:00:00Z 17
+Washington Capitals @ New York Islanders nhl:15 nhl:2 2026-12-30T21:00:00Z 0
+Buffalo Sabres @ Florida Panthers nhl:7 nhl:13 2026-12-31T00:00:00Z 0
+Edmonton Oilers @ Boston Bruins nhl:22 nhl:6 2026-12-31T00:30:00Z 0
+goalie_goals_against,goalie_saves,player_assists,player_blocked_shots,player_faceoffs_won,player_first_goal,player_goals,player_goals_2plus,player_goals_3plus,player_hits,player_plus_minus,player_points,player_points_1plus,player_points_2plus,player_points_3plus,player_power_play_points,player_shots_on_goal
