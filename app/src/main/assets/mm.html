@@ -72,7 +72,7 @@ function lines(x){
 function box(x){
   const f=MM.toFocus(x.rd,x.g), rgt=x.g>=(16>>x.rd), H=476/(8>>x.rd), k=rgt?x.g-(16>>x.rd):x.g, half=Math.floor(k/(8>>x.rd)), i=k%(8>>x.rd);
   const X=rgt?952+(3-x.rd)*232:x.rd*232, Y=half*492+H*(i+.5)-27;
-  return `<div class="g${x.state==='in'?' live':''}${isF('b',[f.c,f.r])}" data-g="${x.rd}-${x.g}" style="left:${X}px;top:${Y}px">${lines(x)}${x.rd&&x.state==='pre'?`<span class="up">${when(x)}</span>`:''}${x.rd&&x.state!=='pre'?`<span class="dn">${esc(x.detail)}</span>`:''}</div>`;
+  return `<div class="g${x.state==='in'?' live':''}${isF('b',[f.c,f.r])}" data-g="${x.rd}-${x.g}" style="left:${X}px;top:${Y}px">${lines(x)}${x.rd&&x.state==='pre'?`<span class="up">${when(x)}</span>`:''}${x.rd&&(x.state!=='pre'||x.line)?`<span class="dn">${esc(x.state==='pre'?x.line:x.detail)}</span>`:''}</div>`;
 }
 function wires(cols){
   let d='';for(const top of [0,492])for(let c=0;c<cols;c++){const n=8>>c,h=476/n,x=c*232+216;for(let i=0;i<n/2;i++)d+=`M${x} ${top+h*(2*i+.5)}H${x+7}V${top+h*(2*i+1.5)}H${x}M${x+7} ${top+h*(2*i+1)}H${x+16}`}
@@ -133,7 +133,7 @@ function openGame(x){
   if(!x||!x.id||!x.teams.every(t=>t&&!t.tbd))return;
   try{sessionStorage.setItem('mm-spot',JSON.stringify({year:YEAR,foc,view}))}catch(e){}
   const d=new Date(x.date).toLocaleDateString('en-CA',ET).replace(/-/g,'');
-  location.href=`cbb.html?mm=${YEAR}&event=${encodeURIComponent(x.id)}&date=${d}&round=${encodeURIComponent((x.rd<0?'Opening Round':MM.ROUND[x.rd])+(x.region?' · '+x.region:''))}`;
+  location.href=`${x.state==='pre'?'preview.html?sport=cbb&':'cbb.html?'}mm=${YEAR}&event=${encodeURIComponent(x.id)}&date=${d}&round=${encodeURIComponent((x.rd<0?'Opening Round':MM.ROUND[x.rd])+(x.region?' · '+x.region:''))}`;
 }
 const focused=()=>foc?.z==='next'?upNext()[foc.i]:foc&&MM.toGame(foc)?(g=>m.G[g.rd][g.g])(MM.toGame(foc)):null;
 window.handleBack=()=>{try{sessionStorage.removeItem('mm-spot')}catch(e){}location.href='start.html?tournaments=1';return true};

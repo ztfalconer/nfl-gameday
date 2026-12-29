@@ -1,15 +1,15 @@
-name: Playoff preview data
-# DraftKings + FanDuel playoff lines (3 odds credits, only within 48 hours of a game) and records against the spread. Publishes to the "cfb-data" branch.
+name: College preview data
+# DraftKings + FanDuel lines for the football playoff and Top 25 basketball (3 odds credits per sport per run) and records against the spread. Publishes to the "cfb-data" branch.
 on:
   schedule:
-    - cron: '40 15 * 12,1 *'
+    - cron: '40 15 * 1,2,3,4,11,12 *'
   push:
     branches: [march-madness]
-    paths: ['tools/cfb-preview.js', '.github/workflows/cfb-preview.yml']
+    paths: ['tools/college-preview.js', '.github/workflows/college-preview.yml']
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: { group: cfb-preview, cancel-in-progress: false }
+concurrency: { group: college-preview, cancel-in-progress: false }
 jobs:
   data:
     runs-on: ubuntu-latest
@@ -21,11 +21,12 @@ jobs:
       - name: Load the last file
         run: |
           mkdir -p out
-          git fetch -q --depth=1 origin cfb-data && git show FETCH_HEAD:cfb.json > out/cfb.json || rm -f out/cfb.json
+          git fetch -q --depth=1 origin cfb-data || exit 0
+          for f in cfb cbb; do git show FETCH_HEAD:$f.json > out/$f.json || rm -f out/$f.json; done
       - env: { ODDS_API_KEY: '${{ secrets.ODDS_API_KEY }}' }
-        run: set -o pipefail; node tools/cfb-preview.js out 2>&1 | tee out/log.txt
+        run: set -o pipefail; node tools/college-preview.js out 2>&1 | tee out/log.txt
       - run: |
-          cd out && [ -f cfb.json ] || exit 0
+          cd out && ls *.json >/dev/null || exit 0
           git init -q -b cfb-data && git config user.name "nfl-gameday data" && git config user.email "actions@users.noreply.github.com"
           git add -A && git commit -qm "playoff preview data"
           git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" cfb-data

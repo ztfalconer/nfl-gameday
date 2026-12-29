@@ -114,7 +114,7 @@ const FAVS=['127','9']; // Michigan State, Arizona State
 const ROTATE_MS=40000, PER=9;
 // opened from the playoff bracket: ?cfp=2026&event=ID
 const Q=new URLSearchParams(location.search), CFY=Q.get('cfp');
-let all=[], games=[], featId=CFY?Q.get('event'):null, summary=null, view=0, pinned=!!CFY, focIdx=-1, pageOff=0, lastOk=0, mine={};
+let all=[], games=[], featId=CFY?Q.get('event'):Q.get('game'), summary=null, view=0, pinned=!!(CFY||Q.get('game')), focIdx=-1, pageOff=0, lastOk=0, mine={};
 
 /* ---------- scaling + helpers ---------- */
 function fit(){const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,s=Math.min(W/1920,H/1080),st=document.getElementById('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
@@ -327,11 +327,15 @@ addEventListener('keydown',e=>{
     focIdx=(focIdx+(k==='ArrowRight'?1:games.length-1))%games.length;
     renderStrip();clearTimeout(focT);focT=setTimeout(()=>{focIdx=-1;renderStrip()},10000);e.preventDefault();return}
   if(k==='Enter'||k===' '){
+    if(openPreview(focIdx>=0?games[focIdx]:featEv())){e.preventDefault();return}
     if(focIdx>=0&&games[focIdx].id!==featId){pinned=true;feature(games[focIdx].id)}
     else{pinned=!pinned;renderFeat()}
     focIdx=-1;renderStrip();e.preventDefault();
   }
 });
+// a game that hasn't started opens its preview: lines, likely outcome, season comparison
+function openPreview(ev){if(!ev||state(ev)!=='pre'||comp(ev).competitors.some(t=>!(+t.id>0)))return false;location.href='preview.html?sport=cfb&event='+ev.id+(CFY?'&cfp='+CFY:'');return true}
+document.addEventListener('click',e=>{if(e.target.closest('#feat')&&!document.documentElement.classList.contains('phone'))openPreview(featEv())});
 loadBoard();loadMine();
 if(!CFY)setTimeout(()=>location.reload(),((24*60+240)-(new Date().getHours()*60+new Date().getMinutes()))%(24*60)*60000+60000);
 </script></body></html>

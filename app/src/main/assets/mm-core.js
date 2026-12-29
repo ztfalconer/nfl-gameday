@@ -34,7 +34,7 @@ function parseEvent(ev){
   const n=(c.notes||[]).map(x=>parseNote(x.headline)).find(Boolean); if(!n)return null;
   const st=ev.status?.type||c.status?.type||{};
   return {id:String(ev.id),date:ev.date,rd:n.rd,region:n.region,state:st.state||'pre',detail:st.shortDetail||'',off:/postpon|cancel/i.test(st.name||''),
-    timeSet:c.timeValid!==false&&!/TBD/.test(st.shortDetail||''),net:String(c.broadcasts?.[0]?.names?.[0]||c.broadcast||'').split('/')[0],teams:(c.competitors||[]).map(team)};
+    timeSet:c.timeValid!==false&&!/TBD/.test(st.shortDetail||''),net:String(c.broadcasts?.[0]?.names?.[0]||c.broadcast||'').split('/')[0],line:[c.odds?.[0]?.details,c.odds?.[0]?.overUnder!=null?'O/U '+c.odds[0].overUnder:''].filter(Boolean).join(' · '),teams:(c.competitors||[]).map(team)};
 }
 
 function build(events,opts={}){
@@ -58,7 +58,7 @@ function build(events,opts={}){
     }else if(p.rd===4){const r=p.teams.map(reg).find(Boolean);if(r)g=regions.indexOf(r)>>1;side=t=>{const r=reg(t);return r?regions.indexOf(r)&1:null}}
     else{g=0;side=t=>{const r=reg(t);return r?regions.indexOf(r)>>1:null}}
     if(g<0){lost.push(p);continue}
-    const o=G[p.rd][g]; Object.assign(o,{id:p.id,date:p.date,state:p.state,detail:p.detail,net:p.net,timeSet:p.timeSet});
+    const o=G[p.rd][g]; Object.assign(o,{id:p.id,date:p.date,state:p.state,detail:p.detail,net:p.net,timeSet:p.timeSet,line:p.line});
     let [a,b]=p.teams, sa=side(a), sb=side(b); if(sa===1||sb===0){[a,b]=[b,a]}
     o.teams=[a,b].map(t=>t&&!t.tbd?{...t,seed:seed(t)}:t&&t.abbr!=='TBD'?{...t}:null);
     if(p.state==='post')o.win=o.teams.findIndex(t=>t&&t.winner);

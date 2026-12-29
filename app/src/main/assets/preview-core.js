@@ -29,13 +29,16 @@ function outlook(books){
 function record(games){const r={w:0,l:0,p:0,o:0,u:0,t:0,n:0};for(const g of games){
   if(g.line!=null){r.n++;const d=g.margin+g.line;d>0?r.w++:d<0?r.l++:r.p++}if(g.total!=null){const d=g.points-g.total;d>0?r.o++:d<0?r.u++:r.t++}}return r}
 const rec=(a,b,c)=>a+'-'+b+(c?'-'+c:'');
-const norm=s=>String(s||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9]/g,'');
-/* The Odds API game -> our two-book shape, sides matched by team name (neutral-site games can list home and away the other way round) */
-function apiGame(list,away,home){
-  const same=(x,t)=>norm(x)===norm(t), g=(list||[]).find(g=>same(g.home_team,home)&&same(g.away_team,away)||same(g.home_team,away)&&same(g.away_team,home));if(!g)return null;
-  const out={};for(const bk of g.bookmakers||[]){const m=k=>bk.markets?.find(x=>x.key===k)?.outcomes||[],f=(k,n)=>m(k).find(o=>same(o.name,n));
+const norm=s=>String(s||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/\b(st|saint)\b\.?/g,'state').replace(/[^a-z0-9]/g,'');
+/* The Odds API game -> our two-book shape, sides matched by team name (neutral-site games can list home and away the other way round).
+   With a date, one matching name on the same day is enough: a team only plays once a day, and small schools are spelled differently. */
+function apiGame(list,away,home,date){
+  const same=(x,t)=>norm(x)===norm(t), day=g=>date&&Math.abs(new Date(g.commence_time)-new Date(date))<5*36e5;
+  const g=(list||[]).find(g=>same(g.home_team,home)&&same(g.away_team,away)||same(g.home_team,away)&&same(g.away_team,home))||(list||[]).find(g=>day(g)&&[g.home_team,g.away_team].some(n=>same(n,home)||same(n,away)));if(!g)return null;
+  const flip=same(g.home_team,away)||same(g.away_team,home), A=flip?g.home_team:g.away_team, H=flip?g.away_team:g.home_team;
+  const out={};for(const bk of g.bookmakers||[]){const m=k=>bk.markets?.find(x=>x.key===k)?.outcomes||[],f=(k,n)=>m(k).find(o=>o.name===n);
     const s=n=>{const o=f('spreads',n);return o?[o.point,o.price]:[null,null]},t=n=>{const o=m('totals').find(o=>o.name===n);return o?[o.point,o.price]:[null,null]};
-    out[bk.key]={sp:{a:s(away),h:s(home)},ml:{a:f('h2h',away)?.price??null,h:f('h2h',home)?.price??null},tot:{o:t('Over'),u:t('Under')},at:bk.last_update}}
+    out[bk.key]={sp:{a:s(A),h:s(H)},ml:{a:f('h2h',A)?.price??null,h:f('h2h',H)?.price??null},tot:{o:t('Over'),u:t('Under')},at:bk.last_update}}
   return out;
 }
 return {num,prob,fmt,pt,espnBook,better,outlook,record,rec,norm,apiGame};

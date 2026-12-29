@@ -72,7 +72,7 @@ async function load(){
 const tick=()=>{$('clock').textContent=time(Date.now())+' ET'};tick();setInterval(tick,1000);
 function openGame(k){const [rd,g]=k.split('-').map(Number),x=m.G[rd][g];if(!x.id||!x.teams.every(Boolean))return;
   try{sessionStorage.setItem('cfp-spot',JSON.stringify({year:YEAR,foc}))}catch(e){}
-  location.href=`${x.state==='pre'?'preview':'cfb'}.html?cfp=${YEAR}&event=${encodeURIComponent(x.id)}`}
+  location.href=`${x.state==='pre'?'preview':'cfb'}.html?${x.state==='pre'?'sport=cfb&':''}cfp=${YEAR}&event=${encodeURIComponent(x.id)}`}
 window.handleBack=()=>{try{sessionStorage.removeItem('cfp-spot')}catch(e){}location.href='start.html?tournaments=1';return true};
 window.toggleSeason=()=>{location.href='start.html'};
 addEventListener('keydown',e=>{const d={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.key];
