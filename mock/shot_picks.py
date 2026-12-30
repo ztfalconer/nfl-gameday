@@ -60,13 +60,13 @@ with sync_playwright() as p:
     pg.wait_for_selector('.lm');shot('moves')
     pg.goto(root+'bets.html?event=401873159');pg.wait_for_selector('.match');shot('bets')
     if not PH:
-        pg.keyboard.press('Enter');shot('bets-code');print('  code',pg.evaluate("document.getElementById('qr').dataset.url"));pg.keyboard.press('Escape');print('  closed',pg.locator('#qr').count()==0,pg.url.split('/')[-1])
+        pg.keyboard.press('Enter');shot('bets-code');print('  code',pg.evaluate("document.getElementById('qr')?.dataset.url||'no card on this page'"));pg.keyboard.press('Escape');print('  closed',pg.locator('#qr').count()==0,pg.url.split('/')[-1])
         pg.keyboard.press('ArrowDown');pg.wait_for_timeout(500);print('  next game',pg.url.split('=')[-1]);shot('bets2')
     else:print('  buttons',pg.evaluate("[...document.querySelectorAll('a.open')].map(a=>a.href)"))
     for i,n in enumerate(['players','teams','same','yards','tds']):
         pg.goto(root+f'parlays.html?tab={i}');pg.wait_for_selector('.pfoot');shot('par-'+n)
         if not PH and pg.locator('.cd[data-i]').count():
-            pg.keyboard.press('ArrowRight');pg.keyboard.press('Enter');pg.wait_for_timeout(200);print('  code',(pg.evaluate("document.getElementById('qr').dataset.url") or 'none')[:200])
+            pg.keyboard.press('ArrowRight');pg.keyboard.press('Enter');pg.wait_for_timeout(200);print('  code',(pg.evaluate("document.getElementById('qr')?.dataset.url||'no card on this page'") or 'none')[:200])
             if i==2:shot('par-code')
             pg.keyboard.press('Escape')
     pg.goto(root+'mybets.html');pg.wait_for_selector('.link');shot('live-link');u=pg.evaluate("document.querySelector('.link').dataset.u");k=pg.evaluate("localStorage.getItem('fn-bets')")

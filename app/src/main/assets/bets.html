@@ -16,7 +16,7 @@ function draw(){
   const i=next.indexOf(id);$('pos').innerHTML=next.length>1?`<i data-g="-1">◀</i>Game ${i+1} of ${next.length}<i data-g="1">▶</i>`:'';
   const G=Picks.game(id,D.season,f),good=G.good.slice(0,3),any=G.good.length+G.high.length;
   const card=x=>{const r=reg({legs:[x],bk:x.bk,floor:Picks.am(1/x.m)}),o=x.bk==='dk'?'fd':'dk',ov=x.px[o],H=x.hist;
-    const flag=x.st?x.st+' for this game':x.big?'Model far from the books: check for news first':x.wx?'Weather counted: '+x.wx:'';
+    const flag=x.st?x.st+' for this game':x.big?'Model far from the books: check for news first':x.mate?`${esc(x.mate)} is out: bigger role, but usually overpriced`:x.back?`${esc(x.back)} is out: bigger role, already in the price`:x.wx?'Weather counted: '+x.wx:'';
     return `<section class="cd ${x.bk}" data-i="${r.i}"><div class="w1">${img(x.team)}<b>${esc(x.p)}</b></div><div class="bet">${x.bet}</div>
       <div class="at">${bookImg(x.bk)}<div><small>Bet it at</small><b>${Picks.NAME[x.bk]}</b></div><i>${F(x.px[x.bk])}</i></div>
       <div class="oth">${Picks.NAME[o]} ${ov!=null?(ov===x.px[x.bk]?'has the same price':'has '+F(ov)):'doesn’t offer it'} · $20 wins ${money(20*(Picks.dec(x.px[x.bk])-1))}</div>

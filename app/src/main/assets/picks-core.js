@@ -33,6 +33,15 @@ function weather(w,home){if(!w||DOME.test(home||''))return null;const L=[];let b
   if(w.snow>=.1)add([-.1,-.1,-.1,.2],'snow',true);if(w.wind>=20)add([-.15,-.2,-.15,0],'strong wind',true);if(w.rain>=.25)add([-.17,-.19,-.15,0],'heavy rain',true);
   if(w.q?.[0]?.t<20)add([-.1,-.1,-.06,0],'extreme cold');if(w.wind>=10&&w.wind<20)add([-.07,-.08,-.05,0],'wind');if(w.rain>=.1&&w.rain<.25)add([-.06,-.09,-.05,0],'rain');if(w.rain>=.02&&w.rain<.1)add([-.04,-.05,-.04,0],'light rain');
   if(!L.length)return null;return {e:[0,1,2].map(i=>Math.min(...L.map(x=>x[i]))).concat(Math.max(...L.map(x=>x[3]))),bad,why}}
+/* who moved up because a teammate is out: the top receiver (6+ targets a game) or the lead back (9+ carries), judged on the last 8 games and only if he was playing until lately.
+   Roles do grow (next receivers about +13% targets, the next back about +75% carries, 2021-26), but the books charge for more than that: in 2026 weeks 3-16 overs on teammates of a
+   missing top receiver hit 39% against a price of 50% (269 bets, 35 games). Few games, so only half of that is used. The backs' prices were about right, so those are only labeled */
+const MATE=.2;
+function missing(season,file,gid){const e=file?.ev?.[gid],o={};if(!e)return o;for(const s of [e.a,e.h]){const G=[...(season?.teams?.[s[1]]?.games||[])].sort((a,b)=>new Date(a.date)-new Date(b.date)).slice(-8),by={};if(G.length<3)continue;
+    G.forEach((g,i)=>{for(const p of Object.values(g.players||{})){const k=P.person(p.full||p.name),x=by[k]=by[k]||{n:p.full||p.name,t:0,c:0,a:0,g:0,late:0};x.t+=p.rec?.tgt||0;x.c+=p.rush?.car||0;x.a+=p.pass?.a||0;x.g++;if(i>=G.length-3)x.late++}});
+    const out=new Set((file.inj?.[s[0]]||[]).filter(i=>/^Out|Doubtful|Reserve|Suspen/.test(i.st)).map(i=>P.person(i.n))),R=Object.entries(by).filter(([,x])=>x.g>=3&&x.late>=2),top=f=>R.slice().sort((a,b)=>f(b[1])/b[1].g-f(a[1])/a[1].g),
+      w=top(x=>x.t).slice(0,2).find(([k,x])=>out.has(k)&&x.t/x.g>=6),b=top(x=>x.a?0:x.c)[0];o[s[1]]={wr:w?.[1].n||null,rb:b&&out.has(b[0])&&b[1].c/b[1].g>=9?b[1].n:null}}
+  return o}
 const cdf=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p},inv=p=>{let a=-6,b=6;for(let i=0;i<45;i++){const m=(a+b)/2;cdf(m)<p?a=m:b=m}return a};
 const lo=p=>{const q=Math.min(.98,Math.max(.02,p));return Math.log(q/(1-q))},sig=x=>1/(1+Math.exp(-x));
 /* the books' chance: both sides where posted, else the one price trimmed by 6% */
@@ -42,12 +51,12 @@ function market(l,list,px){const r=l.rule,m=MK[r.stat],k=P.person(nameOf(l)),x=(
 function worth(l,mk,w){const s=l.rule.stat,under=l.rule.kind==='under';let m=l.p;const i=WI[s];if(w&&i!=null&&w.e[i]){const z=w.e[i]/SPREAD[s];m=cdf(inv(m)+(under?-z:z))}
   if(mk==null)return m;const h=l.hist,rate=h?.n>=5?(h.hit+4*mk)/(h.n+4):mk;return sig(lo(mk)+(TRUST[s]||0)*(lo(m)-lo(mk))+(RECORD[s]||0)*(lo(rate)-lo(mk)))}
 /* every player bet the model has for a game, with prices. st = his injury tag, if any */
-function legs(gid,season,file){const e=file?.ev?.[gid],list=file?.props?.[gid]?.list,inj={};if(!e)return [];
+function legs(gid,season,file){const e=file?.ev?.[gid],list=file?.props?.[gid]?.list,inj={},gone=missing(season,file,gid);if(!e)return [];
   for(const s of ['a','h'])for(const i of file.inj?.[e[s][0]]||[])inj[P.person(i.n)]=i.st;
   return (season?.pregame?.[gid]||[]).map((l,i)=>{if(!l.rule||!MK[l.rule.stat])return null;const n=nameOf(l),px=prices(l,list),bk=BK.filter(b=>px[b]!=null).sort((x,y)=>dec(px[y])-dec(px[x]))[0]||null,st=inj[P.person(n)]||'';
-    if(OUT.test(st))return null;const h=l.hist||null,w=weather(file.wx?.[gid],e.h[1]),v=worth(l,market(l,list,px),w);
+    if(OUT.test(st))return null;const h=l.hist||null,w=weather(file.wx?.[gid],e.h[1]),s0=l.rule.stat,mate=/^rec|^td/.test(s0)&&gone[l.team]?.wr||'',back=s0==='rush.yds'&&gone[l.team]?.rb||'',v0=worth(l,market(l,list,px),w),v=mate?sig(lo(v0)+(l.rule.kind==='under'?MATE:-MATE)):v0;
     if(w?.bad&&l.rule.kind!=='under'&&/^(pass|rec)\./.test(l.rule.stat))return null;   // no passing or receiving overs in snow, heavy rain or strong wind
-    return {i,gid,t:'prop',d:e.d,p:clean(n),team:l.team,a:e.a[1],h:e.h[1],stat:l.rule.stat,rule:l.rule,bet:what(l),m:v,raw:l.p,wx:w?.why||'',px,bk,need:bk?need(px[bk]):null,hist:h,st:/Questionable|Game-time|Day-To/.test(st)?st:'',thin:!!(h&&h.n<THIN),big:bk?l.p-need(px[bk])>GAP:false}}).filter(Boolean)}
+    return {i,gid,t:'prop',d:e.d,p:clean(n),team:l.team,a:e.a[1],h:e.h[1],stat:l.rule.stat,rule:l.rule,bet:what(l),m:v,raw:l.p,wx:w?.why||'',mate,back,px,bk,need:bk?need(px[bk]):null,hist:h,st:/Questionable|Game-time|Day-To/.test(st)?st:'',thin:!!(h&&h.n<THIN),big:bk?l.p-need(px[bk])>GAP:false}}).filter(Boolean)}
 const fair=x=>x.bk&&x.m>x.need, edge=x=>x.m-x.need;
 /* one game's page: worth a look, likely but overpriced, not priced yet */
 function game(gid,season,file){const L=legs(gid,season,file),seen=new Set(),one=x=>{if(seen.has(x.p))return false;seen.add(x.p);return true};
@@ -96,5 +105,5 @@ function daily(set,season,file,J){const G=(season?.daily?.games||[]).map(String)
   const up=G.filter(g=>new Date(file?.ev?.[g]?.d)>Date.now()),more=up.length===1?same(up[0],season,file,J,mine).map(s=>({...s,same:true})):build(up);
   if(!own.length&&!more.length)return build(upcoming(file)).slice(0,3).map(s=>({...s,week:true}));   // nothing fair that day: the best of the week
   const key=s=>s.legs.map(x=>x.gid+slipKey(x)).sort().join(),seen=new Set();return [...own,...more].filter(s=>{const k=key(s);if(seen.has(k))return false;seen.add(k);return true}).slice(0,3).sort((x,y)=>x.legs.length-y.legs.length)}
-return {tied,weather,worth,market,best,slipKey,link,BK,NAME,LONG,need,dec,am,prices,legs,game,slip,players,teams,teamBet,teamLegs,nick,same,daily,upcoming,jkey,fair,EDGE,clean,nameOf,what,GAP,THIN};
+return {missing,tied,weather,worth,market,best,slipKey,link,BK,NAME,LONG,need,dec,am,prices,legs,game,slip,players,teams,teamBet,teamLegs,nick,same,daily,upcoming,jkey,fair,EDGE,clean,nameOf,what,GAP,THIN};
 });
