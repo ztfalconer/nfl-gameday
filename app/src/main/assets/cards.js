@@ -1,4 +1,5 @@
 /* Shared by Suggested bets, Parlays and Live Bets: layout, loading, cards, and the code that opens a bet slip on a phone. */
+const SPT=window.SPORT||'nfl';   // tour.html also uses these for the college tournaments
 const Q=new URLSearchParams(location.search),$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PHONE=/^https?:/.test(location.protocol)&&Math.min(screen.width,screen.height)<=600;
 function fit(){
@@ -7,18 +8,19 @@ function fit(){
 addEventListener('resize',fit);fit();setTimeout(fit,500);
 const RAW='https://raw.githubusercontent.com/ztfalconer/nfl-gameday/',five=()=>Math.floor(Date.now()/3e5),get=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()};
 const dt=(d,o)=>new Date(d).toLocaleString('en-US',{timeZone:'America/New_York',...o}),when=d=>dt(d,{weekday:'short',hour:'numeric',minute:'2-digit'}).replace(',','');
-const NFLLOGO=a=>`https://a.espncdn.com/i/teamlogos/nfl/500-dark/${String(a).toLowerCase()}.png`,img=a=>`<img src="${NFLLOGO(a)}" alt="" onerror="this.onerror=()=>this.style.visibility='hidden';this.src=this.src.replace('500-dark','500')">`;
+const NFLLOGO=a=>`https://a.espncdn.com/i/teamlogos/nfl/500-dark/${String(a).toLowerCase()}.png`,CLOGO=a=>{const e=Object.values(D.file?.ev||{}).flatMap(e=>[e.a,e.h]).find(s=>s[1]===a);return e?`https://a.espncdn.com/i/teamlogos/ncaa/500-dark/${e[0]}.png`:''},img=a=>`<img src="${SPT==='nfl'?NFLLOGO(a):CLOGO(a)}" alt="" onerror="this.onerror=()=>this.style.visibility='hidden';this.src=this.src.replace('500-dark','500')">`;
 /* everything the NFL pages read. A file that's missing is simply left out */
 let D={},wxs={};
-async function loadAll(){const X=window.EXTRA_URL||RAW+'cfb-data/',t='?t='+five(),soft=u=>get(u).catch(()=>null);
+async function loadAll(){if(SPT!=='nfl'){const X=window.EXTRA_URL||RAW+'cfb-data/',t='?t='+five(),[file,log]=await Promise.all([SPT+'.json','parlog.json'].map((n,i)=>get((i?X:RAW+'cfb-data/')+n+t).catch(()=>null)));D={...D,file:file||D.file,log:log||D.log,links:D.links||{g:{}}};putBack();return D}
+  const X=window.EXTRA_URL||RAW+'cfb-data/',t='?t='+five(),soft=u=>get(u).catch(()=>null);
   const [season,file,links,joint,log,board]=await Promise.all([soft(RAW+'data/data.json'+t),soft(RAW+'cfb-data/nfl.json'+t),soft(X+'links.json'+t),soft(X+'joint.json'+t),soft(X+'parlog.json'+t),soft('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard')]);
   const nx=board&&Preview.nextWeek(board),b2=nx?await soft('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard'+nx):null;
   D={season:season||D.season,file:file||D.file,links:links||D.links,joint:joint||D.joint,log:log||D.log,evs:(b2||board)?.events||D.evs||[]};putBack();return D}
 /* the saved file first, then live prices for the games on the page, with the books' bet ids so the codes match what's shown */
 const SLIPS={};
-function putBack(){if(D.file)Fresh.restore('nfl',D.file);for(const id in SLIPS){D.links=D.links||{g:{}};D.links.g[id]={dk:{...D.links.g[id]?.dk,...SLIPS[id].dk},fd:{...D.links.g[id]?.fd,...SLIPS[id].fd}}}}
+function putBack(){if(D.file)Fresh.restore(SPT,D.file);for(const id in SLIPS){D.links=D.links||{g:{}};D.links.g[id]={dk:{...D.links.g[id]?.dk,...SLIPS[id].dk},fd:{...D.links.g[id]?.fd,...SLIPS[id].fd}}}}
 async function freshen(ids,max,redraw){if(!D.file||!ids.length)return;let t=0;const show=()=>{if(!$('qr')){putBack();redraw()}};
-  const n=await Fresh.run(ids.map(id=>({sp:'nfl',id,max,slips:1,need:!SLIPS[id]&&!Object.keys(D.links?.g?.[id]?.dk||{}).length,f:()=>D.file})),(x,j)=>{if(j.slips)SLIPS[x.id]=j.slips;if(Date.now()-t>2000){t=Date.now();show()}});if(n)show()}
+  const n=await Fresh.run(ids.map(id=>({sp:SPT,id,max,slips:1,need:!SLIPS[id]&&!Object.keys(D.links?.g?.[id]?.dk||{}).length,f:()=>D.file})),(x,j)=>{if(j.slips)SLIPS[x.id]=j.slips;if(Date.now()-t>2000){t=Date.now();show()}});if(n)show()}
 const asOf=ids=>{const T=ids.map(i=>D.file?.at?.[i]).filter(Boolean).map(x=>+new Date(x));if(!T.length)return '';const o=Math.min(...T);return Date.now()-o>Fresh.KEEP?`<b style="color:#ffc93c">Some prices are from ${dt(o,{hour:'numeric',minute:'2-digit'})}: checking for newer ones.</b> `:`Prices checked ${dt(o,{hour:'numeric',minute:'2-digit'})}. `};
 const F=Preview.fmt,pc=v=>v>=.095?Math.round(v*100)+'%':v>=.01?(v*100).toFixed(0)+'%':'under 1%',money=v=>'$'+(v>=100?Math.round(v).toLocaleString('en-US'):v.toFixed(v<10?2:0));
 /* cards on screen; each keeps what the bet-slip code needs */
@@ -28,7 +30,7 @@ function slipOf(c){return Picks.link(c.legs,c.bk,D.links)}
 function reg(c){CARDS.push(c);const u=slipOf(c);return {i:CARDS.length-1,u,btn:u?`<a class="open" href="${esc(u)}" target="_blank" rel="noopener">Open in ${Picks.NAME[c.bk]}</a>`:''}}
 const bar=(p,n,bad)=>`<div class="g"><u style="width:${Math.min(100,p*100)}%"></u>${n!=null?`<em style="left:${Math.min(99.5,n*100)}%"></em>`:''}</div>`;
 function legRow(x,b,opp){const v=x.px[b];let im,n,d;if(x.t==='prop'){im=img(x.team);n=x.p;d=x.bet.replace('passing yards','pass yards').replace('receiving yards','rec yards').replace('rushing yards','rush yards')}else if(x.t==='TOT'){im=`<span class="ou">${x.side==='over'?'O':'U'}</span>`;n=Picks.teamBet(x);d=`${x.an} at ${x.hn}`}else{im=img(x.team);n=Picks.nick(x);d=x.t==='ML'?'to win':Picks.teamBet(x).replace(Picks.nick(x)+' ','')+' spread'}
-  return `<div class="lg">${im}<div><b>${esc(n)}</b><small>${esc(d)}</small></div><div class="r"><b>${v!=null?F(v):'–'}</b><small>${opp&&x.t!=='TOT'&&x.a?x.a+' at '+x.h+' · ':!opp&&x.team?x.team+' · ':''}${pc(x.m)}</small></div></div>`}
+  return `<div class="lg">${im}<div><b>${esc(n)}</b><small>${esc(d)}</small></div><div class="r"><b>${v!=null?F(v):'–'}</b><small>${opp&&x.t!=='TOT'&&x.a?x.a+' at '+x.h+' · ':''}${pc(x.m)}</small></div></div>`}
 /* the full-screen code */
 function openQR(){const c=CARDS[foc];if(!c)return;const u=slipOf(c);closeQR();const d=document.createElement('div');d.id='qr';d.className=c.legs.length>6?'lots':'';
   if(!u){d.innerHTML=`<div class="none" style="top:400px">No code for this one yet<small>${Picks.NAME[c.bk]||'The sportsbook'} hasn’t given us an id for every leg. It usually shows after the next price update.</small><small>Back to close</small></div>`;$('stage').appendChild(d);return}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
+<title>The Falcons Nest Sportsbook · Tournament Bets</title><link rel="stylesheet" href="cards.css">
+<style>.tabs{position:absolute;left:0;right:0;top:32px}.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;height:896px;margin-top:46px}.pg.n2{grid-template-columns:610px 610px;justify-content:center}.pg.n1{grid-template-columns:610px;justify-content:center}.pg.sm{height:846px;margin-top:10px}.gsel{display:flex;align-items:center;justify-content:center;gap:16px;font-size:30px;font-weight:800;height:54px;margin-top:8px}.gsel img{height:50px;width:50px;object-fit:contain}.gsel small{font-size:22px;color:#a5b0c2;font-weight:600}.gsel i{font-style:normal;cursor:pointer;padding:0 6px}.ph .tabs{position:static}.ph .gsel{font-size:18px;height:auto;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.ph .gsel img{height:30px;width:30px}.ph .gsel small{font-size:14px;width:100%;text-align:center}.ph .gsel i{padding:6px 12px}
+.pg.tb{height:560px;margin-top:150px}#lg.tl{height:auto;width:auto;max-height:104px;max-width:200px}.when{font-size:20px;color:#a5b0c2;font-weight:600;margin-left:auto;white-space:nowrap}.ph .when{font-size:13px}.pg2{position:absolute;right:28px;top:128px;font-size:21px;color:#8794a8}
+.ph .pg.tb{height:560px;margin-top:150px}#lg.tl{max-height:54px;max-width:110px}.ph .pg2{display:none}</style></head><body>
+<div id="stage"><header><img class="logo" src="falcons-nest.png" alt="The Falcons Nest Sportsbook"></header><img id="lg" class="tl" alt=""><nav class="tabs" id="tabs"></nav><div id="body"><div class="none">Loading tournament bets…</div></div></div>
+<script>window.SPORT={cfp:'cfb',mm:'cbb',po:'nfl'}[new URLSearchParams(location.search).get('t')]||'cfb'</script>
+<script src="web.js"></script><script src="extra.js"></script><script src="odds.js"></script><script src="core.js"></script><script src="preview-core.js"></script><script src="picks-core.js"></script><script src="form-core.js"></script><script src="qrcode.js"></script><script src="live.js"></script><script src="fresh.js"></script><script src="cards.js"></script>
+<script>
+/* Bets for one tournament only: tour.html?t=cfp|po|mm. The NFL playoffs use the NFL model; the college ones use form-core.js. */
+const T=Q.get('t')||'cfp',INFO={cfp:['cfp','College Football Playoff','cfp.html','football/college-football',16],mm:['mm','March Madness','mm.html','basketball/mens-college-basketball',11],po:['events/nfl-playoffs','NFL Playoffs','playoffs.html']}[T],NFL=T==='po';
+$('lg').src=`logos/${INFO[0]}.png`;$('lg').alt=INFO[1];document.title='The Falcons Nest Sportsbook · '+INFO[1]+' Bets';
+const TABS=['Best bets','Player parlays','Same game','Team parlays'];let tab=Math.max(0,Math.min(3,+Q.get('tab')||0)),gid=Q.get('event'),pg=0,esp={};
+const PH=()=>document.documentElement.classList.contains('ph');
+/* tournament games still to play, inside a week */
+const ids=()=>{const f=D.file,n=Date.now();return Object.entries(f?.ev||{}).filter(([,e])=>new Date(e.d)>n&&new Date(e.d)-n<7*864e5&&(NFL?D.evs.length===0||D.evs.some(v=>v.season?.type===3):e.big)).sort((a,b)=>new Date(a[1].d)-new Date(b[1].d)).map(([k])=>k)};
+const singles=I=>NFL?I.flatMap(g=>Picks.game(g,D.season,D.file).good.filter(x=>!x.thin&&!x.big&&!x.st)).sort((x,y)=>y.m/y.need-x.m/x.need).slice(0,9):Form.singles(I,D.file);
+const same=g=>NFL?Picks.same(g,D.season,D.file,D.joint):Form.same(g,D.file);
+function one(x){const r=reg({legs:[x],bk:x.bk,floor:Picks.am(1/x.m)}),o=x.bk==='dk'?'fd':'dk',ov=x.px[o],H=x.hist;
+  return `<section class="cd ${x.bk}" data-i="${r.i}"><div class="w1">${img(x.team)}<b>${esc(x.p)}</b><span class="when">${x.a} at ${x.h}</span></div><div class="bet">${esc(x.bet)}</div>
+    <div class="at">${bookImg(x.bk)}<div><small>Bet it at</small><b>${Picks.NAME[x.bk]}</b></div><i>${F(x.px[x.bk])}</i></div>
+    <div class="oth">${Picks.NAME[o]} ${ov!=null?(ov===x.px[x.bk]?'has the same price':'has '+F(ov)):'doesn’t offer it'} · $20 wins ${money(20*(Picks.dec(x.px[x.bk])-1))}</div>
+    <div class="gg"><div class="t2"><span>Our chance <b>${pc(x.m)}</b></span><span>Price needs <b>${pc(x.need)}</b></span></div>${bar(x.m,x.need)}</div>
+    ${H?`<div class="hs"><div><b>${H.hit} of ${H.n}</b><small>games this season</small></div><div><b>${H.hit5} of ${H.n5}</b><small>last ${H.n5}</small></div></div>`:''}${r.btn}</section>`}
+function multi(s,own){const r=reg({legs:s.legs,bk:s.bk,floor:Picks.am(1/s.p),ask:own}),big=v=>F(v).replace(/\B(?=(\d{3})+(?!\d))/g,','),o=s.o,n=new Set(s.legs.map(x=>x.gid)).size,pay=own?1/s.p:s.T[s.bk];
+  return `<section class="cd ${s.bk}" data-i="${r.i}"><h3>${s.title}<small>${own?'same game':n===1?'one game':n+' different games'}</small></h3><div class="at">${bookImg(s.bk)}<div><small>${own?'Try first at':'Bet it at'}</small><b>${Picks.NAME[s.bk]}</b></div><i>${big(own?Picks.am(1/s.p):Picks.am(s.T[s.bk]))}${own?'<small>or better</small>':''}</i></div>
+    <div class="oth">${own?`Legs multiplied: ${Picks.NAME[s.bk]} ${big(Picks.am(s.T[s.bk]))}, ${s.T[o]?Picks.NAME[o]+' '+big(Picks.am(s.T[o])):Picks.NAME[o]+' is missing a leg'}`:s.T[o]?`${Picks.NAME[o]} pays ${big(Picks.am(s.T[o]))}`:`${Picks.NAME[o]} doesn’t offer every leg`}</div>
+    <div class="lgs">${s.legs.map(x=>legRow(x,s.bk,!own)).join('')}</div><div class="gg"><div class="t2"><span>Chance all hit <b>${pc(s.p)}</b></span><span>${own?'Those prices need':'Price needs'} <b>${pc(s.need)}</b></span></div>${bar(s.p,s.need)}</div><div class="w20">$20 ${own?'should win at least':'wins'} <b>${money(20*(pay-1))}</b></div>${r.btn}</section>`}
+const NOTE=NFL?'Chances come from the NFL model. ':'Our chance = the books’ odds, nudged by his hit rate this season. New, no track record yet. ';
+function draw(){CARDS=[];$('tabs').innerHTML=TABS.map((t,i)=>`<b data-t="${i}"${i===tab?' class="on"':''}>${t}</b>`).join('');const I=ids();
+  if(!D.file){$('body').innerHTML='<div class="none">Can’t reach the price file right now<small>Trying again in a moment.</small></div>';return}
+  if(!I.length){$('body').innerHTML=`<div class="none">No ${INFO[1]} games with lines in the next week<small>Bets show here once the next matchups are set and the books post them.</small></div>`;return}
+  let H='',sel='',note='',none='',pos='';
+  if(tab===0){const L=singles(I),N=Math.max(1,Math.ceil(L.length/3));pg=Math.max(0,Math.min(pg,N-1));const S=PH()?L:L.slice(pg*3,pg*3+3);H=S.length?`<div class="cds pg n${S.length} tb">${S.map(one).join('')}</div>`:'';if(N>1)pos=`<div class="pg2">◀ ${pg+1} of ${N} ▶</div>`;note=record(T+'-single');none='No player bet is worth its price right now'}
+  if(tab===1){H=(NFL?Picks.players(D.season,D.file):Form.players(I,D.file)).map(s=>multi({...s,title:s.title||s.legs.length+' legs'})).join('');note='One player from each game, every leg at one book. '+record(T+'-players');none=I.length<2?'Only one game left, so see Same game':'No player parlay is worth its price right now'}
+  if(tab===2){const G=I.filter(g=>same(g).length);if(!G.includes(gid))gid=G[0]||I[0];const e=D.file.ev[gid];H=same(gid).slice(0,3).map(s=>multi(s,true)).join('');sel=`<div class="gsel">${G.length>1?'<i data-g="-1">◀</i>':''}${img(e.a[1])}${esc(e.a[2])} at ${esc(e.h[2])}${img(e.h[1])}${G.length>1?'<i data-g="1">▶</i>':''}<small>${when(e.d)} ET</small></div>`;games=G;note='The book sets its own same-game price: if it’s worse than the big number, pass. '+record(T+'-same');none='No same-game parlay is worth its price right now'}
+  if(tab===3){H=(NFL?Picks.teams(D.season,D.file):Form.teams(I,D.file,esp,INFO[4])).map(s=>multi(s)).join('');note=(NFL?'Chances blend our model with the books’ odds. ':'Chances are the books’ odds, a quarter of the way to ESPN’s win probability. ')+record(T+'-teams');none='No team parlay is worth its price right now'}
+  if(H&&tab)H=`<div class="cds pg n${CARDS.length}${sel?' sm':''}">${H}</div>`;
+  $('body').innerHTML=pos+sel+(H||`<div class="none">${none}<small>Checking again as prices move.</small></div>`)+`<div class="pfoot">${asOf([...new Set(CARDS.flatMap(c=>c.legs.map(l=>l.gid)))])}${tab<3?NOTE:''}${note}<span class="rm">OK: code to bet it on your phone</span></div>`;
+  if(foc>=CARDS.length)foc=CARDS.length-1;if(foc<0&&CARDS.length)foc=0;markCards()}
+let games=[];
+async function espn(){if(NFL)return;for(const g of ids())if(esp[g]==null)try{const j=await get(`https://site.api.espn.com/apis/site/v2/sports/${INFO[3]}/summary?event=${g}`),v=+j.predictor?.homeTeam?.gameProjection;if(v>0)esp[g]=v/100}catch(e){}}
+async function load(){await loadAll();if(!$('qr'))draw();freshen(ids(),Fresh.idle()?18e5:4e5,draw);espn().then(()=>{if(tab===3&&!$('qr'))draw()});clearTimeout(load.t);load.t=setTimeout(load,120000)}
+const setTab=n=>{tab=(n+4)%4;foc=0;pg=0;Q.set('tab',tab);history.replaceState(null,'','?'+Q);draw();scrollTo(0,0);document.querySelector('.tabs .on')?.scrollIntoView({inline:'center',block:'nearest'})};
+const setGame=n=>{if(tab===0){const p=pg;pg+=n;foc=n>0?0:2;draw();if(p===pg)foc=Math.max(0,Math.min(foc,CARDS.length-1));markCards();return}if(tab!==2||games.length<2)return;gid=games[(games.indexOf(gid)+n+games.length)%games.length];foc=n>0?0:99;draw()};
+cardKeys({past:setGame,up:()=>setTab(tab-1),down:()=>setTab(tab+1),back:()=>{location.href='start.html?tournaments=1';return true}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-t]'),g=e.target.closest('[data-g]');if(t)setTab(+t.dataset.t);if(g)setGame(+g.dataset.g)});
+load();
+</script></body></html>

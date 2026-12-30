@@ -17,7 +17,7 @@ function prices(l,list){const r=l.rule||{},m=MK[r.stat];if(!m)return {};const k=
     if(q&&q[0]!=null&&q[1]!=null&&(x[b+'n']?q[0]===n:Math.floor(q[0])+1===n))o[b]=q[1]}
   return o}
 /* the bet's key in links.json */
-const slipKey=l=>{const r=l.rule;if(l.t==='ML')return 'ml|'+(l.team===l.h?'h':'a');if(l.t==='SPR')return `sp|${l.team===l.h?'h':'a'}|${l.line}`;if(l.t==='TOT')return `tot|${l.side==='over'?'o':'u'}|${l.line}`;const m=MK[r?.stat];if(!m)return null;const n=P.person(nameOf(l)||l.p);return m==='td'?n+'|td':r.kind==='under'?`${n}|${m}|u${r.line}`:`${n}|${m}|${r.kind==='over'?Math.floor(r.line)+1:r.line}`};
+const slipKey=l=>{if(l.sk)return l.sk;const r=l.rule;if(l.t==='ML')return 'ml|'+(l.team===l.h?'h':'a');if(l.t==='SPR')return `sp|${l.team===l.h?'h':'a'}|${l.line}`;if(l.t==='TOT')return `tot|${l.side==='over'?'o':'u'}|${l.line}`;const m=MK[r?.stat];if(!m)return null;const n=P.person(nameOf(l)||l.p);return m==='td'?n+'|td':r.kind==='under'?`${n}|${m}|u${r.line}`:`${n}|${m}|${r.kind==='over'?Math.floor(r.line)+1:r.line}`};
 /* a link that opens the book with every leg on the slip, or null when a leg has no id */
 function link(L,b,K){const I=L.map(x=>K?.g?.[x.gid]?.[b]?.[slipKey(x)]);if(!I.length||I.some(v=>!v))return null;
   if(b==='dk')return 'https://sportsbook.draftkings.com/?outcomes='+I.map(encodeURIComponent).join('+');
@@ -76,5 +76,5 @@ function daily(set,season,file,J){const G=(season?.daily?.games||[]).map(String)
   const up=G.filter(g=>new Date(file?.ev?.[g]?.d)>Date.now()),more=up.length===1?same(up[0],season,file,J,mine).map(s=>({...s,same:true})):build(up);
   if(!own.length&&!more.length)return build(upcoming(file)).slice(0,3).map(s=>({...s,week:true}));   // nothing fair that day: the best of the week
   const key=s=>s.legs.map(x=>x.gid+slipKey(x)).sort().join(),seen=new Set();return [...own,...more].filter(s=>{const k=key(s);if(seen.has(k))return false;seen.add(k);return true}).slice(0,3).sort((x,y)=>x.legs.length-y.legs.length)}
-return {slipKey,link,BK,NAME,LONG,need,dec,am,prices,legs,game,slip,players,teams,teamBet,teamLegs,nick,same,daily,upcoming,jkey,fair,EDGE,clean,nameOf,what,GAP,THIN};
+return {best,slipKey,link,BK,NAME,LONG,need,dec,am,prices,legs,game,slip,players,teams,teamBet,teamLegs,nick,same,daily,upcoming,jkey,fair,EDGE,clean,nameOf,what,GAP,THIN};
 });

@@ -3,7 +3,7 @@
    Turn the phone sideways and the full TV board comes back. */
 (function(){
 if(!/^https?:$/.test(location.protocol))return;
-if(/(mm|cfp|preview|playoffs|best|bets|parlays|mybets)\.html/.test(location.pathname))return;   // these have their own phone layouts, below
+if(/(mm|cfp|preview|playoffs|best|bets|parlays|mybets|tour)\.html/.test(location.pathname))return;   // these have their own phone layouts, below
 const H=document.documentElement, V='__WEBV__';
 const page=/(cbb|pro)\.html/.test(location.pathname)?'cbb':/cfb\.html/.test(location.pathname)?'cfb':/index\.html/.test(location.pathname)?'nfl':'start';
 const meta=document.querySelector('meta[name=viewport]');
@@ -246,8 +246,8 @@ function paint(){
 addEventListener('DOMContentLoaded',()=>{
   const st=document.getElementById('stage'),hd=st.querySelector('header'),mk=(tag,id,html)=>{const e=document.createElement(tag);e.id=id;e.innerHTML=html;return e};
   const b=mk('button','phback',ic('<path d="M15 5l-7 7 7 7"/>'));b.setAttribute('aria-label','Back');b.onclick=()=>handleBack();hd.insertBefore(b,hd.firstChild);
-  const nav=mk('nav','phnav',`<button class="on" data-n="t">${ic('<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v4M8 20h8"/>')}Tournaments</button><button data-n="s">${ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>')}Sports</button>`);
-  nav.onclick=e=>{const n=e.target.closest('button')?.dataset.n;if(n==='t')handleBack();if(n==='s')location.href='start.html'};
+  const nav=mk('nav','phnav',`<button class="on" data-n="t">${ic('<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v4M8 20h8"/>')}Tournaments</button><button data-n="b">${ic('<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM9 7v10"/>')}Bets</button><button data-n="s">${ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>')}Sports</button>`);
+  nav.onclick=e=>{const n=e.target.closest('button')?.dataset.n;if(n==='t')handleBack();if(n==='b')location.href='tour.html?t='+{cfp:'cfp',mm:'mm',playoffs:'po'}[kind];if(n==='s')location.href='start.html'};
   st.append(mk('div','phbr',''),nav);
   st.addEventListener('click',e=>{const t=e.target.closest('[data-r]');if(t){sel=/^\d$/.test(t.dataset.r)?+t.dataset.r:t.dataset.r;paint();const y=document.getElementById('bkt').getBoundingClientRect().top+scrollY-60;if(scrollY>y)scrollTo(0,y)}});
   const tv=window.draw;window.draw=function(){tv();if(mq.matches)paint()};   // every refresh of the board redraws the phone page too

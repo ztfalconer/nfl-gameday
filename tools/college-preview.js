@@ -118,6 +118,8 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue,hoops,b
   await sport({key:'cbb',espn:'basketball/mens-college-basketball',odds:'basketball_ncaab',floor:bbFloor??Infinity,plSport:'basketball_ncaab',plDue:true,props:true,hoops:true,
     events:b.filter(e=>pre(e)&&(teams(e).some(t=>(t.curatedRank?.current||99)<=25||['127','9'].includes(t.id))||/NCAA.*Championship/i.test(e.competitions[0].notes?.[0]?.headline||''))),
     due:o=>bbFloor!=null&&(!o.oddsAt||etDay(o.oddsAt)!==etDay(Date.now()))});
+  // mark the NCAA tournament games, for the March Madness bets page
+  try{const file=path.join(OUT,'cbb.json'),d=JSON.parse(fs.readFileSync(file)),M=b.filter(e=>/NCAA.*(Championship|Tournament)|March Madness/i.test(e.competitions[0].notes?.[0]?.headline||''));let n=0;for(const e of M)if(d.ev?.[e.id]){d.ev[e.id].big=1;n++}if(n)fs.writeFileSync(file,JSON.stringify(d))}catch(err){}
   // every other college game today: one request brings both books' lines for all of them (no player props, records or logs). x marks them
   if(pl&&!(pl.left()!=null&&pl.left()<RESERVE))try{const file=path.join(OUT,'cbb.json'),d=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):{pv:2},more=b.filter(e=>pre(e)&&!d.ev?.[e.id]||d.ev?.[e.id]?.x&&pre(e)),keep=new Set(b.filter(pre).map(e=>e.id));
     for(const k of Object.keys(d.ev||{}))if(!keep.has(k)){delete d.ev[k];delete d.games?.[k];delete d.at?.[k]}

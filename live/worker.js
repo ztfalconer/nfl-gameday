@@ -1,6 +1,6 @@
 /* Live prices for the game open in the app: GET /live?sport=nfl|cfb|cbb|nba|nhl&event=ESPN_ID
    &max=SECONDS says an answer up to that old is fine: pages that list many games use it, and they stop at BULK requests left so the open game never runs out.
-   &slips=1 (NFL) adds the books' own bet ids, for links that open a bet slip.
+   &slips=1 adds the books' own bet ids, for links that open a bet slip.
    Runs on Cloudflare's free plan and holds PROPLINE_KEY as a secret. Nothing is fetched unless the app asks, and one game is fetched at most once a minute
    however many screens ask. With FLOOR requests left, or if PropLine fails, SharpAPI (secret SHARPAPI_KEY, optional) takes over; without it the app falls back to the hourly file. */
 import PL from '../tools/lib/propline.js';
@@ -24,7 +24,7 @@ export default {async fetch(req,env,ctx){
         const pl=PL.client(env.PROPLINE_KEY),list=await cached('events/'+sp[0],1800,()=>pl.events(sp[0]).then(L=>L.map(({id,home_team_id,away_team_id,home_team,away_team,commence_time})=>({id,home_team_id,away_team_id,home_team,away_team,commence_time}))));
         const x=PL.find(list,g,g.date);why='not listed';
         if(x){const o=await pl.odds(sp[0],x.id,sp[2]),lines=PL.lines(o,g,true);if(pl.left()!=null)ctx.waitUntil(C.put(key('left'),new Response(String(pl.left()),{headers:{'cache-control':'public, max-age=900'}})));
-          if(sp[0]==='football_nfl')ctx.waitUntil(C.put(key(SL),new Response(JSON.stringify(PL.slips(o,g)),{headers:{'cache-control':'public, max-age='+HOLD}})));
+          ctx.waitUntil(C.put(key(SL),new Response(JSON.stringify(PL.slips(o,g)),{headers:{'cache-control':'public, max-age='+HOLD}})));
           if(Object.keys(lines).length)return {at:new Date().toISOString(),lines,props:PL.props(o,true)}}
       }catch(e){why='PropLine down'}
       if(!env.SHARPAPI_KEY||bulk)return old?.at?old:{none:why};   // the backup allows 12 requests a minute, so it only serves the open game

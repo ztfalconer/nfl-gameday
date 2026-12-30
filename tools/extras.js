@@ -4,7 +4,7 @@
    joint.json  how often the model's legs hit together in its simulated games (same-game parlays)
    links.json  the books' own bet ids, so a code or button can open the bet slip
    parlog.json practice record of what the suggested bets and parlay pages showed */
-const fs=require('fs'),path=require('path'),P=require('../app/src/main/assets/preview-core.js'),Core=require('../app/src/main/assets/core.js'),Picks=require('../app/src/main/assets/picks-core.js');
+const fs=require('fs'),path=require('path'),P=require('../app/src/main/assets/preview-core.js'),Core=require('../app/src/main/assets/core.js'),Picks=require('../app/src/main/assets/picks-core.js'),Form=require('../app/src/main/assets/form-core.js');
 const rd=f=>{try{return JSON.parse(fs.readFileSync(f,'utf8'))}catch(e){return null}},mins=t=>Math.round(new Date(t)/6e4);
 const SP=['nfl','cfb','cbb','nba','nhl'],B=[['draftkings','dk'],['fanduel','fd']];
 const push=(o,k,b,t,v)=>{if(v==null)return;const L=((o[k]=o[k]||{})[b]=o[k][b]||[]);if(!L.length||L[L.length-1][1]!==v&&L[L.length-1][0]<=t)L.push([t,v])};
@@ -46,17 +46,23 @@ function note(log,season,file,J,now=Date.now()){const O=log.open,add=(k,kind,L,e
     for(const s of Picks.same(g,season,file,J)||[])add(`sg:${g}:${s.title}`,'same',s.legs,{bk:s.bk,p:+s.p.toFixed(4)})}
   const day=new Date(now).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
   for(const [kind,L] of [['players',Picks.players(season,file,now)],['teams',Picks.teams(season,file,now)]])for(const s of L)if(s.ok&&s.legs.some(x=>soon(x.gid)))add(`${kind}:${day}:${s.legs.length}:${s.title||''}`,kind,s.legs,{bk:s.bk,price:Picks.am(s.T[s.bk]),p:+s.p.toFixed(4)})}
-function legWon(l,sum){const c=sum?.header?.competitions?.[0],T=c?.competitors||[];if(!c?.status?.type?.completed)return null;const h=T.find(x=>x.homeAway==='home'),a=T.find(x=>x.homeAway==='away');
+/* the tournament bet pages: same idea, one entry per pick. t = cfp or mm, f = that sport's price file. sp says how to read the box score */
+function noteTour(log,t,sp,f,now=Date.now()){const ids=Object.entries(f?.ev||{}).filter(([,e])=>{const d=new Date(e.d)-now;return e.big&&d>0&&d<24*36e5}).map(([k])=>k),add=(k,kind,L,x)=>{if(log.seen[k])return;log.seen[k]=mins(now);log.open.push({k,kind,sp,at:mins(now),legs:L.map(l=>({gid:l.gid,t:'prop',sp,p:l.p,team:l.team,tid:l.tid,stat:l.stat,key:l.key,bet:l.bet,m:+l.m.toFixed(4),px:l.px})),...x})};
+  for(const g of ids)if(!log.seen['t:'+g]){const S=Form.singles([g],f,3);if(!S.length)continue;log.seen['t:'+g]=mins(now);for(const x of S)add(`t:${g}:${x.sk}`,t+'-single',[x],{bk:x.bk,price:x.px[x.bk],p:x.m});for(const s of Form.same(g,f))add(`tg:${g}:${s.title}`,t+'-same',s.legs,{bk:s.bk,p:+s.p.toFixed(4)})}
+  if(ids.length>1){const day=new Date(now).toLocaleDateString('en-CA',{timeZone:'America/New_York'});for(const s of Form.players(ids,f))add(`tp:${t}:${day}:${s.legs.length}`,t+'-players',s.legs,{bk:s.bk,price:Picks.am(s.T[s.bk]),p:+s.p.toFixed(4)})}}
+function legWon(l,sum){if(l.sp){if(!sum?.header?.competitions?.[0]?.status?.type?.completed)return null;const pl=l.sp==='cbb'?P.hoopLog(sum,l.tid):Object.fromEntries(Object.values(Core.extract(sum,l.tid,{id:l.gid})?.players||{}).filter(p=>p.pass||p.rush||p.rec).map(p=>[p.full||p.name,P.logLine(p)])),name=Object.keys(pl||{}).find(n=>P.person(n)===P.person(l.p))||Object.keys(pl||{}).find(n=>P.initial(n)===P.initial(l.p));if(!name)return 'push';
+    const v=P.games(l.stat,name,[{d:1,p:pl}])[0]?.v??0,n=+l.key.slice(1);return (l.key==='yes'?v>0:l.key[0]==='o'?v>=n:v<n)?1:0}
+  const c=sum?.header?.competitions?.[0],T=c?.competitors||[];if(!c?.status?.type?.completed)return null;const h=T.find(x=>x.homeAway==='home'),a=T.find(x=>x.homeAway==='away');
   if(l.t!=='prop'){const m=+h.score-+a.score,mine=l.team===l.h?m:-m;if(l.t==='TOT'){const d=+h.score+ +a.score-l.line;return d===0?'push':(d>0)===(l.side==='over')?1:0}const d=mine+(l.t==='SPR'?l.line:0);return d===0?'push':d>0?1:0}
   let v=null;for(const t of [h,a]){const pl=Core.extract(sum,t.id,{id:l.gid})?.players||{};for(const p of Object.values(pl))if(P.person(p.full||p.name)===P.person(l.p)){const [k,q]=l.stat.split('.');v=l.stat==='td'?(p.rush?.td||0)+(p.rec?.td||0):p[k]?.[q==='rec'?'rec':q]??0}}
   if(v==null)return 'push';   // never played: books void it
   const r=l.rule;return (r.kind==='atLeast'?v>=r.line:r.kind==='over'?v>r.line:v<r.line)?1:0}
-async function grade(log,get,now=Date.now()){const ids=[...new Set(log.open.flatMap(b=>b.legs.map(l=>l.gid)))],S={};
-  for(const id of ids)try{const j=await get(id);if(j?.header?.competitions?.[0]?.status?.type?.completed)S[id]=j}catch(e){}
+async function grade(log,get,now=Date.now()){const ids=new Map(log.open.flatMap(b=>b.legs.map(l=>[l.gid,l.sp]))),S={};
+  for(const [id,sp] of ids)try{const j=await get(id,sp);if(j?.header?.competitions?.[0]?.status?.type?.completed)S[id]=j}catch(e){}
   log.open=log.open.filter(b=>{const R=b.legs.map(l=>S[l.gid]?legWon(l,S[l.gid]):null);if(R.includes(0)||!R.includes(null)){const live=b.legs.filter((_,i)=>R[i]===1),won=!R.includes(0),t=log.tot[b.kind]=log.tot[b.kind]||{n:0,w:0,l:0,push:0,exp:0,profit:0};
       if(won&&!live.length)t.push++;else{t.n++;t.exp+=b.p;won?t.w++:t.l++;if(b.price!=null)t.profit+=won?100*(live.reduce((q,l)=>q*Picks.dec(l.px[b.bk]),1)-1):-100}return false}return now/6e4-b.at<14*1440});
   for(const k of Object.keys(log.seen))if(now/6e4-log.seen[k]>21*1440)delete log.seen[k]}
-module.exports={links,moves,seed,note,grade,legWon,joint,push};
+module.exports={noteTour,links,moves,seed,note,grade,legWon,joint,push};
 if(require.main===module)(async()=>{const OUT=process.argv[2],f=n=>path.join(OUT,n+'.json'),files=Object.fromEntries(SP.map(s=>[s,rd(f(s))])),save=(n,o)=>fs.writeFileSync(f(n),JSON.stringify(o));
   let rows=[];try{rows=fs.readFileSync(process.env.NFL_ODDS,'utf8').split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l)}catch(e){return {}}}).filter(r=>r.ko&&new Date(r.ko)>Date.now())}catch(e){}
   const M=moves(rd(f('moves')),files,rows);save('moves',M);console.log('line history',SP.map(s=>s+' '+Object.keys(M[s]).length).join(', '));
@@ -64,4 +70,5 @@ if(require.main===module)(async()=>{const OUT=process.argv[2],f=n=>path.join(OUT
   const K=links(rd(f('links')),rd(process.env.SLIPS||''),season,files.nfl);save('links',K);console.log('bet slip links',Object.keys(K.g).length,'games');
   const t=Date.now(),J=joint(season,rd(f('joint')),process.env.HISTORY_DIR);save('joint',J);console.log('same-game chances',Object.keys(J.g).length,'games in',Date.now()-t,'ms');
   const log=rd(f('parlog'))||{since:new Date().toISOString(),open:[],seen:{},tot:{}};if(files.nfl?.ev)note(log,season,files.nfl,J);
-  await grade(log,async id=>(await fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event='+id)).json());log.at=new Date().toISOString();save('parlog',log);console.log('practice record',JSON.stringify(log.tot),log.open.length,'open')})().catch(e=>{console.log('extras: '+e.message)});
+  if(files.cfb?.ev)noteTour(log,'cfp','cfb',files.cfb);if(files.cbb?.ev)noteTour(log,'mm','cbb',files.cbb);
+  await grade(log,async (id,sp)=>(await fetch(`https://site.api.espn.com/apis/site/v2/sports/${{cfb:'football/college-football',cbb:'basketball/mens-college-basketball'}[sp]||'football/nfl'}/summary?event=${id}`)).json());log.at=new Date().toISOString();save('parlog',log);console.log('practice record',JSON.stringify(log.tot),log.open.length,'open')})().catch(e=>{console.log('extras: '+e.message)});

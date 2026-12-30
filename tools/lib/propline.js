@@ -47,7 +47,7 @@ function client(key){let left=null;
   return {left:()=>left,events:s=>get(`/sports/${s}/events`),bulk:s=>get(`/sports/${s}/odds?bookmakers=draftkings,fanduel&markets=h2h,spreads,totals`),odds:(s,id,withProps)=>get(`/sports/${s}/events/${id}/odds?bookmakers=draftkings,fanduel&markets=h2h,spreads,totals${withProps?','+keysFor(s):''}&includeLinks=true&includeBookIds=true`)}}
 /* each book's own id for every NFL line and common prop, so a page can open the bet on the book's slip.
    Keys: ml|h, sp|h|3.5 (that team's number), tot|o|40.5, person|rec|5 (five or more), person|rec|u4.5, person|td */
-function slips(ev,ids){const flip=isTeam(ev,'home',ids.a,ids.an)||isTeam(ev,'away',ids.h,ids.hn),W={pass:1,rush:1,recy:1,rec:1,td:1},out={};
+function slips(ev,ids){const flip=isTeam(ev,'home',ids.a,ids.an)||isTeam(ev,'away',ids.h,ids.hn),W=Object.fromEntries(Object.values(MK).filter(m=>!/^(td|gl)\d$/.test(m)).map(m=>[m,1])),out={};
   for(const b of ev.bookmakers||[]){const s=SHORT[b.key];if(!s)continue;const o=out[s]=out[s]||{},id=x=>s==='dk'?x.book_outcome_id:x.book_market_id&&x.book_outcome_id?x.book_market_id+':'+String(x.book_outcome_id).split(':').pop():null;
     const side=v=>(v==='home')!==flip?'h':'a',set=(k,x)=>{const v=id(x);if(v&&!o[k])o[k]=v};
     for(const m of b.markets||[]){if(m.period||m.suspended_at||m.team)continue;const main=!m.line_type||m.line_type==='main',t=MK[m.key];
@@ -55,7 +55,7 @@ function slips(ev,ids){const flip=isTeam(ev,'home',ids.a,ids.an)||isTeam(ev,'awa
         if(m.key==='h2h'){if(main&&x.side)set('ml|'+side(x.side),x)}
         else if(m.key==='spreads'){if(main&&x.side)set(`sp|${side(x.side)}|${x.point}`,x)}
         else if(m.key==='totals'){if(main)set(`tot|${/^over/i.test(x.name)?'o':'u'}|${x.point}`,x)}
-        else if(W[t]){const n=P.person(bare(x.description||x.name));if(!n)continue;if(t==='td'){if(!/^no$/i.test(x.name))set(n+'|td',x);continue}
+        else if(W[t]){const n=P.person(bare(x.description||x.name));if(!n)continue;if(t==='td'||t==='gl'){if(!/^no$/i.test(x.name))set(n+'|'+t,x);continue}
           const mile=/^(\d+)\+/.exec(x.name);if(mile)set(`${n}|${t}|${mile[1]}`,x);else if(x.point!=null)set(/^over/i.test(x.name)?`${n}|${t}|${Math.floor(x.point)+1}`:`${n}|${t}|u${x.point}`,x)}}}}
   return out}
 module.exports={client,find,lines,props,slips};

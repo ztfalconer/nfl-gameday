@@ -13,7 +13,7 @@ const restore=(sp,f)=>{for(const k in got){const [s,id]=k.split('|');if(s===sp&&
 /* L = [{sp,id,f,max}], most wanted first; f = () => that sport's file, since the file can be read again meanwhile. max = how old (ms) is still fine; need = ask even if the price is fresh (its bet ids are missing). each() runs as answers land */
 async function run(L,each,n=4){if(!root.LIVE_URL||root.document?.hidden)return 0;const seen=new Set(),q=L.filter(x=>{const k=x.sp+'|'+x.id;if(seen.has(k)||!x.need&&age(x.f(),x.id)<=x.max||Date.now()-(asked[k]||0)<Math.min(x.max,12e4))return false;seen.add(k);return true});let i=0,hit=0;
   await Promise.all(Array.from({length:n},async()=>{while(i<q.length){const x=q[i++],k=x.sp+'|'+x.id;asked[k]=Date.now();
-    try{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000),r=await fetch(`${root.LIVE_URL}/live?sport=${x.sp}&event=${encodeURIComponent(x.id)}&max=${Math.round(x.max/1000)}${x.sp==='nfl'&&x.slips?'&slips=1':''}`,{signal:c.signal});clearTimeout(t);const j=r.ok?await r.json():null;
+    try{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000),r=await fetch(`${root.LIVE_URL}/live?sport=${x.sp}&event=${encodeURIComponent(x.id)}&max=${Math.round(x.max/1000)}${x.slips?'&slips=1':''}`,{signal:c.signal});clearTimeout(t);const j=r.ok?await r.json():null;
       if(j?.at){got[k]=j;if(merge(x.f(),x.id,j)){hit++;each&&each(x,j)}}}catch(e){}}}));return hit}
 if(root.addEventListener)for(const e of ['keydown','pointerdown','scroll'])root.addEventListener(e,()=>{last=Date.now()},{passive:true,capture:true});
 /* a TV left on the page slows down after 15 minutes without a button press */
