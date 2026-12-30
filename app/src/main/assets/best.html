@@ -19,9 +19,9 @@ html.ph,html.ph body{overflow:auto;height:auto}html.ph #stage{position:static;wi
 </style></head><body>
 <div id="stage"><header><img class="logo" src="falcons-nest.png" alt="The Falcons Nest Sportsbook"><div id="title">Best Prices</div></header>
 <nav class="tabs" id="tabs"></nav><section class="p" id="list"><div class="none">Comparing prices…</div></section><div class="foot" id="foot"></div></div>
-<script src="web.js"></script><script src="cfp-core.js"></script><script src="odds.js"></script><script src="core.js"></script><script src="preview-core.js"></script>
+<script src="web.js"></script><script src="cfp-core.js"></script><script src="odds.js"></script><script src="core.js"></script><script src="preview-core.js"></script><script src="live.js"></script><script src="fresh.js"></script>
 <script>
-/* The same bet, priced differently at the two books, across every sport. Reads the hourly price files; nothing here costs a request. */
+/* The same bet, priced differently at the two books, across every sport. Opens with the saved price files, then checks each listed game with the live service, the ones on screen first. */
 const P=Preview,$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ET={timeZone:'America/New_York'},dt=(d,o)=>new Date(d).toLocaleString('en-US',{...ET,...o}),ROWS=12;
 const PHONE=/^https?:/.test(location.protocol)&&Math.min(screen.width,screen.height)<=600;
@@ -38,7 +38,6 @@ function bet(r){const g=F[r.sp].ev[r.id],n=r.k==='a'||r.k==='h'?g[r.k][1]:'';
   if(r.t==='ml')return `${n} to win`;if(r.t==='sp')return `${n} ${P.pt(r.n)}`;if(r.t==='tot')return `${r.k==='o'?'Over':'Under'} ${r.n}`;
   const w=WORD[r.m]||'',u=w[0]?.toUpperCase()+w.slice(1);return r.k==='yes'?u:r.k==='u'?`Under ${r.n} ${w}`:r.n!=null?`Over ${r.n} ${w}`:`${r.n1}+ ${w}`}
 /* the player behind a bet: his team, number, position, and how often he gets there this season */
-const COL={ARI:'97233f',ATL:'a71930',BAL:'241773',BUF:'00338d',CAR:'0085ca',CHI:'0b162a',CIN:'fb4f14',CLE:'472a08',DAL:'002a5c',DEN:'0a2343',DET:'0076b6',GB:'204e32',HOU:'00143f',IND:'003b75',JAX:'007487',KC:'e31837',LAC:'0080c6',LAR:'003594',LV:'000000',MIA:'008e97',MIN:'4f2683',NE:'002a5c',NO:'d3bc8d',NYG:'003c7f',NYJ:'115740',PHI:'06424d',PIT:'000000',SEA:'002a5c',SF:'aa0000',TB:'bd1c36',TEN:'4b92db',WSH:'5a1414'},ALT={ARI:'ffffff',CHI:'e64100',CIN:'000000',CLE:'ff3c00',DEN:'fc4c02',GB:'ffb612',LAC:'ffc20e',LAR:'ffd100',NO:'000000',PIT:'ffb612',SEA:'69be28',JAX:'d7a22a',BAL:'ffffff',WSH:'ffb612'};
 let season=null;const known={};
 function who(r){if(r.t!=='prop')return null;const key=r.sp+r.id+r.p;if(known[key])return known[key];const f=F[r.sp],g=f.ev[r.id],k=P.person(r.p),ini=P.initial(r.p),names=s=>Object.values(f.logs?.[s[0]]||{}).flatMap(x=>Object.keys(x.p||{}));
   const has=(s,x)=>f.num?.[s[0]]?.m?.[x]!=null||f.num?.[s[0]]?.p?.[x]!=null||(f.inj?.[s[0]]||[]).some(i=>P.person(i.n)===x)||names(s).some(n=>P.person(n)===x),near=s=>names(s).some(n=>P.initial(n)===ini)||Object.keys(f.num?.[s[0]]?.m||{}).some(q=>ini&&q[0]===ini[0]&&q.endsWith(ini.slice(2).replace(/ /g,'')));
@@ -54,17 +53,27 @@ function draw(){
   const T=['all',...Object.keys(SP).filter(k=>all.some(r=>r.sp===k))];if(!T.includes(tab))tab='all';const L=cur();foc=Math.max(0,Math.min(foc,L.length-1));if(foc<top0)top0=foc;if(foc>=top0+ROWS)top0=foc-ROWS+1;top0=Math.max(0,Math.min(top0,L.length-ROWS));
   $('tabs').innerHTML=T.map(k=>`<b data-t="${k}"${k===tab?' class="on"':''}>${k==='all'?'All':SP[k][0]}<small>${k==='all'?all.length:all.filter(r=>r.sp===k).length}</small></b>`).join('');
   const show=PHONE&&document.documentElement.classList.contains('ph')?L.slice(0,60).map((r,i)=>[r,i]):L.slice(top0,top0+ROWS).map((r,i)=>[r,i+top0]);
-  $('list').innerHTML=L.length?`<table><tr><th></th><th></th><th class="bt">Bet</th><th><img src="logos/dk.png" alt="DraftKings"></th><th><img src="logos/fd.png" alt="FanDuel"></th><th>Extra win on $100</th><th class="ck">Averages</th><th class="ck">Hit this season</th><th class="ck">Last 5</th></tr>${show.map(([r,i])=>{const g=F[r.sp].ev[r.id],w=who(r),st=stat(r,w),gs=r.k==='a'||r.k==='h'?g[r.k]:null,f1=v=>v>=100?Math.round(v):v.toFixed(1);return `<tr data-i="${i}" class="${i===foc&&!PHONE?'foc':''}"><td>${w?pic(tl(r.sp,w.s)):gs?pic(tl(r.sp,gs)):`<img class="lg" src="${logo(r.sp)}" alt="${SP[r.sp][0]}">`}</td><td>${r.t==='prop'?`${esc(r.p)}${w?`<span class="who">${w.pos?esc(w.pos)+', ':''}${esc(w.s[2])}</span>`:''} <span class="b">${esc(bet(r))}</span>`:`${esc(g.a[2])} at ${esc(g.h[2])}<span class="b">${esc(bet(r))}</span>`}<small>${tab==='all'?SP[r.sp][0]+' · ':''}${esc(g.a[1])} at ${esc(g.h[1])} · ${dt(g.d,{weekday:'short',hour:'numeric',minute:'2-digit'})}</small></td><td class="bt">${esc(bet(r))}</td><td class="${r.best==='dk'?'best':''}">${P.fmt(r.dk)}</td><td class="${r.best==='fd'?'best':''}">${P.fmt(r.fd)}</td><td class="more">+$${r.more}${r.gap>.1?'<small style="color:#ff9a8a">may be out of date</small>':''}</td><td class="ck ns">${st?st.yes?'–':f1(st.avg):'–'}</td><td class="ck ns">${st?.hit!=null?st.hit+' of '+st.n:'–'}</td><td class="ck ns">${st?.hit!=null?st.l5+' of '+st.n5:'–'}</td></tr>`}).join('')}</table>`:'<div class="none">No price gaps right now</div>';
+  $('list').innerHTML=L.length?`<table><tr><th></th><th></th><th class="bt">Bet</th><th><img src="logos/dk.png" alt="DraftKings"></th><th><img src="logos/fd.png" alt="FanDuel"></th><th>Extra win on $100</th><th class="ck">Averages</th><th class="ck">Hit this season</th><th class="ck">Last 5</th></tr>${show.map(([r,i])=>{const g=F[r.sp].ev[r.id],w=who(r),st=stat(r,w),gs=r.k==='a'||r.k==='h'?g[r.k]:null,f1=v=>v>=100?Math.round(v):v.toFixed(1);return `<tr data-i="${i}" class="${i===foc&&!PHONE?'foc':''}"><td>${w?pic(tl(r.sp,w.s)):gs?pic(tl(r.sp,gs)):`<img class="lg" src="${logo(r.sp)}" alt="${SP[r.sp][0]}">`}</td><td>${r.t==='prop'?`${esc(r.p)}${w?`<span class="who">${w.pos?esc(w.pos)+', ':''}${esc(w.s[2])}</span>`:''} <span class="b">${esc(bet(r))}</span>`:`${esc(g.a[2])} at ${esc(g.h[2])}<span class="b">${esc(bet(r))}</span>`}<small>${tab==='all'?SP[r.sp][0]+' · ':''}${esc(g.a[1])} at ${esc(g.h[1])} · ${dt(g.d,{weekday:'short',hour:'numeric',minute:'2-digit'})}</small></td><td class="bt">${esc(bet(r))}</td><td class="${r.best==='dk'?'best':''}">${P.fmt(r.dk)}</td><td class="${r.best==='fd'?'best':''}">${P.fmt(r.fd)}</td><td class="more">+$${r.more}${isOld(r)?`<small>${dt(r.at,{hour:'numeric',minute:'2-digit'})} price</small>`:r.gap>.1?'<small style="color:#ff9a8a">check it first</small>':''}</td><td class="ck ns">${st?st.yes?'–':f1(st.avg):'–'}</td><td class="ck ns">${st?.hit!=null?st.hit+' of '+st.n:'–'}</td><td class="ck ns">${st?.hit!=null?st.l5+' of '+st.n5:'–'}</td></tr>`}).join('')}</table>`:'<div class="none">No price gaps right now</div>';
   const sh=Object.values(F).some(f=>Object.keys(f?.sharp||{}).length);
-  $('foot').innerHTML=`Same bet at both books, biggest gaps first. Hit = games this bet would have won. ${L[foc]&&!PHONE?'Prices checked '+dt(L[foc].at,{weekday:'short',hour:'numeric',minute:'2-digit'})+'.':''}${sh?' Some data provided by SharpAPI.':''}${PHONE?'':` ◀ ▶ sport · ▲ ▼ scroll · OK open${L.length?` · ${foc+1} of ${L.length}`:''}`}`;
+  $('foot').innerHTML=`Same bet at both books, biggest gaps first. Hit = games this bet would have won. ${busy&&L.some(isOld)?'<b style="color:#ffc93c">Checking live prices…</b>':L[foc]&&!PHONE?'Prices checked '+dt(L[foc].at,{weekday:'short',hour:'numeric',minute:'2-digit'})+'.':L[0]?'Prices checked '+dt(L[0].at,{hour:'numeric',minute:'2-digit'})+'.':''}${sh?' Some data provided by SharpAPI.':''}${PHONE?'':` ◀ ▶ sport · ▲ ▼ scroll · OK open${L.length?` · ${foc+1} of ${L.length}`:''}`}`;
 }
+const isOld=r=>Date.now()-new Date(r.at)>Fresh.KEEP,rid=r=>r&&r.sp+r.id+r.t+(r.p||'')+(r.m||'')+r.k;
+/* one line per bet: the better side of a player's over/under, or of a spread, isn't listed twice. Prices not checked lately go last, and so do very wide gaps, which are usually one book being out of date */
+function list(){const keep=rid(cur()[foc]),at0=foc===0;all=Object.entries(F).flatMap(([k,f])=>{const seen=new Set();return P.gaps(f).filter(r=>{const id=r.id+(r.t==='prop'?r.p+r.m:r.t);if(seen.has(id))return false;seen.add(id);return true}).map(r=>({...r,sp:k})).filter(r=>r.gap>=.02)}).sort((a,b)=>isOld(a)-isOld(b)||(a.gap>.1)-(b.gap>.1)||b.gap-a.gap);
+  if(!at0){const i=cur().findIndex(r=>rid(r)===keep);if(i>=0){top0+=i-foc;foc=i}}}
+let busy=false,full=0;
+/* on screen: checked every 3 minutes. Everything else: when the page opens and every half hour. Slower on a TV nobody is touching */
+async function check(){clearTimeout(check.t);if(!busy){busy=true;let t=0;const L=cur(),vis=(PHONE&&document.documentElement.classList.contains('ph')?L.slice(0,14):L.slice(top0,top0+ROWS)).map(r=>({sp:r.sp,id:r.id,max:Fresh.idle()?9e5:18e4}));
+    const rest=Date.now()-full>18e5&&!Fresh.idle()||!full?Object.entries(F).flatMap(([sp,f])=>Object.entries(f.ev||{}).filter(([id,e])=>f.games?.[id]&&new Date(e.d)>Date.now()).sort((a,b)=>new Date(a[1].d)-new Date(b[1].d)).map(([id])=>({sp,id,max:Fresh.KEEP*.75}))).sort((a,b)=>(tab!=='all')*((b.sp===tab)-(a.sp===tab))):[];
+    if(rest.length)full=Date.now();const show=()=>{list();draw()};
+    try{const n=await Fresh.run([...vis,...rest].map(x=>({...x,f:()=>F[x.sp]})),()=>{if(Date.now()-t>1500){t=Date.now();show()}});busy=false;if(n||rest.length)show()}finally{busy=false}}
+  check.t=setTimeout(check,3e4)}
 async function load(){
   const R=await Promise.all(Object.keys(SP).map(k=>fetch(`https://raw.githubusercontent.com/ztfalconer/nfl-gameday/cfb-data/${k}.json?t=${Math.floor(Date.now()/3e5)}`,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)));
   Object.keys(SP).forEach((k,i)=>{if(R[i])F[k]=R[i]});for(const k in known)delete known[k];
   if(!season)fetch('https://raw.githubusercontent.com/ztfalconer/nfl-gameday/data/data.json?t='+Math.floor(Date.now()/9e5),{cache:'no-store'}).then(r=>r.json()).then(d=>{season=d;for(const k in known)delete known[k];if(all.length)draw()}).catch(()=>{});
-  /* one line per bet: the better side of a player's over/under, or of a spread, isn't listed twice */
-  all=Object.entries(F).flatMap(([k,f])=>{const seen=new Set();return P.gaps(f).filter(r=>{const id=r.id+(r.t==='prop'?r.p+r.m:r.t);if(seen.has(id))return false;seen.add(id);return true}).map(r=>({...r,sp:k})).filter(r=>r.gap>=.02)}).sort((a,b)=>(a.gap>.1)-(b.gap>.1)||b.gap-a.gap);   // very wide gaps are usually one book being out of date, so they go last
-  if(!Object.keys(F).length)$('list').innerHTML='<div class="none">Can’t load prices right now. Trying again in a moment.</div>';else draw();
+  for(const k in F)Fresh.restore(k,F[k]);list();
+  if(!Object.keys(F).length)$('list').innerHTML='<div class="none">Can’t load prices right now. Trying again in a moment.</div>';else{draw();check()}
   clearTimeout(load.t);load.t=setTimeout(load,Object.keys(F).length?3e5:3e4);
 }
 function open_(r){const g=F[r.sp].ev[r.id],day=new Date(g.d).toLocaleDateString('en-CA',ET).replace(/-/g,'');try{sessionStorage.setItem('best-spot',JSON.stringify({tab,foc,top:top0}))}catch(e){}
@@ -73,8 +82,8 @@ function open_(r){const g=F[r.sp].ev[r.id],day=new Date(g.d).toLocaleDateString(
 window.handleBack=()=>{location.href='start.html';return true};window.toggleSeason=()=>{location.href='start.html'};
 addEventListener('keydown',e=>{const L=cur(),T=[...document.querySelectorAll('.tabs b')].map(b=>b.dataset.t);
   if(e.key==='Escape'||e.key==='Backspace')handleBack();else if(e.key==='ArrowDown'||e.key==='ArrowUp'){foc+=e.key==='ArrowDown'?1:-1;draw()}
-  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){tab=T[(T.indexOf(tab)+(e.key==='ArrowRight'?1:-1)+T.length)%T.length];foc=top0=0;draw()}
+  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){tab=T[(T.indexOf(tab)+(e.key==='ArrowRight'?1:-1)+T.length)%T.length];foc=top0=0;draw();check()}
   else if((e.key==='Enter'||e.key===' ')&&L[foc])open_(L[foc]);else return;e.preventDefault()});
-document.addEventListener('click',e=>{const t=e.target.closest('.tabs b'),r=e.target.closest('tr[data-i]');if(t){tab=t.dataset.t;foc=top0=0;draw()}else if(r)open_(cur()[+r.dataset.i])});
+document.addEventListener('click',e=>{const t=e.target.closest('.tabs b'),r=e.target.closest('tr[data-i]');if(t){tab=t.dataset.t;foc=top0=0;draw();check()}else if(r)open_(cur()[+r.dataset.i])});
 load();
 </script></body></html>

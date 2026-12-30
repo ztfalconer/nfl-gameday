@@ -3,7 +3,7 @@
 <title>The Falcons Nest Sportsbook · Suggested Bets</title><link rel="stylesheet" href="cards.css">
 <style>.sbs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;height:440px}.sb2{display:grid;grid-template-columns:1fr 610px;gap:18px;height:308px;margin-top:18px}.nope{height:440px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:34px;font-weight:700}.nope small{font-size:24px;font-weight:400;color:#a5b0c2;margin-top:8px}.two{grid-template-columns:repeat(2,1fr)}.one{grid-template-columns:1fr}.one .cd{width:610px;justify-self:center}.ph .sb2{display:block;height:auto}.ph .nope{height:auto;padding:26px 10px;font-size:18px;margin-bottom:12px}.ph .nope small{font-size:14px}.ph .one .cd{width:auto}</style></head><body>
 <div id="stage"><header><img class="logo" src="falcons-nest.png" alt="The Falcons Nest Sportsbook"></header><img id="lg" src="logos/nfl.png" alt="NFL"><div id="pos"></div><div id="body"><div class="none">Loading suggested bets…</div></div></div>
-<script src="web.js"></script><script src="extra.js"></script><script src="odds.js"></script><script src="core.js"></script><script src="preview-core.js"></script><script src="picks-core.js"></script><script src="qrcode.js"></script><script src="wx.js"></script><script src="cards.js"></script>
+<script src="web.js"></script><script src="extra.js"></script><script src="odds.js"></script><script src="core.js"></script><script src="preview-core.js"></script><script src="picks-core.js"></script><script src="qrcode.js"></script><script src="wx.js"></script><script src="live.js"></script><script src="fresh.js"></script><script src="cards.js"></script>
 <script>
 /* Suggested bets for one NFL game: bets.html?event=ID. The model's own picks, at the book that pays more, only when the price is fair. */
 let id=Q.get('event'),next=[],wx=null;
@@ -17,7 +17,7 @@ function draw(){
   const G=Picks.game(id,D.season,f),good=G.good.slice(0,3),any=G.good.length+G.high.length;
   const card=x=>{const r=reg({legs:[x],bk:x.bk,floor:Picks.am(1/x.m)}),o=x.bk==='dk'?'fd':'dk',ov=x.px[o],H=x.hist;
     const flag=x.st?x.st+' for this game':x.big?'Big gap with the books: check for news first':'';
-    return `<section class="cd ${x.bk}" data-i="${r.i}"><div class="w1">${shirt(x)}<b>${esc(x.p)}</b><small>${x.team}</small></div><div class="bet">${x.bet}</div>
+    return `<section class="cd ${x.bk}" data-i="${r.i}"><div class="w1">${img(x.team)}<b>${esc(x.p)}</b><small>${x.team}</small></div><div class="bet">${x.bet}</div>
       <div class="at">${bookImg(x.bk)}<div><small>Bet it at</small><b>${Picks.NAME[x.bk]}</b></div><i>${F(x.px[x.bk])}</i></div>
       <div class="oth">${Picks.NAME[o]} ${ov!=null?(ov===x.px[x.bk]?'has the same price':'has '+F(ov)):'doesn’t offer it'} · $20 wins ${money(20*(Picks.dec(x.px[x.bk])-1))}</div>
       <div class="gg"><div class="t2"><span>Our model <b>${pc(x.m)}</b></span><span>Price needs <b>${pc(x.need)}</b></span></div>${bar(x.m,x.need)}</div>
@@ -30,9 +30,9 @@ function draw(){
     <div class="mid"><b>${dt(e.d,{weekday:'long',month:'short',day:'numeric'})}</b><b>${dt(e.d,{hour:'numeric',minute:'2-digit'})} ET</b><span>${[String(c?.broadcasts?.[0]?.names?.[0]||'').split('/')[0],c?.venue?.fullName].filter(Boolean).map(esc).join(' · ')}</span>${wx?Wx.head(wx):''}</div>
     <div class="tm h"><div><b>${esc(h.name)}</b><small>${esc(h.rec)}</small>${outs(h)}</div>${img(h.abbr)}</div></div>${top}
     <div class="sb2">${low}<section class="pn"><table class="sk gl"><tr><th>Game lines, best book</th><th>Price</th><th>Chance</th></tr>${GL||'<tr><td>No lines posted yet</td></tr>'}</table><div class="note" style="margin-top:8px">For reference only. Not suggested picks.</div></section></div>
-    <div class="pfoot">“Price needs” = how often it has to hit to break even. ${modelRecord()} <span class="rm">${good.length?'OK: code to bet it on your phone · ':''}◀ ▶ choose · ▲ ▼ other games</span></div>`;
+    <div class="pfoot">${asOf([id])}“Price needs” = how often it has to hit to break even. ${modelRecord()} <span class="rm">${good.length?'OK: code to bet it on your phone · ':''}◀ ▶ choose · ▲ ▼ other games</span></div>`;
   if(foc>=CARDS.length)foc=CARDS.length-1;if(foc<0&&CARDS.length)foc=0;markCards()}
-async function load(){await loadAll();next=Picks.upcoming(D.file);if(!next.includes(id))id=next[0]||null;const q=$('qr');if(!q)draw();
+async function load(){await loadAll();next=Picks.upcoming(D.file);if(!next.includes(id))id=next[0]||null;const q=$('qr');if(!q)draw();if(id)freshen([id],Fresh.idle()?9e5:55e3,draw);
   const v=D.evs.find(x=>x.id===id)?.competitions[0]?.venue,w=id;Wx.get(v,D.file?.ev?.[id]?.d).then(r=>{if(w===id&&r){wx=r;if(!$('qr'))draw()}});
   clearTimeout(load.t);load.t=setTimeout(load,120000)}
 function go(n){if(next.length<2)return;id=next[(next.indexOf(id)+n+next.length)%next.length];wx=null;foc=n>0?0:99;Q.set('event',id);history.replaceState(null,'','?'+Q);draw();load();scrollTo(0,0)}

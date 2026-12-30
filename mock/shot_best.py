@@ -3,7 +3,7 @@ import sys,json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 R=Path(__file__).resolve().parent.parent;A=R/'app/src/main/assets';out=Path(sys.argv[1]);out.mkdir(exist_ok=True,parents=True);D=Path(sys.argv[2])
-F={k:json.loads((D/f'{k}.json').read_text()) for k in ('nfl','cfb','cbb','nba','nhl')};errs=[]
+F={k:json.loads((D/f'{k}.json').read_text()) for k in ('nfl','cfb','cbb','nba','nhl')};LIVE=[];AT='2026-12-30T16:30:00Z';errs=[]
 def board(k):
     S={'nfl':(2026,2,17)}.get(k,(2026,3 if k=='cfb' else 2,1))
     def t(x,h):return {'homeAway':h,'id':x[0],'score':'0','team':{'id':x[0],'abbreviation':x[1],'displayName':x[2],'shortDisplayName':x[2],'location':x[2],'color':{'248':'c8102e','2483':'00934b','5':'e30526','13':'0056ae','254':'cc0000','2390':'005030'}.get(x[0],'1d428a'),'alternateColor':{'248':'ffffff','2483':'fee11a','2390':'f47321'}.get(x[0],'ffffff')},'records':[{'type':'total','name':'overall','summary':'10-5'}],'curatedRank':{'current':10}}
@@ -14,10 +14,13 @@ KEY={'football/nfl':'nfl','college-football':'cfb','college-basketball':'cbb','b
 with sync_playwright() as p:
     try:b=p.chromium.launch()
     except Exception:b=p.chromium.launch(executable_path='/usr/bin/google-chrome')
-    pg=b.new_context(viewport={'width':1920,'height':1080}).new_page();pg.clock.set_fixed_time('2026-12-29T21:00:00Z')
+    pg=b.new_context(viewport={'width':1920,'height':1080}).new_page();pg.clock.set_fixed_time('2026-12-30T16:31:00Z')
     def route(r):
         u=r.request.url
         if u.startswith('file:'):return r.continue_()
+        if 'falcons-nest-live' in u:
+            q=dict(x.split('=') for x in u.split('?')[1].split('&'));f=json.loads((D/(q['sport']+'.json')).read_text());g=(f.get('games') or {}).get(q['event']);LIVE.append(q)
+            return r.fulfill(json={'at':AT,'lines':g,'props':(f.get('props',{}).get(q['event']) or {}).get('list',[])} if g else {'none':'x'},headers={'access-control-allow-origin':'*'})
         for k in F:
             if f'cfb-data/{k}.json' in u:return r.fulfill(json=F[k])
         if 'data/data.json' in u:return r.fulfill(path='/tmp/data.json',content_type='application/json')
@@ -45,3 +48,4 @@ with sync_playwright() as p:
             shot(n+'-inj')
     b.close()
 print('errors',errs or 'none')
+print('live asks',len(LIVE),LIVE[:2])

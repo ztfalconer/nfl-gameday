@@ -13,10 +13,13 @@ let D={},wxs={};
 async function loadAll(){const X=window.EXTRA_URL||RAW+'cfb-data/',t='?t='+five(),soft=u=>get(u).catch(()=>null);
   const [season,file,links,joint,log,board]=await Promise.all([soft(RAW+'data/data.json'+t),soft(RAW+'cfb-data/nfl.json'+t),soft(X+'links.json'+t),soft(X+'joint.json'+t),soft(X+'parlog.json'+t),soft('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard')]);
   const nx=board&&Preview.nextWeek(board),b2=nx?await soft('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard'+nx):null;
-  D={season:season||D.season,file:file||D.file,links:links||D.links,joint:joint||D.joint,log:log||D.log,evs:(b2||board)?.events||D.evs||[]};return D}
-const num=(tid,n)=>{const m=D.file?.num?.[tid]?.m,k=Preview.person(n);if(!m||m[k]!=null)return m?.[k];const s=Preview.person(String(n).split(' ').pop()),c=Object.keys(m).filter(q=>q[0]===k[0]&&q.endsWith(s));return c.length===1?m[c[0]]:undefined};
-const COL={ARI:'97233f',ATL:'a71930',BAL:'241773',BUF:'00338d',CAR:'0085ca',CHI:'0b162a',CIN:'fb4f14',CLE:'472a08',DAL:'002a5c',DEN:'0a2343',DET:'0076b6',GB:'204e32',HOU:'00143f',IND:'003b75',JAX:'007487',KC:'e31837',LAC:'0080c6',LAR:'003594',LV:'000000',MIA:'008e97',MIN:'4f2683',NE:'002a5c',NO:'d3bc8d',NYG:'003c7f',NYJ:'115740',PHI:'06424d',PIT:'000000',SEA:'002a5c',SF:'aa0000',TB:'bd1c36',TEN:'4b92db',WSH:'5a1414'},ALT={ARI:'ffffff',CHI:'e64100',CIN:'000000',CLE:'ff3c00',DEN:'fc4c02',GB:'ffb612',LAC:'ffc20e',LAR:'ffd100',NO:'000000',PIT:'ffb612',SEA:'69be28',JAX:'d7a22a',BAL:'ffffff',WSH:'ffb612'};
-const shirt=x=>{const e=D.file?.ev?.[x.gid],s=e&&(e.a[1]===x.team?e.a:e.h[1]===x.team?e.h:null);return Preview.jersey(s?num(s[0],x.p):'',COL[x.team],ALT[x.team]||'ffffff')};
+  D={season:season||D.season,file:file||D.file,links:links||D.links,joint:joint||D.joint,log:log||D.log,evs:(b2||board)?.events||D.evs||[]};putBack();return D}
+/* the saved file first, then live prices for the games on the page, with the books' bet ids so the codes match what's shown */
+const SLIPS={};
+function putBack(){if(D.file)Fresh.restore('nfl',D.file);for(const id in SLIPS){D.links=D.links||{g:{}};D.links.g[id]={dk:{...D.links.g[id]?.dk,...SLIPS[id].dk},fd:{...D.links.g[id]?.fd,...SLIPS[id].fd}}}}
+async function freshen(ids,max,redraw){if(!D.file||!ids.length)return;let t=0;const show=()=>{if(!$('qr')){putBack();redraw()}};
+  const n=await Fresh.run(ids.map(id=>({sp:'nfl',id,max,slips:1,f:()=>D.file})),(x,j)=>{if(j.slips)SLIPS[x.id]=j.slips;if(Date.now()-t>2000){t=Date.now();show()}});if(n)show()}
+const asOf=ids=>{const T=ids.map(i=>D.file?.at?.[i]).filter(Boolean).map(x=>+new Date(x));if(!T.length)return '';const o=Math.min(...T);return Date.now()-o>Fresh.KEEP?`<b style="color:#ffc93c">Some prices are from ${dt(o,{hour:'numeric',minute:'2-digit'})}: checking for newer ones.</b> `:`Prices checked ${dt(o,{hour:'numeric',minute:'2-digit'})}. `};
 const F=Preview.fmt,pc=v=>v>=.095?Math.round(v*100)+'%':v>=.01?(v*100).toFixed(0)+'%':'under 1%',money=v=>'$'+(v>=100?Math.round(v).toLocaleString('en-US'):v.toFixed(v<10?2:0));
 /* cards on screen; each keeps what the bet-slip code needs */
 let CARDS=[],foc=-1;
@@ -24,7 +27,7 @@ const bookImg=b=>`<img src="logos/${b}.png" alt="${Picks.NAME[b]}">`;
 function slipOf(c){return Picks.link(c.legs,c.bk,D.links)}
 function reg(c){CARDS.push(c);const u=slipOf(c);return {i:CARDS.length-1,u,btn:u?`<a class="open" href="${esc(u)}" target="_blank" rel="noopener">Open in ${Picks.NAME[c.bk]}</a>`:''}}
 const bar=(p,n,bad)=>`<div class="g"><u style="width:${Math.min(100,p*100)}%"></u>${n!=null?`<em style="left:${Math.min(99.5,n*100)}%"></em>`:''}</div>`;
-function legRow(x,b,opp){const v=x.px[b];let im,n,d;if(x.t==='prop'){im=shirt(x);n=x.p;d=x.bet.replace('passing yards','pass yards').replace('receiving yards','rec yards').replace('rushing yards','rush yards')}else if(x.t==='TOT'){im=`<span class="ou">${x.side==='over'?'O':'U'}</span>`;n=Picks.teamBet(x);d=`${x.an} at ${x.hn}`}else{im=img(x.team);n=Picks.nick(x);d=x.t==='ML'?'to win':Picks.teamBet(x).replace(Picks.nick(x)+' ','')+' spread'}
+function legRow(x,b,opp){const v=x.px[b];let im,n,d;if(x.t==='prop'){im=img(x.team);n=x.p;d=x.bet.replace('passing yards','pass yards').replace('receiving yards','rec yards').replace('rushing yards','rush yards')}else if(x.t==='TOT'){im=`<span class="ou">${x.side==='over'?'O':'U'}</span>`;n=Picks.teamBet(x);d=`${x.an} at ${x.hn}`}else{im=img(x.team);n=Picks.nick(x);d=x.t==='ML'?'to win':Picks.teamBet(x).replace(Picks.nick(x)+' ','')+' spread'}
   return `<div class="lg">${im}<div><b>${esc(n)}</b><small>${esc(d)}</small></div><div class="r"><b>${v!=null?F(v):'–'}</b><small>${opp&&x.t!=='TOT'&&x.a?x.a+' at '+x.h+' · ':!opp&&x.team?x.team+' · ':''}${pc(x.m)}</small></div></div>`}
 /* the full-screen code */
 function openQR(){const c=CARDS[foc];if(!c)return;const u=slipOf(c);closeQR();const d=document.createElement('div');d.id='qr';d.className=c.legs.length>6?'lots':'';

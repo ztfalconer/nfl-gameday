@@ -1,0 +1,10 @@
+const test=require('node:test'),assert=require('node:assert/strict'),F=require('../app/src/main/assets/fresh.js');
+const old=()=>({ev:{1:{}},at:{1:'2026-12-30T14:00:00Z'},games:{1:{draftkings:{x:1}}},props:{1:{at:'2026-12-30T14:00:00Z',list:[{p:'Ollie Gordon II',m:'td',dk:[null,175,null],fd:[null,230,null]}]}},sharp:{1:1}});
+const live={at:'2026-12-30T16:19:00Z',lines:{draftkings:{x:2}},props:[{p:'Ollie Gordon II',m:'td',dk:[null,170,null],fd:[null,185,null]}]};
+test('a newer live answer replaces lines, props and their time',()=>{const f=old();assert.equal(F.merge(f,'1',live),true);assert.equal(f.props[1].list[0].dk[1],170);assert.equal(f.props[1].list[0].fd[1],185);assert.equal(f.at[1],live.at);assert.equal(f.props[1].at,live.at);assert.equal(f.games[1].draftkings.x,2);assert.equal(f.sharp[1],undefined)});
+test('an older one, or none, changes nothing',()=>{const f=old();assert.equal(F.merge(f,'1',{...live,at:'2026-12-30T13:00:00Z'}),false);assert.equal(F.merge(f,'1',{none:'not listed'}),false);assert.deepEqual(f,old())});
+test('asks once per game, skips fresh ones, and puts answers back after a reload',async()=>{const urls=[];globalThis.LIVE_URL='https://x';globalThis.fetch=async u=>{urls.push(u);return {ok:true,json:async()=>live}};let f=old();
+  const now=new Date().toISOString();const g={ev:{2:{}},at:{2:now}};
+  const n=await F.run([{sp:'nfl',id:'1',max:18e4,f:()=>f},{sp:'nfl',id:'1',max:9e5,f:()=>f},{sp:'nfl',id:'2',max:18e4,f:()=>g}]);assert.equal(n,1);assert.equal(urls.length,1);assert.match(urls[0],/event=1&max=180$/);
+  f=old();F.restore('nfl',f);assert.equal(f.props[1].list[0].fd[1],185);
+  await F.run([{sp:'nfl',id:'1',max:1,f:()=>f}]);delete globalThis.LIVE_URL});

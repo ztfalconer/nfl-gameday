@@ -23,7 +23,7 @@ g1=g('1',CH,DE,'in',17,24,'6:42 - 3rd');g2=g('2',PHI,DAL,'in',27,20,'11:15 - 4th
 BETS=dict(at=0,bets=[dict(id='a',odds=712,stake=25,book='fd',phase='live',settled=None,legs=[P(g1,'Amon-Ra St. Brown','recYds','Receiving Yards',79.5,104,'won'),P(g1,'Jahmyr Gibbs','rushYds','Rushing Yards',79.5,77),P(g1,'Sam LaPorta','rec','Receptions',4.5,4),P(g1,'Jared Goff','passYds','Passing Yards',274.5,181)]),
  dict(id='b',odds=-110,stake=50,book='dk',phase='live',settled=None,legs=[M(g1,'spread','home',-6.5,.5)]),dict(id='c',odds=575,stake=20,book='fd',phase='live',settled=None,legs=[M(g2,'ml','away',0,7),P(g2,'Saquon Barkley','anyTD','Anytime TD (rush/rec)',.5,1,'won')]),
  dict(id='d',odds=-110,stake=30,book=None,phase='pre',settled=None,legs=[M(g3,'spread','away',3.5,0)])])
-errs=[];OF="()=>[...document.querySelectorAll('.pn,.cd,.lgs,.props,.p,.tabs,#stage,.bk,.stack')].filter(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+2).map(e=>[e.className||e.id,e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight])"
+LIVE=[];AT=now;errs=[];OF="()=>[...document.querySelectorAll('.pn,.cd,.lgs,.props,.p,.tabs,#stage,.bk,.stack')].filter(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+2).map(e=>[e.className||e.id,e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight])"
 with sync_playwright() as p:
     b=p.chromium.launch();cx=b.new_context(viewport={'width':402,'height':874},screen={'width':402,'height':874},device_scale_factor=2,is_mobile=True,has_touch=True) if PH else b.new_context(viewport={'width':1920,'height':1080})
     pg=cx.new_page();pg.clock.set_fixed_time(now);state={'linked':False,'asks':[]}
@@ -40,6 +40,9 @@ with sync_playwright() as p:
             state['asks'].append(r.request.headers.get('authorization'))
             if r.request.method=='OPTIONS':return r.fulfill(status=200,headers={'access-control-allow-origin':'*','access-control-allow-headers':'authorization'})
             return r.fulfill(json=BETS,headers={'access-control-allow-origin':'*'}) if state['linked'] else r.fulfill(status=401,json={},headers={'access-control-allow-origin':'*'})
+        if 'falcons-nest-live' in u:
+            q=dict(x.split('=') for x in u.split('?')[1].split('&'));f=json.loads((D/(q['sport']+'.json')).read_text());g=(f.get('games') or {}).get(q['event']);LIVE.append(q)
+            return r.fulfill(json={'at':AT,'lines':g,'props':(f.get('props',{}).get(q['event']) or {}).get('list',[])} if g else {'none':'x'},headers={'access-control-allow-origin':'*'})
         if 'raw.githubusercontent' in u and (D/n).exists():return r.fulfill(path=D/n,content_type='application/json',headers={'access-control-allow-origin':'*'})
         if 'geocoding' in u:return r.fulfill(json=geo(u),headers={'access-control-allow-origin':'*'})
         if 'open-meteo' in u:return r.fulfill(json=wx(),headers={'access-control-allow-origin':'*'})
@@ -73,3 +76,4 @@ with sync_playwright() as p:
         pg.keyboard.press('ArrowDown');pg.keyboard.press('Enter');pg.wait_for_timeout(500);print('  opens',pg.url.split('/')[-1])
     b.close()
 print('errors',errs or 'none')
+print('live asks',len(LIVE),LIVE[:2])
