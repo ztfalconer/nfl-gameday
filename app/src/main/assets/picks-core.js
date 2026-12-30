@@ -24,16 +24,34 @@ function link(L,b,K){const I=L.map(x=>K?.g?.[x.gid]?.[b]?.[slipKey(x)]);if(!I.le
   const q=I.map(v=>v.split(':'));return 'https://sportsbook.fanduel.com/addToBetslip?'+(q.length===1?`marketId=${q[0][0]}&selectionId=${q[0][1]}`:q.map(([m,s],i)=>`marketId[${i}]=${m}&selectionId[${i}]=${s}`).join('&'))}
 const what=l=>{const r=l.rule;if(r.stat==='td')return 'Anytime touchdown';const n=r.kind==='over'?Math.floor(r.line)+1:r.line,u=UNIT[r.stat];return r.kind==='under'?`Under ${r.line} ${u[1]}`:`${n}+ ${u[n===1?0:1]}`};
 const OUT=/^Out|Doubtful|Reserve|Suspen/;
+/* What a bet is worth, for picking and parlays only: the model itself is never changed. Start from the books' own odds with their cut taken out, then move toward the model
+   and toward his season record by as much as each one earned against real prices in 2026 weeks 3-16 (research/results/season_test.txt and picks_blend.md). Zero = it added nothing. */
+const TRUST={'rec.rec':.15,'rec.yds':.2,td:.1},RECORD={'rec.yds':.2};
+/* weather, from every outdoor game since 2021 against each player's own average: [passing yards, receiving yards, catches, rushing yards]. Domes are never touched */
+const DOME=/^(NO|ATL|DET|MIN|LV|ARI|DAL|HOU|IND|LAR|LAC)$/,SPREAD={'pass.yds':.27,'rec.yds':.65,'rec.rec':.5,'rush.yds':.6},WI={'pass.yds':0,'rec.yds':1,'rec.rec':2,'rush.yds':3};
+function weather(w,home){if(!w||DOME.test(home||''))return null;const L=[];let bad=false,why='';const add=(e,n,b)=>{L.push(e);if(b)bad=true;if(!why)why=n};
+  if(w.snow>=.1)add([-.1,-.1,-.1,.2],'snow',true);if(w.wind>=20)add([-.15,-.2,-.15,0],'strong wind',true);if(w.rain>=.25)add([-.17,-.19,-.15,0],'heavy rain',true);
+  if(w.q?.[0]?.t<20)add([-.1,-.1,-.06,0],'extreme cold');if(w.wind>=10&&w.wind<20)add([-.07,-.08,-.05,0],'wind');if(w.rain>=.1&&w.rain<.25)add([-.06,-.09,-.05,0],'rain');if(w.rain>=.02&&w.rain<.1)add([-.04,-.05,-.04,0],'light rain');
+  if(!L.length)return null;return {e:[0,1,2].map(i=>Math.min(...L.map(x=>x[i]))).concat(Math.max(...L.map(x=>x[3]))),bad,why}}
+const cdf=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p},inv=p=>{let a=-6,b=6;for(let i=0;i<45;i++){const m=(a+b)/2;cdf(m)<p?a=m:b=m}return a};
+const lo=p=>{const q=Math.min(.98,Math.max(.02,p));return Math.log(q/(1-q))},sig=x=>1/(1+Math.exp(-x));
+/* the books' chance: both sides where posted, else the one price trimmed by 6% */
+function market(l,list,px){const r=l.rule,m=MK[r.stat],k=P.person(nameOf(l)),x=(list||[]).find(q=>q.m===m&&(P.person(q.p)===k||P.initial(q.p)===P.initial(nameOf(l)))),n=r.kind==='over'?Math.floor(r.line)+1:r.line,V=[];
+  for(const b of BK){if(px[b]==null)continue;const q=x?.[b],two=m!=='td'&&q&&q[1]!=null&&q[2]!=null&&!x[b+'n']&&(r.kind==='under'?q[0]===r.line:Math.floor(q[0])+1===n);V.push(two?need(px[b])/(need(q[1])+need(q[2])):need(px[b])*.94)}
+  return V.length?V.reduce((a,b)=>a+b,0)/V.length:null}
+function worth(l,mk,w){const s=l.rule.stat,under=l.rule.kind==='under';let m=l.p;const i=WI[s];if(w&&i!=null&&w.e[i]){const z=w.e[i]/SPREAD[s];m=cdf(inv(m)+(under?-z:z))}
+  if(mk==null)return m;const h=l.hist,rate=h?.n>=5?(h.hit+4*mk)/(h.n+4):mk;return sig(lo(mk)+(TRUST[s]||0)*(lo(m)-lo(mk))+(RECORD[s]||0)*(lo(rate)-lo(mk)))}
 /* every player bet the model has for a game, with prices. st = his injury tag, if any */
 function legs(gid,season,file){const e=file?.ev?.[gid],list=file?.props?.[gid]?.list,inj={};if(!e)return [];
   for(const s of ['a','h'])for(const i of file.inj?.[e[s][0]]||[])inj[P.person(i.n)]=i.st;
   return (season?.pregame?.[gid]||[]).map((l,i)=>{if(!l.rule||!MK[l.rule.stat])return null;const n=nameOf(l),px=prices(l,list),bk=BK.filter(b=>px[b]!=null).sort((x,y)=>dec(px[y])-dec(px[x]))[0]||null,st=inj[P.person(n)]||'';
-    if(OUT.test(st))return null;const h=l.hist||null;
-    return {i,gid,t:'prop',d:e.d,p:clean(n),team:l.team,a:e.a[1],h:e.h[1],stat:l.rule.stat,rule:l.rule,bet:what(l),m:l.p,px,bk,need:bk?need(px[bk]):null,hist:h,st:/Questionable|Game-time|Day-To/.test(st)?st:'',thin:!!(h&&h.n<THIN),big:bk?l.p-need(px[bk])>GAP:false}}).filter(Boolean)}
+    if(OUT.test(st))return null;const h=l.hist||null,w=weather(file.wx?.[gid],e.h[1]),v=worth(l,market(l,list,px),w);
+    if(w?.bad&&l.rule.kind!=='under'&&/^(pass|rec)\./.test(l.rule.stat))return null;   // no passing or receiving overs in snow, heavy rain or strong wind
+    return {i,gid,t:'prop',d:e.d,p:clean(n),team:l.team,a:e.a[1],h:e.h[1],stat:l.rule.stat,rule:l.rule,bet:what(l),m:v,raw:l.p,wx:w?.why||'',px,bk,need:bk?need(px[bk]):null,hist:h,st:/Questionable|Game-time|Day-To/.test(st)?st:'',thin:!!(h&&h.n<THIN),big:bk?l.p-need(px[bk])>GAP:false}}).filter(Boolean)}
 const fair=x=>x.bk&&x.m>x.need, edge=x=>x.m-x.need;
 /* one game's page: worth a look, likely but overpriced, not priced yet */
 function game(gid,season,file){const L=legs(gid,season,file),seen=new Set(),one=x=>{if(seen.has(x.p))return false;seen.add(x.p);return true};
-  const ok=L.filter(fair).sort((x,y)=>(x.thin||x.big)-(y.thin||y.big)||edge(y)-edge(x)).filter(one);
+  const ok=L.filter(x=>fair(x)&&!x.thin&&!x.big).sort((x,y)=>(x.thin||x.big)-(y.thin||y.big)||edge(y)-edge(x)).filter(one);
   return {good:ok,high:L.filter(x=>x.bk&&!fair(x)).sort((x,y)=>edge(y)-edge(x)),none:L.filter(x=>!x.bk).sort((x,y)=>y.m-x.m)}}
 /* the same legs at one book: decimal price, or null if it doesn't offer them all */
 const at=(L,b)=>L.every(x=>x.px[b]!=null)?L.reduce((a,x)=>a*dec(x.px[b]),1):null;
@@ -61,8 +79,10 @@ function teams(season,file,now){const S=Object.fromEntries(Object.entries(season
 const jkey=(L,k)=>L.map(x=>k.indexOf(slipKey(x))).sort((a,b)=>a-b).join(',');   // legs are matched by the bet itself, so a refreshed model file still lines up
 /* only sets worth betting come back: the chance has to beat the legs' prices by EDGE, because the book's own same-game price usually pays a little less than the legs multiplied */
 const EDGE=1.05,val=s=>s.p/s.need;
+/* how strongly the simulated games tie these legs together (0 = not at all, 1 = as much as possible), applied to the blended chances */
+const tied=(L,j,R=L.map(x=>x.raw))=>{const pr=A=>A.reduce((a,x)=>a*x,1),M=L.map(x=>x.m),r=Math.max(0,Math.min(.6,(j-pr(R))/(Math.min(...R)-pr(R)||1)));return pr(M)+r*(Math.min(...M)-pr(M))};
 function same(gid,season,file,J,only=()=>true){const g=J?.g?.[gid];if(!g?.k)return [];const L=legs(gid,season,file).filter(x=>!x.st&&!x.thin&&!x.big&&only(x)&&g.k.includes(slipKey(x))),out=[],used=new Set();
-  const sets=n=>{const r=[],go=(i,c)=>{if(c.length===n){const p=g.j[jkey(c,g.k)];if(p!=null&&p/g.n>=.1){const s=slip(c,p/g.n);if(s.bk&&val(s)>=EDGE)r.push(s)}return}for(let k=i;k<L.length;k++)if(!c.some(x=>x.p===L[k].p))go(k+1,[...c,L[k]])};go(0,[]);return r.sort((x,y)=>val(y)-val(x))};
+  const sets=n=>{const r=[],go=(i,c)=>{if(c.length===n){const p=g.j[jkey(c,g.k)];if(p!=null&&p/g.n>=.08){const s=slip(c,tied(c,p/g.n,c.map(x=>{const v=g.m?.[g.k.indexOf(slipKey(x))];return v?v/g.n:x.raw})));if(s.bk&&val(s)>=EDGE)r.push(s)}return}for(let k=i;k<L.length;k++)if(!c.some(x=>x.p===L[k].p))go(k+1,[...c,L[k]])};go(0,[]);return r.sort((x,y)=>val(y)-val(x))};
   const S=[sets(2),sets(3),sets(4)],add=(s,title)=>{const k=s&&jkey(s.legs,g.k);if(!s||used.has(k))return;used.add(k);out.push({...s,title,take:am(1/s.p)})};
   S.forEach((A,i)=>add(A[0],['Two legs','Three legs','Four legs'][i]));
   if(out.length<3)add(S.flat().filter(s=>!used.has(jkey(s.legs,g.k))).sort((x,y)=>y.p-x.p)[0],'Most likely');
@@ -70,11 +90,11 @@ function same(gid,season,file,J,only=()=>true){const g=J?.g?.[gid];if(!g?.k)retu
   return out}
 /* the next game day's yardage or touchdown parlays. The model's own 3, 5 and 10-leg sets are kept when the price is fair; the rest are built from that day's fairly priced legs */
 function daily(set,season,file,J){const G=(season?.daily?.games||[]).map(String),td=set==='td',mine=x=>(x.stat==='td')===td;
-  const own=(season?.daily?.[set]||[]).map(D=>{const L=D.legs.map(l=>{const e=file?.ev?.[l.game],px=prices(l,file?.props?.[l.game]?.list),bk=BK.filter(b=>px[b]!=null).sort((x,y)=>dec(px[y])-dec(px[x]))[0];return {gid:l.game,t:'prop',d:e?.d,p:clean(nameOf(l)),team:l.team,a:e?.a?.[1],h:e?.h?.[1],stat:l.rule.stat,rule:l.rule,bet:what(l),m:l.p,px,bk}});
-    return {...slip(L,D.p),size:D.size,same:D.sameGame,take:am(1/D.p),title:`${D.size} legs`}}).filter(s=>s.bk&&val(s)>=(s.same?EDGE:1.0001));
+  const own=(season?.daily?.[set]||[]).map(D=>{const L=D.legs.map(l=>{const e=file?.ev?.[l.game],px=prices(l,file?.props?.[l.game]?.list),bk=BK.filter(b=>px[b]!=null).sort((x,y)=>dec(px[y])-dec(px[x]))[0];return {gid:l.game,t:'prop',d:e?.d,p:clean(nameOf(l)),team:l.team,a:e?.a?.[1],h:e?.h?.[1],stat:l.rule.stat,rule:l.rule,bet:what(l),m:worth(l,market(l,file?.props?.[l.game]?.list,px),weather(file?.wx?.[l.game],e?.h?.[1])),raw:l.p,hist:l.hist||null,px,bk}}),p=tied(L,D.p);
+    return {...slip(L,p),size:D.size,same:D.sameGame,take:am(1/p),title:`${D.size} legs`}}).filter(s=>s.bk&&val(s)>=(s.same?EDGE:1.0001));
   const build=ids=>{const A=ids.flatMap(g=>legs(g,season,file).filter(mine));return [2,3,5,10].map(n=>best(A,n,td?.2:.55)).filter(s=>s&&s.ok).map(s=>({...s,title:`${s.legs.length} legs`}))};
   const up=G.filter(g=>new Date(file?.ev?.[g]?.d)>Date.now()),more=up.length===1?same(up[0],season,file,J,mine).map(s=>({...s,same:true})):build(up);
   if(!own.length&&!more.length)return build(upcoming(file)).slice(0,3).map(s=>({...s,week:true}));   // nothing fair that day: the best of the week
   const key=s=>s.legs.map(x=>x.gid+slipKey(x)).sort().join(),seen=new Set();return [...own,...more].filter(s=>{const k=key(s);if(seen.has(k))return false;seen.add(k);return true}).slice(0,3).sort((x,y)=>x.legs.length-y.legs.length)}
-return {best,slipKey,link,BK,NAME,LONG,need,dec,am,prices,legs,game,slip,players,teams,teamBet,teamLegs,nick,same,daily,upcoming,jkey,fair,EDGE,clean,nameOf,what,GAP,THIN};
+return {tied,weather,worth,market,best,slipKey,link,BK,NAME,LONG,need,dec,am,prices,legs,game,slip,players,teams,teamBet,teamLegs,nick,same,daily,upcoming,jkey,fair,EDGE,clean,nameOf,what,GAP,THIN};
 });

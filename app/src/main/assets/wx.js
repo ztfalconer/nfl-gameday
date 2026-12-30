@@ -9,14 +9,14 @@ const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 function read(h,date){const t0=Math.round(new Date(date)/36e5)*3600,i=h.time.indexOf(t0);if(i<0||i+3>=h.time.length||h.temperature_2m[i]==null)return null;
   const q=[0,1,2,3].map(k=>{const j=i+k,[c,w,s]=kind(h.weather_code[j]);return {k:c,w,s,t:Math.round(h.temperature_2m[j]),wind:Math.round(h.wind_speed_10m[j]),gust:Math.round(h.wind_gusts_10m[j]),pop:h.precipitation_probability?.[j]??null}});
   const top=q.reduce((a,b)=>b.s>a.s?b:a),wind=Math.max(...q.map(x=>x.wind));
-  return {q,wind,icon:top.k,hot:wind>=15||top.s>=3||q[0].t<=20,line:`${q[0].t}° · ${top.w} · wind ${wind} mph`}}
+  return {q,wind,rain:Math.round(100*[0,1,2,3].reduce((a,k)=>{const p=h.precipitation?.[i+k]||0,o=h.precipitation_probability?.[i+k];return a+p*(o==null||o>=50?1:o/100)},0))/100,snow:[0,1,2,3].reduce((a,k)=>a+(h.snowfall?.[i+k]||0),0),icon:top.k,hot:wind>=15||top.s>=3||q[0].t<=20,line:`${q[0].t}° · ${top.w} · wind ${wind} mph`}}
 function place(v){const a=v?.address||{};if(!v||v.indoor||/SoFi/.test(v.fullName||'')||!a.city)return null;return {city:a.city,st:ST[String(a.state||'').toUpperCase()]||a.state||'',country:a.country||''}}
 const memo={};
 async function get(v,date){const p=place(v),ms=new Date(date)-Date.now();if(!p||ms>15*864e5||ms<-6*36e5)return null;const key=p.city+p.st+date;if(memo[key]&&Date.now()-memo[key].at<30*6e4)return memo[key].w;
   try{const ask=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()};
     let g=null;try{g=JSON.parse(localStorage.getItem('wx:'+p.city+p.st))}catch(e){}
     if(!g){const L=(await ask(`https://geocoding-api.open-meteo.com/v1/search?count=20&name=${encodeURIComponent(p.city)}`)).results||[],m=L.find(x=>p.st&&x.admin1===p.st)||(!p.st&&L.find(x=>!p.country||[x.country,x.country_code].some(c=>String(c).toLowerCase()===p.country.toLowerCase())));if(!m)return null;g=[m.latitude,m.longitude];try{localStorage.setItem('wx:'+p.city+p.st,JSON.stringify(g))}catch(e){}}
-    const w=read((await ask(`https://api.open-meteo.com/v1/forecast?latitude=${g[0]}&longitude=${g[1]}&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timeformat=unixtime&forecast_days=16`)).hourly,date);
+    const w=read((await ask(`https://api.open-meteo.com/v1/forecast?latitude=${g[0]}&longitude=${g[1]}&hourly=temperature_2m,precipitation_probability,precipitation,snowfall,weather_code,wind_speed_10m,wind_gusts_10m&precipitation_unit=inch&temperature_unit=fahrenheit&wind_speed_unit=mph&timeformat=unixtime&forecast_days=16`)).hourly,date);
     memo[key]={at:Date.now(),w};return w}catch(e){return memo[key]?.w||null}}
 const box=w=>`<h2>Weather</h2><table class="wt"><tr>${['Kickoff','2nd quarter','3rd quarter','4th quarter'].map(x=>`<th>${x}</th>`).join('')}</tr><tr>${w.q.map(x=>`<td>${icon(x.k)}</td>`).join('')}</tr><tr>${w.q.map(x=>`<td>${x.t}°</td>`).join('')}</tr><tr class="s">${w.q.map(x=>`<td class="${x.wind>=15?'hot':''}">${x.wind} mph</td>`).join('')}</tr></table>`;
 const head=w=>`<span class="wx${w.hot?' hot':''}">${icon(w.icon)}${w.line}</span>`;

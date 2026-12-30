@@ -69,6 +69,8 @@ if(require.main===module)(async()=>{const OUT=process.argv[2],f=n=>path.join(OUT
   const season=rd(process.env.DATA);if(!season)return console.log('no NFL data file');
   const K=links(rd(f('links')),rd(process.env.SLIPS||''),season,files.nfl);save('links',K);console.log('bet slip links',Object.keys(K.g).length,'games');
   const t=Date.now(),J=joint(season,rd(f('joint')),process.env.HISTORY_DIR);save('joint',J);console.log('same-game chances',Object.keys(J.g).length,'games in',Date.now()-t,'ms');
-  const log=rd(f('parlog'))||{since:new Date().toISOString(),open:[],seen:{},tot:{}};if(files.nfl?.ev)note(log,season,files.nfl,J);
+  const log=rd(f('parlog'))||{since:new Date().toISOString(),open:[],seen:{},tot:{}};if(files.nfl?.ev){   // the same forecasts the pages use
+    files.nfl.wx={};try{const Wx=require('../app/src/main/assets/wx.js'),B='https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard',b=await (await fetch(B)).json(),nx=P.nextWeek(b),E=nx?(await (await fetch(B+nx)).json()).events:b.events;for(const e of E||[])if(files.nfl.ev[e.id]&&new Date(e.date)>Date.now()){const w=await Wx.get(e.competitions[0].venue,e.date);if(w)files.nfl.wx[e.id]=w}}catch(e){console.log('forecasts',e.message)}
+    console.log('forecasts',Object.keys(files.nfl.wx).length);note(log,season,files.nfl,J)}
   if(files.cfb?.ev)noteTour(log,'cfp','cfb',files.cfb);if(files.cbb?.ev)noteTour(log,'mm','cbb',files.cbb);
   await grade(log,async (id,sp)=>(await fetch(`https://site.api.espn.com/apis/site/v2/sports/${{cfb:'football/college-football',cbb:'basketball/mens-college-basketball'}[sp]||'football/nfl'}/summary?event=${id}`)).json());log.at=new Date().toISOString();save('parlog',log);console.log('practice record',JSON.stringify(log.tot),log.open.length,'open')})().catch(e=>{console.log('extras: '+e.message)});

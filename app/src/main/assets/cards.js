@@ -18,7 +18,10 @@ async function loadAll(){if(SPT!=='nfl'){const X=window.EXTRA_URL||RAW+'cfb-data
   D={season:season||D.season,file:file||D.file,links:links||D.links,joint:joint||D.joint,log:log||D.log,evs:(b2||board)?.events||D.evs||[]};putBack();return D}
 /* the saved file first, then live prices for the games on the page, with the books' bet ids so the codes match what's shown */
 const SLIPS={};
-function putBack(){if(D.file)Fresh.restore(SPT,D.file);for(const id in SLIPS){D.links=D.links||{g:{}};D.links.g[id]={dk:{...D.links.g[id]?.dk,...SLIPS[id].dk},fd:{...D.links.g[id]?.fd,...SLIPS[id].fd}}}}
+/* kickoff forecasts for the week's outdoor games, so the chances can use them */
+const FC={};
+async function forecasts(redraw){if(SPT!=='nfl'||!window.Wx)return;let n=0;await Promise.all((D.evs||[]).filter(e=>D.file?.ev?.[e.id]&&new Date(e.date)>Date.now()).map(async e=>{const w=await Wx.get(e.competitions[0].venue,e.date).catch(()=>null),v=w&&{q:w.q.slice(0,1),wind:w.wind,rain:w.rain,snow:w.snow,line:w.line};if(w&&JSON.stringify(v)!==JSON.stringify(FC[e.id])){FC[e.id]=v;n++}}));if(n&&!$('qr')){putBack();redraw()}}
+function putBack(){if(D.file){D.file.wx=FC;Fresh.restore(SPT,D.file)}for(const id in SLIPS){D.links=D.links||{g:{}};D.links.g[id]={dk:{...D.links.g[id]?.dk,...SLIPS[id].dk},fd:{...D.links.g[id]?.fd,...SLIPS[id].fd}}}}
 async function freshen(ids,max,redraw){if(!D.file||!ids.length)return;let t=0;const show=()=>{if(!$('qr')){putBack();redraw()}};
   const n=await Fresh.run(ids.map(id=>({sp:SPT,id,max,slips:1,need:!SLIPS[id]&&!Object.keys(D.links?.g?.[id]?.dk||{}).length,f:()=>D.file})),(x,j)=>{if(j.slips)SLIPS[x.id]=j.slips;if(Date.now()-t>2000){t=Date.now();show()}});if(n)show()}
 const asOf=ids=>{const T=ids.map(i=>D.file?.at?.[i]).filter(Boolean).map(x=>+new Date(x));if(!T.length)return '';const o=Math.min(...T);return Date.now()-o>Fresh.KEEP?`<b style="color:#ffc93c">Some prices are from ${dt(o,{hour:'numeric',minute:'2-digit'})}: checking for newer ones.</b> `:`Prices checked ${dt(o,{hour:'numeric',minute:'2-digit'})}. `};
@@ -29,7 +32,7 @@ const bookImg=b=>`<img src="logos/${b}.png" alt="${Picks.NAME[b]}">`;
 function slipOf(c){return Picks.link(c.legs,c.bk,D.links)}
 function reg(c){CARDS.push(c);const u=slipOf(c);return {i:CARDS.length-1,u,btn:u?`<a class="open" href="${esc(u)}" target="_blank" rel="noopener">Open in ${Picks.NAME[c.bk]}</a>`:''}}
 const bar=(p,n,bad)=>`<div class="g"><u style="width:${Math.min(100,p*100)}%"></u>${n!=null?`<em style="left:${Math.min(99.5,n*100)}%"></em>`:''}</div>`;
-function legRow(x,b,opp){const v=x.px[b];let im,n,d;if(x.t==='prop'){im=img(x.team);n=x.p;d=x.bet.replace('passing yards','pass yards').replace('receiving yards','rec yards').replace('rushing yards','rush yards')}else if(x.t==='TOT'){im=`<span class="ou">${x.side==='over'?'O':'U'}</span>`;n=Picks.teamBet(x);d=`${x.an} at ${x.hn}`}else{im=img(x.team);n=Picks.nick(x);d=x.t==='ML'?'to win':Picks.teamBet(x).replace(Picks.nick(x)+' ','')+' spread'}
+function legRow(x,b,opp,rec=1){const v=x.px[b];let im,n,d;if(x.t==='prop'){im=img(x.team);n=x.p;d=x.bet.replace('passing yards','pass yards').replace('receiving yards','rec yards').replace('rushing yards','rush yards')+(rec&&x.hist?` · ${x.hist.hit} of ${x.hist.n}`:'')}else if(x.t==='TOT'){im=`<span class="ou">${x.side==='over'?'O':'U'}</span>`;n=Picks.teamBet(x);d=`${x.an} at ${x.hn}`}else{im=img(x.team);n=Picks.nick(x);d=x.t==='ML'?'to win':Picks.teamBet(x).replace(Picks.nick(x)+' ','')+' spread'}
   return `<div class="lg">${im}<div><b>${esc(n)}</b><small>${esc(d)}</small></div><div class="r"><b>${v!=null?F(v):'–'}</b><small>${opp&&x.t!=='TOT'&&x.a?x.a+' at '+x.h+' · ':''}${pc(x.m)}</small></div></div>`}
 /* the full-screen code */
 function openQR(){const c=CARDS[foc];if(!c)return;const u=slipOf(c);closeQR();const d=document.createElement('div');d.id='qr';d.className=c.legs.length>6?'lots':'';
@@ -47,4 +50,4 @@ function cardKeys({past,up,down,back,ok}){window.handleBack=()=>closeQR()||back(
     const n=foc+(k==='ArrowRight'?1:-1);if(n<0||n>=CARDS.length)return past&&past(k==='ArrowRight'?1:-1);foc=n;markCards()});
   document.addEventListener('click',e=>{if(e.target.closest('a.open'))return;if(e.target.closest('#qr')){closeQR();return}const c=e.target.closest('.cd');if(c&&c.dataset.i!=null&&!document.documentElement.classList.contains('ph')){foc=+c.dataset.i;markCards();ok?ok(foc):openQR()}})}
 const record=k=>{const t=D.log?.tot?.[k];return t?.n?`Practice record for these: ${t.w}-${t.l}${t.profit?`, ${t.profit>0?'up':'down'} $${Math.abs(Math.round(t.profit)).toLocaleString('en-US')} at $100 each`:''}.`:''};
-const modelRecord=()=>{const s=D.season?.tracker?.strategies?.[0];return s?.settled?`Our practice record on prop picks: ${s.w}-${s.l}, ${s.roi>=0?'up':'down'} ${Math.abs(s.roi*100).toFixed(0)}%.`:''};
+const modelRecord=()=>{const s=D.season?.tracker?.strategies?.[0];return s?.settled?`The model’s own picks this season: ${s.w}-${s.l}, ${s.roi>=0?'up':'down'} ${Math.abs(s.roi*100).toFixed(0)}%.`:''};

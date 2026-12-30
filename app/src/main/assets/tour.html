@@ -6,7 +6,7 @@
 .ph .pg.tb{height:560px;margin-top:150px}#lg.tl{max-height:54px;max-width:110px}.ph .pg2{display:none}</style></head><body>
 <div id="stage"><header><img class="logo" src="falcons-nest.png" alt="The Falcons Nest Sportsbook"></header><img id="lg" class="tl" alt=""><nav class="tabs" id="tabs"></nav><div id="body"><div class="none">Loading tournament bets…</div></div></div>
 <script>window.SPORT={cfp:'cfb',mm:'cbb',po:'nfl'}[new URLSearchParams(location.search).get('t')]||'cfb'</script>
-<script src="web.js"></script><script src="extra.js"></script><script src="odds.js"></script><script src="core.js"></script><script src="preview-core.js"></script><script src="picks-core.js"></script><script src="form-core.js"></script><script src="qrcode.js"></script><script src="live.js"></script><script src="fresh.js"></script><script src="cards.js"></script>
+<script src="web.js"></script><script src="extra.js"></script><script src="odds.js"></script><script src="core.js"></script><script src="preview-core.js"></script><script src="picks-core.js"></script><script src="form-core.js"></script><script src="qrcode.js"></script><script src="wx.js"></script><script src="live.js"></script><script src="fresh.js"></script><script src="cards.js"></script>
 <script>
 /* Bets for one tournament only: tour.html?t=cfp|po|mm. The NFL playoffs use the NFL model; the college ones use form-core.js. */
 const T=Q.get('t')||'cfp',INFO={cfp:['cfp','College Football Playoff','cfp.html','football/college-football',16],mm:['mm','March Madness','mm.html','basketball/mens-college-basketball',11],po:['events/nfl-playoffs','NFL Playoffs','playoffs.html']}[T],NFL=T==='po';
@@ -27,7 +27,7 @@ function multi(s,own){const r=reg({legs:s.legs,bk:s.bk,floor:Picks.am(1/s.p),ask
   return `<section class="cd ${s.bk}" data-i="${r.i}"><h3>${s.title}<small>${own?'same game':n===1?'one game':n+' different games'}</small></h3><div class="at">${bookImg(s.bk)}<div><small>${own?'Try first at':'Bet it at'}</small><b>${Picks.NAME[s.bk]}</b></div><i>${big(own?Picks.am(1/s.p):Picks.am(s.T[s.bk]))}${own?'<small>or better</small>':''}</i></div>
     <div class="oth">${own?`Legs multiplied: ${Picks.NAME[s.bk]} ${big(Picks.am(s.T[s.bk]))}, ${s.T[o]?Picks.NAME[o]+' '+big(Picks.am(s.T[o])):Picks.NAME[o]+' is missing a leg'}`:s.T[o]?`${Picks.NAME[o]} pays ${big(Picks.am(s.T[o]))}`:`${Picks.NAME[o]} doesn’t offer every leg`}</div>
     <div class="lgs">${s.legs.map(x=>legRow(x,s.bk,!own)).join('')}</div><div class="gg"><div class="t2"><span>Chance all hit <b>${pc(s.p)}</b></span><span>${own?'Those prices need':'Price needs'} <b>${pc(s.need)}</b></span></div>${bar(s.p,s.need)}</div><div class="w20">$20 ${own?'should win at least':'wins'} <b>${money(20*(pay-1))}</b></div>${r.btn}</section>`}
-const NOTE=NFL?'Chances come from the NFL model. ':'Our chance = the books’ odds, nudged by his hit rate this season. New, no track record yet. ';
+const NOTE=NFL?'Our chances = the books’ odds adjusted by our model, his record and the weather. ':'Our chance = the books’ odds, nudged by his hit rate this season. New, no track record yet. ';
 function draw(){CARDS=[];$('tabs').innerHTML=TABS.map((t,i)=>`<b data-t="${i}"${i===tab?' class="on"':''}>${t}</b>`).join('');const I=ids();
   if(!D.file){$('body').innerHTML='<div class="none">Can’t reach the price file right now<small>Trying again in a moment.</small></div>';return}
   if(!I.length){$('body').innerHTML=`<div class="none">No ${INFO[1]} games with lines in the next week<small>Bets show here once the next matchups are set and the books post them.</small></div>`;return}
@@ -41,7 +41,7 @@ function draw(){CARDS=[];$('tabs').innerHTML=TABS.map((t,i)=>`<b data-t="${i}"${
   if(foc>=CARDS.length)foc=CARDS.length-1;if(foc<0&&CARDS.length)foc=0;markCards()}
 let games=[];
 async function espn(){if(NFL)return;for(const g of ids())if(esp[g]==null)try{const j=await get(`https://site.api.espn.com/apis/site/v2/sports/${INFO[3]}/summary?event=${g}`),v=+j.predictor?.homeTeam?.gameProjection;if(v>0)esp[g]=v/100}catch(e){}}
-async function load(){await loadAll();if(!$('qr'))draw();freshen(ids(),Fresh.idle()?18e5:4e5,draw);espn().then(()=>{if(tab===3&&!$('qr'))draw()});clearTimeout(load.t);load.t=setTimeout(load,120000)}
+async function load(){await loadAll();if(!$('qr'))draw();forecasts(draw);freshen(ids(),Fresh.idle()?18e5:4e5,draw);espn().then(()=>{if(tab===3&&!$('qr'))draw()});clearTimeout(load.t);load.t=setTimeout(load,120000)}
 const setTab=n=>{tab=(n+4)%4;foc=0;pg=0;Q.set('tab',tab);history.replaceState(null,'','?'+Q);draw();scrollTo(0,0);document.querySelector('.tabs .on')?.scrollIntoView({inline:'center',block:'nearest'})};
 const setGame=n=>{if(tab===0){const p=pg;pg+=n;foc=n>0?0:2;draw();if(p===pg)foc=Math.max(0,Math.min(foc,CARDS.length-1));markCards();return}if(tab!==2||games.length<2)return;gid=games[(games.indexOf(gid)+n+games.length)%games.length];foc=n>0?0:99;draw()};
 cardKeys({past:setGame,up:()=>setTab(tab-1),down:()=>setTab(tab+1),back:()=>{location.href='start.html?tournaments=1';return true}});
