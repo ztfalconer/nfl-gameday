@@ -1,9 +1,10 @@
 import json,re,unicodedata,collections,numpy as np,pandas as pd
 rng=np.random.default_rng(3)
-exec(re.search(r'^CFP=.*$',open('cfb_pull.py').read(),re.M).group(0))
 def nn(s): s=unicodedata.normalize('NFKD',str(s)).encode('ascii','ignore').decode().lower();s=re.sub(r"[.'’]",'',s);s=re.sub(r'\b(jr|sr|ii|iii|iv|v)\b','',s);return re.sub('[^a-z]','',s)
 def flip(s): a=s.split(',');return nn(a[1]+' '+a[0]) if len(a)==2 else nn(s)
 names={k:flip(v) for k,v in json.load(open('/tmp/v/cfb.names')).items()};E=json.load(open('/tmp/v/cfb_box.json'))
+exec(re.search(r'^CFP=.*$',open('cfb_pull.py').read(),re.M).group(0))
+CFP|={'254','87','154','61'}   # Utah, Notre Dame, Wake Forest, Georgia: still to play
 H=collections.defaultdict(list)
 def val(v,st):
     if st=='td':return (v.get('rtd') or 0)+(v.get('retd') or 0)
