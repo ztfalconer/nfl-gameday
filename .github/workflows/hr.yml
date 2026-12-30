@@ -7,4 +7,4 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5
-      - run: python3 probe.py
+      - run: node probe.mjs
