@@ -48,8 +48,8 @@ function season(now){const d=new Date(now).toLocaleDateString('en-CA',{timeZone:
 /* ESPN's own list of just the playoff games for a season */
 const feed=y=>`https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?seasontype=3&week=999&dates=${y}`;
 /* the bowl's own logo, from ESPN's name for the game ("Valero Alamo Bowl", "... Quarterfinal at the Vrbo Fiesta Bowl"). Logos courtesy of SportsLogos.Net */
-const BOWLS=['alamo','arizona','citrus','cotton','fiesta','first-responder','gator','liberty','music-city','orange','peach','pop-tarts','reliaquest','rose','sugar','sun','texas'];
-const bowlLogo=note=>{const n=' '+String(note||'').toLowerCase().replace(/[^a-z0-9]+/g,' ')+' ',b=BOWLS.find(k=>n.includes(' '+k.replace(/-/g,' ')+' bowl '));return b?'logos/bowls/'+b+'.png':null};
+const BOWLS=['68-ventures','birmingham','gasparilla','hawaii','holiday','independence','las-vegas','mayo','myrtle-beach','new-mexico','new-orleans','salute-to-veterans','alamo','arizona','citrus','cotton','fiesta','first-responder','gator','liberty','music-city','orange','peach','pop-tarts','reliaquest','rose','sugar','sun','texas'];
+const bowlLogo=note=>{const n=' '+String(note||'').toLowerCase().replace(/[ʻ‘’'`]/g,'').replace(/[^a-z0-9]+/g,' ')+' ',b=BOWLS.find(k=>n.includes(' '+k.replace(/-/g,' ')+' bowl '));return b?'logos/bowls/'+b+'.png':null};
 const CREDIT='Logo courtesy of <a href="https://www.sportslogos.net/">SportsLogos.Net</a>';
 return {bowlLogo,CREDIT,SEASONS,ROUND,SLOT,parseNote,parseEvent,build,move,home,season,feed};
 });
