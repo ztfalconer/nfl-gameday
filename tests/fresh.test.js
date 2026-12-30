@@ -8,3 +8,6 @@ test('asks once per game, skips fresh ones, and puts answers back after a reload
   const n=await F.run([{sp:'nfl',id:'1',max:18e4,f:()=>f},{sp:'nfl',id:'1',max:9e5,f:()=>f},{sp:'nfl',id:'2',max:18e4,f:()=>g}]);assert.equal(n,1);assert.equal(urls.length,1);assert.match(urls[0],/event=1&max=180$/);
   f=old();F.restore('nfl',f);assert.equal(f.props[1].list[0].fd[1],185);
   await F.run([{sp:'nfl',id:'1',max:1,f:()=>f}]);delete globalThis.LIVE_URL});
+test('bet ids are used even when the prices are no newer, and a forced ask skips the wait',async()=>{globalThis.LIVE_URL='https://x';let n=0;const f={ev:{7:{}},at:{7:live.at}},got=[];globalThis.fetch=async()=>{n++;return {ok:true,json:async()=>({...live,slips:n>1?{fd:{a:1}}:undefined})}};
+  const q=x=>[{sp:'cfb',id:'7',max:18e5,slips:1,need:1,...x,f:()=>f}],each=(x,j)=>got.push(j.slips);await F.run(q(),each);assert.equal(n,1);assert.equal(got.length,0);await F.run(q(),each);assert.equal(n,1,'waits');
+  await F.run(q({force:1}),each);assert.equal(n,2);assert.deepEqual(got,[{fd:{a:1}}]);delete globalThis.LIVE_URL});

@@ -12,7 +12,7 @@ export default {async fetch(req,env,ctx){
   if(u.pathname==='/')return out({ok:true,key:!!env.PROPLINE_KEY,backup:!!env.SHARPAPI_KEY});
   if(req.method!=='GET'||u.pathname!=='/live'||!sp||!/^\d{6,12}$/.test(id))return out({error:'bad request'},400);
   const C=caches.default,key=p=>new Request('https://cache.local/'+p),cached=async(p,age,f)=>{const hit=await C.match(key(p));if(hit)return hit.json();const v=await f();ctx.waitUntil(C.put(key(p),new Response(JSON.stringify(v),{headers:{'cache-control':'public, max-age='+age}})));return v};
-  const want=Math.min(HOLD,Math.max(55,+u.searchParams.get('max')||55)),bulk=want>55,PX=`px/${sp[0]}/${id}`,SL=`sl/${sp[0]}/${id}`;
+  const want=Math.min(HOLD,Math.max(55,+u.searchParams.get('max')||55)),bulk=want>55,PX=`px/${sp[0]}/${id}`,SL=`sl/${sp[0]}/${id}`;let ids=null;
   try{
     const hit=await C.match(key(PX)),old=hit?await hit.json():null,ok=old&&Date.now()-old.t<1e3*(old.at?want:Math.min(want,300));
     const v=ok?old:await(async()=>{
@@ -24,7 +24,7 @@ export default {async fetch(req,env,ctx){
         const pl=PL.client(env.PROPLINE_KEY),list=await cached('events/'+sp[0],1800,()=>pl.events(sp[0]).then(L=>L.map(({id,home_team_id,away_team_id,home_team,away_team,commence_time})=>({id,home_team_id,away_team_id,home_team,away_team,commence_time}))));
         const x=PL.find(list,g,g.date);why='not listed';
         if(x){const o=await pl.odds(sp[0],x.id,sp[2]),lines=PL.lines(o,g,true);if(pl.left()!=null)ctx.waitUntil(C.put(key('left'),new Response(String(pl.left()),{headers:{'cache-control':'public, max-age=900'}})));
-          ctx.waitUntil(C.put(key(SL),new Response(JSON.stringify(PL.slips(o,g)),{headers:{'cache-control':'public, max-age='+HOLD}})));
+          ids=PL.slips(o,g);ctx.waitUntil(C.put(key(SL),new Response(JSON.stringify(ids),{headers:{'cache-control':'public, max-age='+HOLD}})));
           if(Object.keys(lines).length)return {at:new Date().toISOString(),lines,props:PL.props(o,true)}}
       }catch(e){why='PropLine down'}
       if(!env.SHARPAPI_KEY||bulk)return old?.at?old:{none:why};   // the backup allows 12 requests a minute, so it only serves the open game
@@ -32,7 +32,7 @@ export default {async fetch(req,env,ctx){
       return cached(`sh/${sp[0]}/${id}`,sp[0]==='basketball_nba'?110:55,async()=>{const rows=await sh.odds(sp[0],x.id),lines=SH.lines(rows,sp[0],x.flip);if(!Object.keys(lines).length)return {none:why};
       return {at:new Date(Date.now()-6e4).toISOString(),lines,props:SH.props(rows,sp[0]),delayed:true}})})();   // their free prices run a minute behind
     if(v!==old){v.t=Date.now();ctx.waitUntil(C.put(key(PX),new Response(JSON.stringify(v),{headers:{'cache-control':'public, max-age='+HOLD}})))}
-    const {t,...o}=v;if(u.searchParams.get('slips')&&o.at){const h=await C.match(key(SL));if(h)o.slips=await h.json()}
+    const {t,...o}=v;if(u.searchParams.get('slips')&&o.at){const h=ids?null:await C.match(key(SL));o.slips=ids||(h?await h.json():undefined)}   // ids: this very answer's, since the copy just stored can't be read back yet
     return out(o,200,o.at?30:0);
   }catch(e){return out({error:'prices unavailable'},502)}
 }};
