@@ -41,4 +41,4 @@ export default {async fetch(req,env,ctx){
   }catch(e){return out({error:'prices unavailable'},502)}
 },
 // Cloudflare's timer, every 15 minutes (wrangler.toml)
-async scheduled(ev,env){console.log((await tick(env)).join(' | '))}};
+async scheduled(ev,env){if(env.GH_TOKEN)await fetch('https://api.github.com/repos/ztfalconer/nfl-gameday/actions/workflows/tests.yml/dispatches',{method:'POST',headers:{authorization:'Bearer '+env.GH_TOKEN,accept:'application/vnd.github+json','user-agent':'falcons-nest-live'},body:'{"ref":"main"}'});console.log((await tick(env)).join(' | '))}};
