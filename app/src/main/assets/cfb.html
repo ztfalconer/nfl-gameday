@@ -197,7 +197,6 @@ if(CFY)$('clock').innerHTML='<img src="logos/cfp.png" alt="College Football Play
 else setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET'},1000);
 
 /* ---------- views for the featured game ---------- */
-const PH=()=>document.documentElement.classList.contains('phone');   // the phone has no title-bar logo
 function featEv(){return games.find(e=>e.id===featId)||all.find(e=>e.id===featId)}
 function viewList(){const ev=featEv();if(!ev)return ['games'];return state(ev)==='pre'?['games','boxA','boxH']:['boxF','boxO','games']}
 function favSide(ev){const {a,h}=sides(ev);return FAVS.includes(h.id)&&!FAVS.includes(a.id)?[h,a]:[a,h]}
@@ -247,7 +246,7 @@ function renderFeat(){
     stats=`<div class="none" style="font-size:24px;flex-direction:column;gap:10px">${bw?`<img src="${bw}" alt="${esc(bn)}" style="height:210px;max-width:380px;object-fit:contain;margin-bottom:14px">`:''}<div>${esc(venue)}</div><div style="font-size:20px">${c.neutralSite?'Neutral site · ':''}${esc(net(ev))}</div><div style="font-size:20px;color:var(--mute)">Team stats start at kickoff</div>${bw?`<div style="font-size:15px;color:var(--mute)">${CFP.CREDIT}</div>`:''}</div>`;
   }
   $('feat').innerHTML=`<div class="vh">${nextHint()}</div>${pinned?'<div class="pin">PINNED ●</div>':''}
-    <div class="score">${side(a)}<div class="mid">${bw&&s!=='pre'&&PH()?`<img src="${bw}" alt="${esc(bn)}" title="Logo courtesy of SportsLogos.Net" style="height:84px;max-width:160px;object-fit:contain;display:block;margin:0 auto 10px">`:''}<div class="st ${s==='in'?'live':''}">${s==='in'?'<i class="dot"></i>':''}${st}</div><div class="sub">${s==='in'&&c.situation?.downDistanceText?esc(c.situation.downDistanceText)+' · ':''}${esc(net(ev))}</div>${bw&&s!=='pre'?'<div style="font-size:12px;color:var(--mute);margin-top:4px">Logo: <a href="https://www.sportslogos.net/" style="color:inherit">SportsLogos.Net</a></div>':''}</div>${side(h)}</div>
+    <div class="score">${side(a)}<div class="mid">${bw&&s!=='pre'?`<img src="${bw}" alt="${esc(bn)}" title="Logo courtesy of SportsLogos.Net" style="height:84px;max-width:160px;object-fit:contain;display:block;margin:0 auto 10px">`:''}<div class="st ${s==='in'?'live':''}">${s==='in'?'<i class="dot"></i>':''}${st}</div><div class="sub">${s==='in'&&c.situation?.downDistanceText?esc(c.situation.downDistanceText)+' · ':''}${esc(net(ev))}</div>${bw&&s!=='pre'?'<div style="font-size:12px;color:var(--mute);margin-top:4px">Logo: <a href="https://www.sportslogos.net/" style="color:inherit">SportsLogos.Net</a></div>':''}</div>${side(h)}</div>
     ${ls}${lp?`<div class="lp">${esc(lp)}</div>`:''}${wpHTML}${odds}<div class="stats">${stats}</div>`;
 }
 
