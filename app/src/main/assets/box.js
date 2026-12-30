@@ -10,7 +10,7 @@ window.fitBox=(el,max=1.55,two)=>{
   el.classList.add('fit');if(two)el.classList.add('two');
   const set=(k,p)=>{el.style.setProperty('--k',k);el.style.setProperty('--pad',p+'px')};
   const ok=()=>{const r=el.getBoundingClientRect(),f=r.height/el.offsetHeight||1,b=r.bottom-8*f;   // f: the stage is scaled to the screen
-    return T.every(t=>{const q=t.getBoundingClientRect(),w=t.parentElement.getBoundingClientRect();return q.bottom<=b&&q.right<=w.right-(two?0:13*f)+.5})};
+    return T.every(t=>{const q=t.getBoundingClientRect(),w=t.parentElement.getBoundingClientRect();return q.bottom<=b&&q.right<=w.right-(two?0:15*f)+.5})};
   let lo=1,hi=max,p=5;
   set(1,p);if(!ok()){p=2;set(1,p);if(!ok()){lo=.82;hi=1}}   // a very full one: tighter rows first, then smaller
   set(hi,p);if(ok())lo=hi;else for(let i=0;i<7;i++){const m=(lo+hi)/2;set(m,p);ok()?lo=m:hi=m}
