@@ -1,5 +1,5 @@
 name: teammates and college prices
-on: { push: { branches: [mate-check] } }
+on: { push: { branches: [nfl-label] } }
 permissions: { contents: read }
 env: { ODDSPAPI_KEY: '${{ secrets.ODDSPAPI_KEY }}' }
 jobs:
