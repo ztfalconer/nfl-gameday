@@ -4,3 +4,4 @@ test('color logos: Utah red, Notre Dame unchanged, other leagues untouched',()=>
 test('event logos: Winter Classic, Stadium Series and Finals; dated ones expire',()=>{const t=Date.parse('2026-12-31'),z=Date.parse('2027-12-31');
   for(const [l,n,f] of [['nhl','NHL Winter Classic','winter-classic'],['nhl','Navy Federal Credit Union Stadium Series','stadium-series'],['nba','NBA Finals - Game 1','nba-finals']]){assert.equal(w.eventLogo(l,n,t),`logos/events/${f}.png`);assert.ok(fs.existsSync(`app/src/main/assets/logos/events/${f}.png`))}
   assert.equal(w.eventLogo('nhl','NHL Winter Classic',z),null);assert.equal(w.eventLogo('nba','',t),null)});
+test('every page sends college logos through the color fix',()=>{const D='app/src/main/assets/';for(const f of fs.readdirSync(D).filter(f=>/\.(js|html)$/.test(f)&&f!=='web.js'))for(const l of fs.readFileSync(D+f,'utf8').split('\n'))if(/ncaa\/500-dark/.test(l))assert.match(l,/teamLogo\(/,f)});
