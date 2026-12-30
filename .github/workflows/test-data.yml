@@ -1,7 +1,7 @@
 name: Test data for the next version
 # Runs only on the "next" branch. Reads the live files, writes the new side files to the separate "test-data" branch. Spends no Odds API credits.
 on:
-  push: { branches: [next], paths: ['tools/extras.js', 'tools/lib/propline.js', 'app/src/main/assets/picks-core.js', '.github/workflows/test-data.yml'] }
+  push: { branches: [next], paths: ['tools/extras.js', 'tools/lib/propline.js', 'tools/college-preview.js', 'app/src/main/assets/picks-core.js', '.github/workflows/test-data.yml'] }
   workflow_dispatch:
 permissions: { contents: write }
 concurrency: { group: test-data, cancel-in-progress: true }
