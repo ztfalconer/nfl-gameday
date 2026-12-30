@@ -2,8 +2,9 @@ name: College preview data
 # DraftKings + FanDuel lines for the football playoff and Top 25 basketball (PropLine, free; The Odds API as backup) and records against the spread. Publishes to the "cfb-data" branch.
 on:
   schedule:
-    - cron: '10 15-23 * 1-6,10-12 *'   # hourly, 10 AM to 11 PM Eastern
-    - cron: '10 0-4 * 1-6,10-12 *'
+    # wanted hourly, 10 AM to 11 PM Eastern. GitHub skips many timers, so it is asked six times an hour and the "due" step lets one through
+    - cron: '3,13,23,33,43,53 15-23 * 1-6,10-12 *'
+    - cron: '3,13,23,33,43,53 0-4 * 1-6,10-12 *'
   push:
     branches: [props]
     paths: ['tools/college-preview.js', 'tools/lib/propline.js', 'tools/lib/sharp.js', '.github/workflows/college-preview.yml']
@@ -17,20 +18,33 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
+      - id: due
+        name: Has it been an hour?
+        run: |
+          if [ "${{ github.event_name }}" = schedule ] && git fetch -q --depth=1 origin cfb-data; then
+            AGE=$(( ($(date +%s) - $(git log -1 --format=%ct FETCH_HEAD)) / 60 )); echo "last prices $AGE minutes ago"
+            [ $AGE -lt 50 ] && echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+          exit 0
       - uses: actions/setup-node@v5
+        if: steps.due.outputs.skip != '1'
         with: { node-version: '20' }
       - name: Load the last file
+        if: steps.due.outputs.skip != '1'
         run: |
           mkdir -p out
           git fetch -q --depth=1 origin cfb-data || exit 0
           for f in cfb cbb nfl nba nhl; do git show FETCH_HEAD:$f.json > out/$f.json || rm -f out/$f.json; done
       - name: NFL lines already saved by the NFL job
+        if: steps.due.outputs.skip != '1'
         run: |
           Y=$(date -u -d '-6 months' +%Y)
           git fetch -q --depth=1 origin ledger && git show FETCH_HEAD:odds/odds-$Y.jsonl > nfl-odds.jsonl || rm -f nfl-odds.jsonl
       - env: { ODDS_API_KEY: '${{ secrets.ODDS_API_KEY }}', PROPLINE_KEY: '${{ secrets.PROPLINE_KEY }}', SHARPAPI_KEY: '${{ secrets.SHARPAPI_KEY }}', NFL_ODDS: nfl-odds.jsonl }
+        if: steps.due.outputs.skip != '1'
         run: set -o pipefail; node tools/college-preview.js out 2>&1 | tee out/log.txt
-      - run: |
+      - if: steps.due.outputs.skip != '1'
+        run: |
           cd out && ls *.json >/dev/null || exit 0
           git init -q -b cfb-data && git config user.name "nfl-gameday data" && git config user.email "actions@users.noreply.github.com"
           git add -A && git commit -qm "playoff preview data"
