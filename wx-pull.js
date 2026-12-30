@@ -1,0 +1,6 @@
+const S={BAL:[39.278,-76.623],BUF:[42.774,-78.787],CAR:[35.226,-80.853],CHI:[41.862,-87.617],CIN:[39.095,-84.516],CLE:[41.506,-81.7],DEN:[39.744,-105.02],GB:[44.501,-88.062],JAX:[30.324,-81.637],KC:[39.049,-94.484],MIA:[25.958,-80.239],NE:[42.091,-71.264],NYJ:[40.813,-74.074],PHI:[39.901,-75.168],PIT:[40.447,-80.016],SEA:[47.595,-122.332],SF:[37.403,-121.97],TB:[27.976,-82.503],TEN:[36.166,-86.771],WSH:[38.908,-76.864]};
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),out={};
+(async()=>{for(const t in S)for(let y=2021;y<=2026;y++){const end=y===2026?'2026-12-28':`${y+1}-02-01`;let j=null;
+  for(let k=0;k<5&&!j;k++){const r=await fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${S[t][0]}&longitude=${S[t][1]}&start_date=${y}-09-01&end_date=${end}&hourly=temperature_2m,precipitation,snowfall,wind_speed_10m,wind_gusts_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timeformat=unixtime`).catch(()=>null);if(r?.ok)j=await r.json();else{console.log(t,y,r?.status,r&&(await r.text()).slice(0,120));await wait(65000)}}
+  if(j){const h=j.hourly;(out[t]=out[t]||{})[y]={t0:h.time[0],T:h.temperature_2m,P:h.precipitation,S:h.snowfall,W:h.wind_speed_10m,G:h.wind_gusts_10m}}await wait(1500)}
+ require('fs').writeFileSync('wx.json',JSON.stringify(out));console.log(Object.keys(out).map(t=>t+Object.keys(out[t]).length).join(' '))})();
