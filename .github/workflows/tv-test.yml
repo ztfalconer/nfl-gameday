@@ -3,12 +3,11 @@ name: TV update test
 on:
   push: { branches: [tv-auto] }
   workflow_dispatch:
-permissions: { contents: write }
+permissions: { contents: read }
 jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -18,7 +17,8 @@ jobs:
       - name: Build the app against the test feed
         run: |
           git show -s --format=%ct HEAD | tee /tmp/basev > app/src/main/assets/screens-version.txt
-          sed -i "s|https://ztfalconer.github.io/nfl-gameday/|https://raw.githubusercontent.com/$GITHUB_REPOSITORY/tvtest/|" app/src/main/java/com/zac/nflgameday/Screens.java
+          sed -i "s|https://ztfalconer.github.io/nfl-gameday/|http://10.0.2.2:8099/|" app/src/main/java/com/zac/nflgameday/Screens.java
+          sed -i 's/usesCleartextTraffic="false"/usesCleartextTraffic="true"/' app/src/main/AndroidManifest.xml
           sed -i "s|</body>|<script>localStorage.setItem('tvtest','kept')</script></body>|" app/src/main/assets/start.html
           gradle --no-daemon assembleRelease 2>&1 | tail -30 && cp app/build/outputs/apk/release/app-release.apk nfl-gameday.apk
           git checkout -q -- app/src/main/assets && rm -f app/src/main/assets/screens-version.txt
@@ -30,5 +30,3 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: shots, path: shots }
-      - if: always()
-        run: git push -q "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" --delete tvtest || true

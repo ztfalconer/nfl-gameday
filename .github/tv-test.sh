@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
-# Runs inside the emulator job. The app under test reads its feed from the branch "tvtest" instead of the real site.
+# Runs inside the emulator job. The app under test reads its feed from a server on the test machine instead of the real site.
 set -uo pipefail
-P=com.zac.falconsnest.sportsbook; URL="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"; B=$(cat /tmp/basev); fail=0; mkdir -p shots; N=0
+P=com.zac.falconsnest.sportsbook; B=$(cat /tmp/basev); fail=0; mkdir -p shots; N=0
 put(){ # version kind : publish test screens
   rm -rf /tmp/z /tmp/f; cp -r app/src/main/assets /tmp/z; mkdir /tmp/f
   sed -i "s|</body>|<script>console.log('SCREENS-$1 saved='+localStorage.getItem('tvtest'))</script></body>|" /tmp/z/start.html
   [ "$2" = blank ] && echo '<!doctype html><body><script>oops(</script></body>' > /tmp/z/start.html
   (cd /tmp/z && zip -qr "/tmp/f/tv-$1.zip" .); S=$(sha256sum "/tmp/f/tv-$1.zip" | cut -d' ' -f1); [ "$2" = damaged ] && S=0000
-  echo "{\"v\":$1,\"sha\":\"$S\"}" > /tmp/f/tv.json; (cd /tmp/f && git init -q -b tvtest && git config user.name t && git config user.email t@t && git add -A && git commit -qm t && git push -qf "$URL" tvtest)
-  for i in $(seq 40); do curl -sf "$FEED/tv.json?t=$RANDOM" | grep -q "\"v\":$1,\"sha\":\"$S" && return; sleep 10; done; echo "feed never updated"; }
-FEED="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/tvtest"
+  echo "{\"v\":$1,\"sha\":\"$S\"}" > /tmp/f/tv.json; rm -rf /tmp/feed/*; cp /tmp/f/* /tmp/feed/; }
+mkdir -p /tmp/feed; (cd /tmp/feed && python3 -m http.server 8099 >/dev/null 2>&1 &)
 want(){ for i in $(seq "$3"); do adb logcat -d | grep -q -- "$2" && { echo "PASS $1"; return; }; sleep 2; done; echo "FAIL $1 (wanted: $2)"; fail=1; adb logcat -d | grep -E "FalconsNest|CONSOLE|AndroidRuntime" | tail -15; }
 wont(){ adb logcat -d | grep -q -- "$2" && { echo "FAIL $1"; fail=1; } || echo "PASS $1"; }
 shot(){ N=$((N+1)); adb exec-out screencap -p > "shots/$N-$1.png"; }
