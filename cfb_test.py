@@ -35,6 +35,26 @@ def boot(v,g,B=1500):
 def show(t,x,col='pnl'):
     if len(x)<20:print(f'  {t:58s} bets {len(x)} (too few)');return
     m,a,b=boot(x[col],x.game);print(f'  {t:58s} bets {len(x):5d} games {x.game.nunique():4d} price {x.imp.mean():.0%} ours {x.m.mean():.0%} hit {x.win.mean():.0%} ROI {100*m:+6.1f}% [{100*a:+.0f},{100*b:+.0f}]')
+
+print('\n0. which prices are off? fair vs hit by book, stat, one or two sided (5 h before, fair 20-80%)')
+b0=Q[(Q.sn=='bet')&Q.fair.between(.2,.8)]
+for (bk,st,two),x in b0.groupby(['bk','st','two']):
+    if len(x)>80:
+        m,l,h=boot(x.y.astype(float)-x.fair,x.game);print(f"  {bk:10s} {st:9s} {'two' if two else 'one'} n {len(x):6d} games {x.game.nunique():4d} fair {x.fair.mean():.0%} hit {x.y.mean():.0%} diff {100*m:+.1f} [{100*l:+.1f},{100*h:+.1f}]")
+w=Q[Q.sn=='bet'].pivot_table(index=['game','pl','st','line'],columns='bk',values='fair',aggfunc='first').dropna().reset_index();w['d']=w.fanduel-w.draftkings
+print('  same line at both books, FanDuel chance minus DraftKings chance: quantiles by stat');print(w.groupby('st').d.quantile([.05,.25,.5,.75,.95]).unstack().round(2).to_string())
+g=w.groupby(['game','pl','st']).d.median();print('  share of player-stats where DraftKings is 10+ points longer than FanDuel:',(g>.1).groupby('st').mean().round(2).to_dict(),'10+ shorter:',(g<-.1).groupby('st').mean().round(2).to_dict())
+l=Q[Q.sn=='bet'].sort_values('line').groupby(['bk','st','game','pl']).fair.agg(lambda v:bool((np.diff(v.values)>.03).any())&(len(v)>2));print('  ladders that go the wrong way:',l.groupby(['bk','st']).mean().round(2).to_dict())
+bad=set(g[g.abs()>.1].index);Q['bad']=[(a,b,c) in bad for a,b,c in zip(Q.game,Q.pl,Q.st)]
+ok=Q[(Q.sn=='bet')&Q.fair.between(.2,.8)]
+for (bk,bd),x in ok.groupby(['bk','bad']):m,lo2,h=boot(x.y.astype(float)-x.fair,x.game);print(f'  {bk} flagged={bd} n {len(x)} diff {100*m:+.1f} [{100*lo2:+.1f},{100*h:+.1f}]')
+fdkeys=set(map(tuple,Q[Q.bk=='fanduel'][['game','pl','st']].drop_duplicates().values))
+wrong=pd.Series([(a,b,c) not in fdkeys for a,b,c in zip(Q.game,Q.pl,Q.st)],index=Q.index)
+x=Q[(Q.sn=='bet')&(Q.bk=='draftkings')&Q.fair.between(.2,.8)];print('  DraftKings player-stats FanDuel never posted: n',int(wrong[x.index].sum()),'diff',round(100*(x.y.astype(float)-x.fair)[wrong[x.index]].mean(),1))
+import sys
+MODE=sys.argv[1] if len(sys.argv)>1 else 'all'
+if MODE=='fd':Q=Q[Q.bk=='fanduel']
+print('\nMODE',MODE,len(Q))
 print('\n1. how honest are the prices with the cut taken out? (5 hours before)')
 b=Q[Q.sn=='bet']
 for two in(True,False):
