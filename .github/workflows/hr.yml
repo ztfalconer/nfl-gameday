@@ -12,4 +12,4 @@ jobs:
         with: { python-version: '3.13' }
       - run: pip install -q numpy pandas
       - run: mkdir -p /tmp/v; git fetch -q --depth 1 origin odds-vault-cfb; git show FETCH_HEAD:cfb.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:ODDSPAPI_KEY | tar xz -C /tmp/v; ls -la /tmp/v
-      - run: python -W ignore cfb_test.py fd
+      - run: python -W ignore cfb_test.py clean

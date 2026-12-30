@@ -54,6 +54,7 @@ x=Q[(Q.sn=='bet')&(Q.bk=='draftkings')&Q.fair.between(.2,.8)];print('  DraftKing
 import sys
 MODE=sys.argv[1] if len(sys.argv)>1 else 'all'
 if MODE=='fd':Q=Q[Q.bk=='fanduel']
+if MODE=='clean':Q=Q[(Q.bk=='fanduel')|Q.st.isin(['rec','td'])]   # DraftKings passing, rushing and many receiving yards rows are half-game numbers filed as full-game
 print('\nMODE',MODE,len(Q))
 print('\n1. how honest are the prices with the cut taken out? (5 hours before)')
 b=Q[Q.sn=='bet']
@@ -103,20 +104,29 @@ for nm,Z in(('5 h before',Zb),('24 min before',Zc)):
 print('\n5. high record at a decent price (his idea), college')
 for r_,p in((.8,1.67),(.85,1.4),(.85,1.67),(.9,1.5)):
     x=Zb[(Zb.n>=6)&(Zb.rate>=r_)&(Zb.price>=p)].copy();x['m']=x.rate;show(f'record {r_:.0%}+, price {p}+',x.sort_values('price',ascending=False).drop_duplicates(['game','pl','st']))
-print('\n6. other rules, 5 h before')
-for pl_ in(0,.06,.12,.2,.3):
-    for ed in(1.01,1.04):show(f'pull {pl_} edge {ed}',rule(Zb,pl_,ed))
-print('\n7. parlays: each day, one player per game, best 2/3/4 by edge at one book (legs 55%+)')
-R=[]
-for nm,only in(('all games',False),('games with a playoff or top 25 team',True)):
-    for n in(2,3,4):
-        L=[]
-        for d,x in Zb[(Zb.n>=6)].groupby('date'):
-            if only:x=x[x.poG|(x['rank']<=25)]
-            for c in('pd','pf'):
-                y=x[x[c].notna()].copy();y['m']=chance(y,.12);y['imp']=1/y[c];y['ev']=y.m/y.imp;y=y[(y.ev>=1.01)&(y.m>=.55)&(y.m-y.imp<=.15)].sort_values('ev',ascending=False).drop_duplicates('game')
-                for k in range(0,min(len(y),6*n)-n+1,n):
-                    s=y.iloc[k:k+n];w=bool(s.win.all());dec=float(np.prod(s[c]));L.append((d,w,dec,float(np.prod(s.m)),(dec-1) if w else -1.))
-        z=pd.DataFrame(L,columns='game win dec m pnl'.split())
-        if len(z)>=15:
-            z['imp']=1/z.dec;show(f'{nm}: {n} legs',z)
+print('\n6. does the pull hold up in both halves of the season? and on playoff teams, and for overs of each stat beyond the price')
+cut=sorted(Zb[Zb.n>=6].date.unique());cut=cut[len(cut)//2];print('  split at',cut)
+def slope(x):
+    a=(np.minimum(1,x.n/12)*(x.rate-x.mk)).values;r=(x.win.astype(float)-x.mk).values;G=pd.DataFrame({'ar':a*r,'aa':a*a,'g':x.game.values}).groupby('g').sum();i=rng.integers(0,len(G),(1000,len(G)));v=G.ar.values[i].sum(1)/G.aa.values[i].sum(1);return f'{G.ar.sum()/G.aa.sum():+.2f} [{np.percentile(v,2.5):+.2f},{np.percentile(v,97.5):+.2f}] games {len(G)}'
+B=Zb[(Zb.side=='over')&(Zb.n>=6)&Zb.mk.between(.1,.9)]
+for st in('ALL','rec','rec_yds','rush_yds','pass_yds','td'):
+    x=B if st=='ALL' else B[B.st==st];print(f'  {st:9s} first half {slope(x[x.date<cut])} | second half {slope(x[x.date>=cut])} | playoff teams {slope(x[x.poP])}')
+NEW={'td':.3,'rec':.2,'rec_yds':.12,'rush_yds':.1,'pass_yds':.15}
+def rule2(Z,scale=1,edge=1.01,rush=0,minp=.5):
+    x=Z[Z.n>=6].copy();x['m']=x.mk+x.st.map(NEW)*scale*np.minimum(1,x.n/12)*(x.rate-x.mk)+np.where(x.st=='rush_yds',np.where(x.side=='over',-rush,rush),0);x['ev']=x.m/x.imp;x=x[(x.ev>=edge)&(x.m-x.imp<=.15)&(x.m>=np.where(x.st=='td',.35,minp))];return x.sort_values('ev',ascending=False).drop_duplicates(['game','pl'])
+print('\n6b. rules')
+for nm,Z in(('5 h',Zb),('24 min',Zc)):
+    show(nm+' current page rule (.12 everywhere)',rule(Z))
+    for ed in(1.0,1.01,1.03):
+        for ru in(0,.025):x=rule2(Z,1,ed,ru);show(f'{nm} by stat, edge {ed}, rush trim {ru}',x)
+    x=rule2(Z,1,1.01,.025);show(nm+' ... playoff teams',x[x.poP]);show(nm+' ... overs',x[x.side=='over']);show(nm+' ... unders',x[x.side=='under'])
+    for st in NEW:show(f'{nm} ... {st}',x[x.st==st])
+    show(nm+' ... first half',x[x.date<cut]);show(nm+' ... second half',x[x.date>=cut]);show(nm+' ... top 9 a day',x.groupby('date').head(9))
+print('\n7. parlays from those picks, FanDuel, one player per game, legs 50%+')
+x=rule2(Zb,1,1.0,.025);x=x[x.pf.notna()].copy();x['ev']=x.m*x.pf;x=x[x.ev>=1.0]
+for n in(2,3):
+    L=[]
+    for d,y in x.groupby('date'):
+        y=y.sort_values('ev',ascending=False).drop_duplicates('game')
+        for k in range(0,min(len(y),8*n)-n+1,n):z=y.iloc[k:k+n];w=bool(z.win.all());dec=float(np.prod(z.pf));L.append((d,w,dec,float(np.prod(z.m)),(dec-1) if w else -1.))
+    z=pd.DataFrame(L,columns='game win dec m pnl'.split());z['imp']=1/z.dec;show(f'{n} legs',z)
