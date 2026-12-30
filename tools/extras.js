@@ -43,7 +43,7 @@ const keep=x=>({gid:x.gid,t:x.t,p:x.p,team:x.team,h:x.h,rule:x.rule,stat:x.stat,
 function note(log,season,file,J,now=Date.now()){const O=log.open,add=(k,kind,L,extra)=>{if(log.seen[k])return;log.seen[k]=mins(now);O.push({k,kind,at:mins(now),legs:L.map(keep),...extra})},soon=g=>{const d=new Date(file.ev[g].d)-now;return d>0&&d<24*36e5};
   for(const g of Picks.upcoming(file,now).filter(soon)){if(!file.props?.[g])continue;
     if(!log.seen['g:'+g]){const good=Picks.game(g,season,file).good.slice(0,3);if(good.length){log.seen['g:'+g]=mins(now);for(const x of good)add(`s:${g}:${x.p}:${x.bet}`,'single',[x],{bk:x.bk,price:x.px[x.bk],p:x.m})}}
-    for(const s of Picks.same(g,season,file,J)||[])if(s.ok)add(`sg:${g}:${s.title}`,'same',s.legs,{bk:s.bk,p:+s.p.toFixed(4)})}
+    for(const s of Picks.same(g,season,file,J)||[])add(`sg:${g}:${s.title}`,'same',s.legs,{bk:s.bk,p:+s.p.toFixed(4)})}
   const day=new Date(now).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
   for(const [kind,L] of [['players',Picks.players(season,file,now)],['teams',Picks.teams(season,file,now)]])for(const s of L)if(s.ok&&s.legs.some(x=>soon(x.gid)))add(`${kind}:${day}:${s.legs.length}:${s.title||''}`,kind,s.legs,{bk:s.bk,price:Picks.am(s.T[s.bk]),p:+s.p.toFixed(4)})}
 function legWon(l,sum){const c=sum?.header?.competitions?.[0],T=c?.competitors||[];if(!c?.status?.type?.completed)return null;const h=T.find(x=>x.homeAway==='home'),a=T.find(x=>x.homeAway==='away');

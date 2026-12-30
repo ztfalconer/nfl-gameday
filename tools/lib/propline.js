@@ -9,9 +9,12 @@ const mains=b=>(b.markets||[]).filter(m=>(!m.line_type||m.line_type==='main')&&!
 const nick=n=>String(n||'').toLowerCase().replace(/[^a-z0-9 ]/g,'').trim().split(' ').pop();
 const isTeam=(ev,side,id,name)=>/^espn\./.test(ev[side+'_team_id']||'')?tid(ev[side+'_team_id'])===String(id):!!name&&nick(ev[side+'_team'])===nick(name);
 /* one event -> the same shape Preview.apiGame returns. ids = ESPN {a,h} */
-function lines(ev,ids){const flip=isTeam(ev,'home',ids.a,ids.an)||isTeam(ev,'away',ids.h,ids.hn),A=flip?'home':'away',H=flip?'away':'home',out={};
+/* what a slip link needs: DraftKings' outcome id, FanDuel's market:selection. withIds adds them to lines() and props() (the live service does; the saved files stay small) */
+const betId=(s,o)=>(s==='dk'?o?.book_outcome_id:o?.book_market_id&&o.book_outcome_id?o.book_market_id+':'+String(o.book_outcome_id).split(':').pop():null)||null;
+function lines(ev,ids,withIds){const flip=isTeam(ev,'home',ids.a,ids.an)||isTeam(ev,'away',ids.h,ids.hn),A=flip?'home':'away',H=flip?'away':'home',out={};
   for(const b of ev.bookmakers||[]){if(!BOOKS[b.key])continue;const m=k=>mains(b).find(x=>x.key===k)?.outcomes||[],s=(k,v)=>m(k).find(o=>o.side===v),t=n=>m('totals').find(o=>o.name===n),pp=o=>o?[o.point,o.price]:[null,null];
     const x={sp:{a:pp(s('spreads',A)),h:pp(s('spreads',H))},ml:{a:s('h2h',A)?.price??null,h:s('h2h',H)?.price??null},tot:{o:pp(t('Over')),u:pp(t('Under'))},at:b.last_update};
+    if(withIds){const q=o=>betId(SHORT[b.key],o);x.ids={'sp|a':q(s('spreads',A)),'sp|h':q(s('spreads',H)),'ml|a':q(s('h2h',A)),'ml|h':q(s('h2h',H)),'tot|o':q(t('Over')),'tot|u':q(t('Under'))}}
     if(x.sp.a[0]!=null||x.ml.a!=null||x.tot.o[0]!=null)out[b.key]=x}
   return out}
 /* player props -> [{p, m, dk:[line,over,under], fd:[..], dkn/fdn}]. DraftKings lists college props as milestones ("100+ yards", over only) instead of over/unders:
@@ -20,24 +23,24 @@ const MK={player_pass_yds:'pass',player_rush_yds:'rush',player_reception_yds:'re
   player_points:'pts',player_rebounds:'reb',player_assists:'ast',player_threes:'thr',player_points_rebounds_assists:'pra',player_points_rebounds:'ptr',player_points_assists:'pta',player_rebounds_assists:'rta',
   player_goals:'gl',player_first_goal:'gl1',player_goals_2plus:'gl2',player_shots_on_goal:'sog',player_blocked_shots:'blk',goalie_saves:'sav'};
 const HOOPS=/points|rebounds|assists|threes/,ICE=/goal|shots|saves/,keysFor=s=>/hockey/.test(s)?[...Object.keys(MK).filter(k=>ICE.test(k)),'player_points','player_assists'].join(','):Object.keys(MK).filter(k=>!ICE.test(k)&&HOOPS.test(k)===/basketball/.test(s)).join(','),SHORT={draftkings:'dk',fanduel:'fd'},imp=v=>v<0?-v/(100-v):100/(100+v);
-function props(ev){const O={},alt={},at=(n,m)=>{const k=P.person(n)+'|'+m;return O[k]=O[k]||{p:n,m}};
+function props(ev,withIds){const O={},alt={},I=(x,s,i,o)=>{if(withIds)(x[s+'i']=x[s+'i']||[null,null])[i]=betId(s,o)},at=(n,m)=>{const k=P.person(n)+'|'+m;return O[k]=O[k]||{p:n,m}};
   for(const b of ev.bookmakers||[]){const s=SHORT[b.key];if(!s)continue;
     for(const m of b.markets||[]){const t=MK[m.key];if(!t||m.period||m.suspended_at)continue;
       for(const o of m.outcomes||[]){const n=bare(o.description||o.name);if(!n||o.price==null)continue;
-        if(/^(td|gl)/.test(t)){if(!/^no$/i.test(o.name))at(n,t)[s]=[null,o.price,null];continue}
+        if(/^(td|gl)/.test(t)){if(!/^no$/i.test(o.name)){at(n,t)[s]=[null,o.price,null];I(at(n,t),s,0,o)}continue}
         const mile=/^(\d+)\+/.exec(o.name);
-        if(mile){const k=P.person(n)+'|'+t+'|'+s;(alt[k]=alt[k]||{n,t,s,L:[]}).L.push([+mile[1],o.price]);continue}
+        if(mile){const k=P.person(n)+'|'+t+'|'+s;(alt[k]=alt[k]||{n,t,s,L:[]}).L.push([+mile[1],o.price]);if(withIds)(alt[k].O=alt[k].O||{})[+mile[1]]=o;continue}
         if(m.line_type&&m.line_type!=='main'||o.point==null)continue;
-        const x=at(n,t),v=x[s]=x[s]&&x[s][0]===o.point?x[s]:[o.point,null,null];v[/^over/i.test(o.name)?1:2]=o.price}}}
+        const x=at(n,t),same=x[s]&&x[s][0]===o.point,v=x[s]=same?x[s]:[o.point,null,null];const side=/^over/i.test(o.name)?1:2;if(!same)delete x[s+'i'];v[side]=o.price;I(x,s,side-1,o)}}}
   // L = every number a book offers, flat [number, over price, ...], a number meaning that many or more
-  for(const {n,t,s,L} of Object.values(alt)){const x=at(n,t);(x.L=x.L||{})[s]=[...L].sort((a,b)=>a[0]-b[0]).flat();if(x[s])continue;const other=x[s==='dk'?'fd':'dk'],ref=other&&!x[(s==='dk'?'fd':'dk')+'n']?other[0]:null;
-    const [N,price]=L.sort((a,b)=>ref!=null?Math.abs(a[0]-.5-ref)-Math.abs(b[0]-.5-ref):Math.abs(imp(a[1])-.5)-Math.abs(imp(b[1])-.5))[0];x[s]=[N-.5,price,null];x[s+'n']=N}
+  for(const {n,t,s,L,O:Q} of Object.values(alt)){const x=at(n,t);(x.L=x.L||{})[s]=[...L].sort((a,b)=>a[0]-b[0]).flat();if(x[s])continue;const other=x[s==='dk'?'fd':'dk'],ref=other&&!x[(s==='dk'?'fd':'dk')+'n']?other[0]:null;
+    const [N,price]=L.sort((a,b)=>ref!=null?Math.abs(a[0]-.5-ref)-Math.abs(b[0]-.5-ref):Math.abs(imp(a[1])-.5)-Math.abs(imp(b[1])-.5))[0];x[s]=[N-.5,price,null];x[s+'n']=N;if(Q)I(x,s,0,Q[N])}
   return Object.values(O)}
 function find(list,ids,date){return (list||[]).find(e=>{const on=(i,n)=>isTeam(e,'home',i,n)||isTeam(e,'away',i,n);return on(ids.a,ids.an)&&on(ids.h,ids.hn)&&Math.abs(new Date(e.commence_time)-new Date(date))<36*36e5})}
 function client(key){let left=null;
   const get=async p=>{for(let i=0;;i++){await wait(300);const r=await fetch(B+p,{headers:{'X-API-Key':key}}).catch(()=>({ok:false,status:0}));if(r.ok){left=+(r.headers.get('x-daily-remaining')??NaN);return r.json()}
     if(i>=4||r.status&&r.status!==429&&r.status<500)throw new Error('PropLine '+r.status);await wait(1500*2**i)}};
-  return {left:()=>left,events:s=>get(`/sports/${s}/events`),odds:(s,id,withProps)=>get(`/sports/${s}/events/${id}/odds?bookmakers=draftkings,fanduel&markets=h2h,spreads,totals${withProps?','+keysFor(s):''}&includeLinks=true&includeBookIds=true`)}}
+  return {left:()=>left,events:s=>get(`/sports/${s}/events`),bulk:s=>get(`/sports/${s}/odds?bookmakers=draftkings,fanduel&markets=h2h,spreads,totals`),odds:(s,id,withProps)=>get(`/sports/${s}/events/${id}/odds?bookmakers=draftkings,fanduel&markets=h2h,spreads,totals${withProps?','+keysFor(s):''}&includeLinks=true&includeBookIds=true`)}}
 /* each book's own id for every NFL line and common prop, so a page can open the bet on the book's slip.
    Keys: ml|h, sp|h|3.5 (that team's number), tot|o|40.5, person|rec|5 (five or more), person|rec|u4.5, person|td */
 function slips(ev,ids){const flip=isTeam(ev,'home',ids.a,ids.an)||isTeam(ev,'away',ids.h,ids.hn),W={pass:1,rush:1,recy:1,rec:1,td:1},out={};

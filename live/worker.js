@@ -23,9 +23,9 @@ export default {async fetch(req,env,ctx){
       if(n==null||n>=FLOOR)try{
         const pl=PL.client(env.PROPLINE_KEY),list=await cached('events/'+sp[0],1800,()=>pl.events(sp[0]).then(L=>L.map(({id,home_team_id,away_team_id,home_team,away_team,commence_time})=>({id,home_team_id,away_team_id,home_team,away_team,commence_time}))));
         const x=PL.find(list,g,g.date);why='not listed';
-        if(x){const o=await pl.odds(sp[0],x.id,sp[2]),lines=PL.lines(o,g);if(pl.left()!=null)ctx.waitUntil(C.put(key('left'),new Response(String(pl.left()),{headers:{'cache-control':'public, max-age=900'}})));
+        if(x){const o=await pl.odds(sp[0],x.id,sp[2]),lines=PL.lines(o,g,true);if(pl.left()!=null)ctx.waitUntil(C.put(key('left'),new Response(String(pl.left()),{headers:{'cache-control':'public, max-age=900'}})));
           if(sp[0]==='football_nfl')ctx.waitUntil(C.put(key(SL),new Response(JSON.stringify(PL.slips(o,g)),{headers:{'cache-control':'public, max-age='+HOLD}})));
-          if(Object.keys(lines).length)return {at:new Date().toISOString(),lines,props:PL.props(o)}}
+          if(Object.keys(lines).length)return {at:new Date().toISOString(),lines,props:PL.props(o,true)}}
       }catch(e){why='PropLine down'}
       if(!env.SHARPAPI_KEY||bulk)return old?.at?old:{none:why};   // the backup allows 12 requests a minute, so it only serves the open game
       const sh=SH.client(env.SHARPAPI_KEY,0),list=await cached('sh-events/'+sp[0],1800,()=>sh.events(sp[0])),x=SH.find(list,g,g.date,/ncaa/.test(sp[0]));if(!x)return {none:why};

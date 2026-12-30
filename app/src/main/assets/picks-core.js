@@ -59,15 +59,22 @@ function teams(season,file,now){const S=Object.fromEntries(Object.entries(season
   return [['Spreads','SPR',3],['Totals','TOT',3],['To win','ML',2]].map(([title,t,n])=>{const L=all.filter(x=>x.t===t&&(t!=='ML'||BK.some(b=>x.px[b]!=null&&x.px[b]<=250)));const s=best(L,n)||n>2&&best(L,2);return s&&{...s,title}}).filter(Boolean)}
 /* same game: chances come from the model's simulated games (joint.json), where legs that go together move together */
 const jkey=(L,k)=>L.map(x=>k.indexOf(slipKey(x))).sort((a,b)=>a-b).join(',');   // legs are matched by the bet itself, so a refreshed model file still lines up
-function same(gid,season,file,J){const g=J?.g?.[gid];if(!g?.k)return null;const L=legs(gid,season,file).filter(x=>!x.st&&g.k.includes(slipKey(x))),out=[];
-  const sets=n=>{const r=[],go=(i,c)=>{if(c.length===n){const p=g.j[jkey(c,g.k)];if(p!=null&&p/g.n>=.1)r.push(slip(c,p/g.n));return}for(let k=i;k<L.length;k++)if(!c.some(x=>x.p===L[k].p))go(k+1,[...c,L[k]])};go(0,[]);return r.filter(s=>s.bk)};
-  const val=s=>s.p/s.need,ok=s=>!s.legs.some(x=>x.thin||x.big),two=sets(2),three=sets(3),pick=A=>A.filter(ok).sort((x,y)=>val(y)-val(x))[0];
-  const a=pick(two),b=pick(three),c=[...three].sort((x,y)=>y.p-x.p)[0];
-  if(a)out.push({...a,title:'Two legs'});if(b)out.push({...b,title:'Three legs'});
-  if(c&&(!b||jkey(c.legs,g.k)!==jkey(b.legs,g.k)))out.push({...c,title:'Most likely 3'});else{const f=pick(sets(4));if(f)out.push({...f,title:'Four legs'})}
-  return out.map(s=>({...s,take:am(1/s.p)}))}
-/* the day's 3, 5 and 10-leg parlays the model already makes, with prices added */
-function daily(set,season,file){return (season?.daily?.[set]||[]).map(D=>{const L=D.legs.map(l=>{const e=file?.ev?.[l.game],px=prices(l,file?.props?.[l.game]?.list),bk=BK.filter(b=>px[b]!=null).sort((x,y)=>dec(px[y])-dec(px[x]))[0];return {gid:l.game,t:'prop',d:e?.d,p:clean(nameOf(l)),team:l.team,a:e?.a?.[1],h:e?.h?.[1],stat:l.rule.stat,rule:l.rule,bet:what(l),m:l.p,px,bk}});
-  return {...slip(L,D.p),size:D.size,same:D.sameGame,take:am(1/D.p),title:`${D.size} legs`}})}
-return {slipKey,link,BK,NAME,LONG,need,dec,am,prices,legs,game,slip,players,teams,teamBet,teamLegs,nick,same,daily,upcoming,jkey,fair,clean,nameOf,what,GAP,THIN};
+/* only sets worth betting come back: the chance has to beat the legs' prices by EDGE, because the book's own same-game price usually pays a little less than the legs multiplied */
+const EDGE=1.05,val=s=>s.p/s.need;
+function same(gid,season,file,J,only=()=>true){const g=J?.g?.[gid];if(!g?.k)return [];const L=legs(gid,season,file).filter(x=>!x.st&&!x.thin&&!x.big&&only(x)&&g.k.includes(slipKey(x))),out=[],used=new Set();
+  const sets=n=>{const r=[],go=(i,c)=>{if(c.length===n){const p=g.j[jkey(c,g.k)];if(p!=null&&p/g.n>=.1){const s=slip(c,p/g.n);if(s.bk&&val(s)>=EDGE)r.push(s)}return}for(let k=i;k<L.length;k++)if(!c.some(x=>x.p===L[k].p))go(k+1,[...c,L[k]])};go(0,[]);return r.sort((x,y)=>val(y)-val(x))};
+  const S=[sets(2),sets(3),sets(4)],add=(s,title)=>{const k=s&&jkey(s.legs,g.k);if(!s||used.has(k))return;used.add(k);out.push({...s,title,take:am(1/s.p)})};
+  S.forEach((A,i)=>add(A[0],['Two legs','Three legs','Four legs'][i]));
+  if(out.length<3)add(S.flat().filter(s=>!used.has(jkey(s.legs,g.k))).sort((x,y)=>y.p-x.p)[0],'Most likely');
+  if(out.length<3)for(const s of S.flat())if(out.length<3)add(s,'Another good one');
+  return out}
+/* the next game day's yardage or touchdown parlays. The model's own 3, 5 and 10-leg sets are kept when the price is fair; the rest are built from that day's fairly priced legs */
+function daily(set,season,file,J){const G=(season?.daily?.games||[]).map(String),td=set==='td',mine=x=>(x.stat==='td')===td;
+  const own=(season?.daily?.[set]||[]).map(D=>{const L=D.legs.map(l=>{const e=file?.ev?.[l.game],px=prices(l,file?.props?.[l.game]?.list),bk=BK.filter(b=>px[b]!=null).sort((x,y)=>dec(px[y])-dec(px[x]))[0];return {gid:l.game,t:'prop',d:e?.d,p:clean(nameOf(l)),team:l.team,a:e?.a?.[1],h:e?.h?.[1],stat:l.rule.stat,rule:l.rule,bet:what(l),m:l.p,px,bk}});
+    return {...slip(L,D.p),size:D.size,same:D.sameGame,take:am(1/D.p),title:`${D.size} legs`}}).filter(s=>s.bk&&val(s)>=(s.same?EDGE:1.0001));
+  const build=ids=>{const A=ids.flatMap(g=>legs(g,season,file).filter(mine));return [2,3,5,10].map(n=>best(A,n,td?.2:.55)).filter(s=>s&&s.ok).map(s=>({...s,title:`${s.legs.length} legs`}))};
+  const up=G.filter(g=>new Date(file?.ev?.[g]?.d)>Date.now()),more=up.length===1?same(up[0],season,file,J,mine).map(s=>({...s,same:true})):build(up);
+  if(!own.length&&!more.length)return build(upcoming(file)).slice(0,3).map(s=>({...s,week:true}));   // nothing fair that day: the best of the week
+  const key=s=>s.legs.map(x=>x.gid+slipKey(x)).sort().join(),seen=new Set();return [...own,...more].filter(s=>{const k=key(s);if(seen.has(k))return false;seen.add(k);return true}).slice(0,3).sort((x,y)=>x.legs.length-y.legs.length)}
+return {slipKey,link,BK,NAME,LONG,need,dec,am,prices,legs,game,slip,players,teams,teamBet,teamLegs,nick,same,daily,upcoming,jkey,fair,EDGE,clean,nameOf,what,GAP,THIN};
 });

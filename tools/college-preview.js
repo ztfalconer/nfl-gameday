@@ -118,6 +118,12 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue,hoops,b
   await sport({key:'cbb',espn:'basketball/mens-college-basketball',odds:'basketball_ncaab',floor:bbFloor??Infinity,plSport:'basketball_ncaab',plDue:true,props:true,hoops:true,
     events:b.filter(e=>pre(e)&&(teams(e).some(t=>(t.curatedRank?.current||99)<=25||['127','9'].includes(t.id))||/NCAA.*Championship/i.test(e.competitions[0].notes?.[0]?.headline||''))),
     due:o=>bbFloor!=null&&(!o.oddsAt||etDay(o.oddsAt)!==etDay(Date.now()))});
+  // every other college game today: one request brings both books' lines for all of them (no player props, records or logs). x marks them
+  if(pl&&!(pl.left()!=null&&pl.left()<RESERVE))try{const file=path.join(OUT,'cbb.json'),d=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):{pv:2},more=b.filter(e=>pre(e)&&!d.ev?.[e.id]||d.ev?.[e.id]?.x&&pre(e)),keep=new Set(b.filter(pre).map(e=>e.id));
+    for(const k of Object.keys(d.ev||{}))if(!keep.has(k)){delete d.ev[k];delete d.games?.[k];delete d.at?.[k]}
+    if(more.length){const list=await pl.bulk('basketball_ncaab'),V=evs(more);let n=0;d.ev=d.ev||{};d.games=d.games||{};d.at=d.at||{};
+      for(const e of more){const I=who(teams(e)),x=PL.find(list,I,e.date),L=x?PL.lines(x,I):{};if(!Object.keys(L).length)continue;d.ev[e.id]={...V[e.id],x:1};d.games[e.id]=L;d.at[e.id]=new Date().toISOString();n++}
+      console.log('cbb other games',n,'of',more.length,'| PropLine requests left today',pl.left());fs.writeFileSync(file,JSON.stringify(d))}}catch(err){console.log('cbb other games',err.message)}
   // NBA and NHL: every game today and tomorrow, from PropLine only
   for(const [key,espn,plSport,hoops] of [['nba','basketball/nba','basketball_nba',true],['nhl','hockey/nhl','hockey_nhl','ice']])try{
     const D=n=>etDay(Date.now()+n*864e5).replace(/-/g,''),ev=(await J(`${ES}${espn}/scoreboard?dates=${D(0)}`)).events||[],nx=(await J(`${ES}${espn}/scoreboard?dates=${D(1)}`)).events||[];
