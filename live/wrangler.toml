@@ -2,3 +2,10 @@ name = "falcons-nest-live"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
+
+# starts the price and stats jobs on time (live/timer.js)
+[triggers]
+crons = ["*/15 * * * *"]
+
+[observability]
+enabled = true

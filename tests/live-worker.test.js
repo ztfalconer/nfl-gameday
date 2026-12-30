@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url'),path=require('node:path'),fs=require('fs'),os=require('os');
 /* the live service with its cache and the price feed stood in for */
-async function setup(){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lw')),R=path.resolve(__dirname,'..').replace(/\\/g,'/');fs.writeFileSync(dir+'/w.mjs',fs.readFileSync(R+'/live/worker.js','utf8').replaceAll("'../tools","'"+R+'/tools'));
+async function setup(){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lw')),R=path.resolve(__dirname,'..').replace(/\\/g,'/');fs.writeFileSync(dir+'/w.mjs',fs.readFileSync(R+'/live/worker.js','utf8').replaceAll("'../tools","'"+R+'/tools').replace("'./timer.js'","'"+R+"/live/timer.js'"));
   const S=new Map(),calls=[];let left=600,price=170,down=false;const real=globalThis.fetch;
   globalThis.caches={default:{match:async r=>{const v=S.get(r.url);return v&&new Response(v)},put:async(r,x)=>{const t=await x.text();await new Promise(q=>setTimeout(q,5));S.set(r.url,t)}}};
   globalThis.fetch=async u=>{u=String(u);const J=(o,h)=>new Response(JSON.stringify(o),{headers:h});

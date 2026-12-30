@@ -5,11 +5,12 @@
    however many screens ask. With FLOOR requests left, or if PropLine fails, SharpAPI (secret SHARPAPI_KEY, optional) takes over; without it the app falls back to the hourly file. */
 import PL from '../tools/lib/propline.js';
 import SH from '../tools/lib/sharp.js';
+import {tick} from './timer.js';
 const S={nfl:['football_nfl','football/nfl',true],cfb:['football_ncaaf','football/college-football',true],cbb:['basketball_ncaab','basketball/mens-college-basketball',true],nba:['basketball_nba','basketball/nba',true],nhl:['hockey_nhl','hockey/nhl',true]}, FLOOR=25, BULK=150, HOLD=1800;
 const H={'access-control-allow-origin':'*','content-type':'application/json'}, out=(o,status=200,age=0)=>new Response(JSON.stringify(o),{status,headers:{...H,'cache-control':age?'public, max-age='+age:'no-store'}});
 export default {async fetch(req,env,ctx){
   const u=new URL(req.url),sp=S[u.searchParams.get('sport')],id=u.searchParams.get('event')||'';
-  if(u.pathname==='/')return out({ok:true,key:!!env.PROPLINE_KEY,backup:!!env.SHARPAPI_KEY});
+  if(u.pathname==='/')return out({ok:true,key:!!env.PROPLINE_KEY,backup:!!env.SHARPAPI_KEY,timer:!!env.GH_TOKEN});
   if(req.method!=='GET'||u.pathname!=='/live'||!sp||!/^\d{6,12}$/.test(id))return out({error:'bad request'},400);
   const C=caches.default,key=p=>new Request('https://cache.local/'+p),cached=async(p,age,f)=>{const hit=await C.match(key(p));if(hit)return hit.json();const v=await f();ctx.waitUntil(C.put(key(p),new Response(JSON.stringify(v),{headers:{'cache-control':'public, max-age='+age}})));return v};
   const want=Math.min(HOLD,Math.max(55,+u.searchParams.get('max')||55)),bulk=want>55,PX=`px/${sp[0]}/${id}`,SL=`sl/${sp[0]}/${id}`;let ids=null;
@@ -35,4 +36,6 @@ export default {async fetch(req,env,ctx){
     const {t,...o}=v;if(u.searchParams.get('slips')&&o.at){const h=ids?null:await C.match(key(SL));o.slips=ids||(h?await h.json():undefined)}   // ids: this very answer's, since the copy just stored can't be read back yet
     return out(o,200,o.at?30:0);
   }catch(e){return out({error:'prices unavailable'},502)}
-}};
+},
+// Cloudflare's timer, every 15 minutes (wrangler.toml)
+async scheduled(ev,env){console.log((await tick(env)).join(' | '))}};

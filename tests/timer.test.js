@@ -1,0 +1,12 @@
+const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),os=require('os'),path=require('path');
+const load=()=>{const f=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tm')),'t.mjs');fs.copyFileSync(path.join(__dirname,'../live/timer.js'),f);return import('file://'+f)};
+const gh=(ages,now,o={})=>{const sent=[];return {sent,get:async(u,q)=>{const f=u.match(/workflows\/([^/]+)/)[1];if(q.method==='POST'){sent.push(f);return {ok:!o.fail,status:o.fail||204}}return o.bad?{ok:false,status:o.bad}:{ok:true,json:async()=>({workflow_runs:[{status:o.busy?'in_progress':'completed',created_at:new Date(now-ages[f]*6e4).toISOString()}]})}}}};
+test('the timer starts a job only when it is due, in its hours, and not twice',async()=>{const {tick,eastern}=await load(),noon=Date.parse('2027-01-03T17:00:00Z'),P='college-preview.yml',D='data.yml',env={GH_TOKEN:'x'};
+  assert.deepEqual(eastern(noon),{h:12,m:1});
+  let g=gh({[P]:60,[D]:60},noon);await tick(env,noon,g.get);assert.deepEqual(g.sent,[P]);
+  g=gh({[P]:60,[D]:120},noon);await tick(env,noon,g.get);assert.deepEqual(g.sent,[P,D]);
+  g=gh({[P]:30,[D]:30},noon);await tick(env,noon,g.get);assert.deepEqual(g.sent,[]);
+  g=gh({[P]:58,[D]:58},noon,{busy:1});await tick(env,noon,g.get);assert.deepEqual(g.sent,[]);
+  const night=Date.parse('2027-01-03T09:00:00Z');g=gh({[P]:600,[D]:600},night);await tick(env,night,g.get);assert.deepEqual(g.sent,[]);
+  g=gh({[P]:600,[D]:600},noon,{bad:401});assert.match((await tick(env,noon,g.get)).join(),/401/);assert.deepEqual(g.sent,[]);
+  assert.deepEqual(await tick({},noon,()=>{throw 1}),['no key'])});
