@@ -1,7 +1,7 @@
 name: Test data for the next version
 # Runs only on the "next" branch. Reads the live files, writes the new side files to the separate "test-data" branch. Spends no Odds API credits.
 on:
-  push: { branches: [next], paths: ['tools/extras.js', 'tools/lib/propline.js', 'tools/college-preview.js', 'app/src/main/assets/picks-core.js', '.github/workflows/test-data.yml'] }
+  push: { branches: [next], paths: ['tools/extras.js', 'tools/lib/propline.js', 'tools/college-preview.js', 'app/src/main/assets/picks-core.js', 'app/src/main/assets/wx.js', '.github/workflows/test-data.yml'] }
   workflow_dispatch:
 permissions: { contents: write }
 concurrency: { group: test-data, cancel-in-progress: true }
@@ -26,6 +26,7 @@ jobs:
         run: node tools/college-preview.js out
       - env: { NFL_ODDS: nfl-odds.jsonl, SLIPS: slips.json, DATA: data.json, HISTORY_DIR: history-out }
         run: node tools/extras.js out
+      - run: node tools/wx-check.js || true
       - run: |
           cd out && git init -q -b test-data && git config user.name "nfl-gameday data" && git config user.email "actions@users.noreply.github.com"
           git add -A && git commit -qm "test data" && git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" test-data

@@ -22,7 +22,7 @@ function moves(old,files,rows,now=Date.now()){const M={at:new Date(now).toISOStr
 /* counts of simulated games in which every leg of a 2, 3 or 4-leg set hits */
 function joint(season,old,dir,now=Date.now()){const Live=require('./lib/v2-live.js'),Sim=require('./lib/sim.js'),V2=require('./lib/model-v2.js'),out={at:new Date(now).toISOString(),g:{}};
   const ids=Object.keys(season?.pregame||{}).filter(id=>{const g=season.slate?.find(x=>x.id===id);return g&&new Date(g.date)>now});
-  if(ids.length&&ids.every(id=>old?.g?.[id]?.gen===season.generated))return old;
+  if(ids.length&&ids.every(id=>old?.g?.[id]?.k&&old.g[id].gen===season.generated))return old;
   const H=Live.load(dir);if(!H?.recs?.length||!H.resid?.tuples?.length){console.log('joint: no history');return old||out}
   const fit=Live.fitLive(H,season.season,season.week);
   for(const id of ids){const gm=season.slate.find(x=>x.id===id),L=season.pregame[id].map((l,i)=>({...l,i})).filter(l=>l.pid&&l.rule);if(L.length<2)continue;

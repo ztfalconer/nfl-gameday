@@ -254,7 +254,7 @@ function movesHTML(a,h,ev,pr){const M=ev&&moves?.[Q.get('sport')]?.[ev.id];
   const ser=k=>['dk','fd'].map(b=>{const v=[...(M?.[k]?.[b]||[])],n=nowOf(k,b);if(n!=null&&(!v.length||v[v.length-1][1]!==n&&v[v.length-1][0]<=at))v.push([at,n]);return {b,c:C[b],v}}).filter(s=>s.v.length);
   const key=S=>`<div class="lkey">${S.map(s=>`<span><i style="background:${s.c}"></i>${NM[s.b]}</span>`).join('')}</div>`,first=S=>S.reduce((x,y)=>y.v[0][0]<x.v[0][0]?y:x).v,last1=S=>S[0].v[S[0].v.length-1][1];
   const box=(t,k,f,say)=>{const S0=ser(k);if(!S0.length)return `<section class="p"><h2>${t}</h2><div class="note">Not posted yet.</div></section>`;const n0=last1(S0),flip=k!=='t'&&n0>0?-1:1,S=k==='s'?S0.map(s=>({...s,v:s.v.map(([q,v])=>[q,v*flip])})):S0,o=first(S)[0][1],n=last1(S),moved=S.some(s=>s.v.length>1);
-    return `<section class="p"><h2>${t}<em>${moved?`Opened ${say(o,flip)} · now <b>${say(n,flip)}</b>`:`<b>${say(n,flip)}</b> · no moves since ${dt(first(S)[0][0]*6e4,{weekday:'short',hour:'numeric'}).replace(',','')}`}</em></h2>${chart(S,f)}${key(S)}</section>`};
+    return `<section class="p"><h2>${t}<em>${moved?`${dt(first(S)[0][0]*6e4,{weekday:'short',hour:'numeric'}).replace(',','')} ${say(o,flip)} · now <b>${say(n,flip)}</b>`:`<b>${say(n,flip)}</b> · no moves since ${dt(first(S)[0][0]*6e4,{weekday:'short',hour:'numeric'}).replace(',','')}`}</em></h2>${chart(S,f)}${key(S)}</section>`};
   const team=flip=>flip<0?a.abbr:h.abbr,sg=v=>v>0?'+'+v:v===0?'PK':String(v);
   const one=ICE?box('To win','m',sg,v=>`${h.abbr} ${sg(v)}`):box('Spread','s',sg,(v,fl)=>`${team(fl)} ${sg(v)}`),two=box('Total','t',v=>String(v),v=>String(v));
   const short={pass:'pass yards',rush:'rush yards',recy:'rec yards',rec:'catches',ptd:'pass TDs',att:'pass attempts',cmp:'completions',car:'carries',int:'interceptions',td:'anytime TD',gl:'to score',rr:'rush + rec yards',pr:'pass + rush yards',pts:'points',reb:'rebounds',ast:'assists',thr:'threes',pra:'pts + reb + ast',ptr:'pts + reb',pta:'pts + ast',rta:'reb + ast',sog:'shots',blk:'blocks',sav:'saves'},L=[];
@@ -262,7 +262,7 @@ function movesHTML(a,h,ev,pr){const M=ev&&moves?.[Q.get('sport')]?.[ev.id];
     if(nl!=null&&ol!=null){if(nl!==ol)L.push({x,b,o:ol,n:nl,s:Math.abs(nl-ol)/Math.max(4,ol),t:(nl>ol?'▲ ':'▼ ')+Math.abs(nl-ol)})}
     else if(nl==null&&np!=null&&op!=null){const d=P.prob(np)-P.prob(op);if(Math.abs(d)>=.02)L.push({x,b,o:P.fmt(op),n:P.fmt(np),s:Math.abs(d)*2,t:d>0?'likelier':'less likely'})}}
   L.sort((p,q)=>q.s-p.s);const rows=L.slice(0,12).map(r=>`<tr data-p="${esc(r.x.p)}" data-m="${r.x.m}"><td>${esc(tidy(r.x.p,20))}<small>${short[r.x.m]}</small></td><td style="color:#a5b0c2">${r.o}</td><td>${r.n}</td><td class="up">${r.t}</td></tr>`).join('');
-  return `<div class="props lm"><div class="two">${one}${two}</div><section class="p"><h2 style="margin-bottom:4px">Biggest prop moves</h2>${rows?`<table class="mvt"><tr><th></th><th>Opened</th><th>Now</th><th style="width:132px">Move</th></tr>${rows}</table>`:`<div class="note">${pr?.list?.length?'No player lines have moved yet.':'Player lines aren’t out yet.'}</div>`}</section></div><div class="pfoot">Opened = the first number we saw, which can be later than the book’s own opener.<span class="rm"> OK: pick a player · ▲▼ change page</span></div>`}
+  return `<div class="props lm"><div class="two">${one}${two}</div><section class="p"><h2 style="margin-bottom:4px">Biggest prop moves</h2>${rows?`<table class="mvt"><tr><th></th><th>First seen</th><th>Now</th><th style="width:132px">Move</th></tr>${rows}</table>`:`<div class="note">${pr?.list?.length?'No player lines have moved yet.':'Player lines aren’t out yet.'}</div>`}</section></div><div class="pfoot">Charts and “First seen” start when this app first saved the line, which can be after the book opened it.<span class="rm"> OK: pick a player · ▲▼ change page</span></div>`}
 /* a bowl game shows the bowl's logo top right (beside the CFP one in the playoff) instead of its name */
 function bowlImg(src,name){let b=$('bowl');if(!src){b?.remove();return}
   if(!b){b=document.createElement('img');b.id='bowl';b.className='tour';$('stage').appendChild(b);b.onload=corner}
@@ -283,7 +283,7 @@ function corner(){
   if(bar)bar.style.left=Math.min(1430,1920-left-20-bar.offsetWidth)+'px';
 }
 addEventListener('resize',()=>setTimeout(corner,80));
-let siteLogo=false;const cred=()=>siteLogo?CFP.CREDIT:'';
+let siteLogo=false;const cred=()=>[siteLogo?CFP.CREDIT:'',wx?'Weather data by Open-Meteo.com':''].filter(Boolean).join(' · ');
 function draw(ev,px){
   last=[ev,px];setTimeout(corner);if(ev&&(ev.id!==draw.id||Date.now()-draw.at>18e5)){draw.id=ev.id;draw.at=Date.now();weather(ev);getMoves().then(()=>{if(view===1&&!who&&last?.[0]?.id===ev.id)draw(...last)})}
   if(!ev&&!px){$('body').innerHTML='<div class="none">Game not found</div>';return}

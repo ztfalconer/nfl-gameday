@@ -14,7 +14,7 @@ const idx=el=>[...el.parentElement.children].indexOf(el);
 /* toolbar: Back · ▲ · ▼ · Home (sits in the empty middle of the header) */
 const css=document.createElement('style');
 css.textContent=`html.web .upd,html.web #upd.upd{visibility:hidden}
-#webbar{position:absolute;top:20px;left:${page==='mm'?1430:page==='start'?1480:page==='cbb'?1000:600}px;display:flex;gap:10px;z-index:50}
+#webbar{position:absolute;top:20px;left:${/mybets/.test(location.pathname)?720:page==='mm'?1430:page==='start'?1480:page==='cbb'?1000:600}px;display:flex;gap:10px;z-index:50}
 #webbar button{font-family:inherit;font-size:20px;font-weight:700;line-height:1;color:#e9eef6;background:#111826;border:1px solid #1d2636;border-radius:10px;padding:9px 13px;cursor:pointer;letter-spacing:1px}
 #webbar button:hover{border-color:#ffc93c;color:#ffc93c}
 html.web .ch,html.web .ht,html.web .tt,html.web .gt,html.web .t,html.web .leg{cursor:pointer}
