@@ -1,0 +1,73 @@
+/* Suggested bets and parlays: the NFL model's own picks (never changed here) matched to what DraftKings and FanDuel charge for them.
+   A bet is suggested only when the model's chance beats what the price needs to break even. Used by the pages and by tools/extras.js. */
+(function(root,make){if(typeof module!=='undefined'&&module.exports)module.exports=make(require('./preview-core.js'),require('./core.js'));else root.Picks=make(root.Preview,root.Core)})(typeof window!=='undefined'?window:globalThis,function(P,Core){
+const BK=['dk','fd'],LONG={dk:'draftkings',fd:'fanduel'},NAME={dk:'DraftKings',fd:'FanDuel'};
+const need=a=>a>0?100/(a+100):-a/(-a+100), dec=a=>1+(a>0?a/100:100/-a), am=d=>d>=2?Math.round((d-1)*100):-Math.round(100/(d-1));
+const MK={'rec.rec':'rec','rec.yds':'recy','pass.yds':'pass','rush.yds':'rush',td:'td'},UNIT={'rec.rec':['catch','catches'],'rec.yds':['receiving yard','receiving yards'],'pass.yds':['passing yard','passing yards'],'rush.yds':['rushing yard','rushing yards']};
+const clean=n=>String(n||'').replace(/ (Jr\.?|Sr\.?|II|III|IV|V)$/,'');
+const GAP=.15,THIN=6;   // a bigger gap than this usually means the books know something; fewer games than this is thin
+const nameOf=l=>l.pfull||l.player||l.p?.length&&l.p||String(l.label||'').replace(/ anytime TD$| \d+\+ .*$| (over|under) [\d.]+ .*$/,'');
+/* the same bet at each book: over 4.5 is 5 or more */
+function prices(l,list){const r=l.rule||{},m=MK[r.stat];if(!m)return {};const k=P.person(nameOf(l)),i=P.initial(nameOf(l)),L=(list||[]).filter(x=>x.m===m);
+  let x=L.find(q=>P.person(q.p)===k);if(!x){const c=L.filter(q=>P.initial(q.p)===i);x=c.length===1?c[0]:null}if(!x)return {};
+  const o={},n=r.kind==='over'?Math.floor(r.line)+1:r.line;
+  for(const b of BK){const q=x[b];if(m==='td'){if(q?.[1]!=null)o[b]=q[1];continue}
+    if(r.kind==='under'){if(q&&q[0]===r.line&&q[2]!=null)o[b]=q[2];continue}
+    const A=x.L?.[b]||[];for(let j=0;j<A.length;j+=2)if(A[j]===n)o[b]=A[j+1];
+    if(q&&q[0]!=null&&q[1]!=null&&(x[b+'n']?q[0]===n:Math.floor(q[0])+1===n))o[b]=q[1]}
+  return o}
+/* the bet's key in links.json */
+const slipKey=l=>{const r=l.rule;if(l.t==='ML')return 'ml|'+(l.team===l.h?'h':'a');if(l.t==='SPR')return `sp|${l.team===l.h?'h':'a'}|${l.line}`;if(l.t==='TOT')return `tot|${l.side==='over'?'o':'u'}|${l.line}`;const m=MK[r?.stat];if(!m)return null;const n=P.person(nameOf(l)||l.p);return m==='td'?n+'|td':r.kind==='under'?`${n}|${m}|u${r.line}`:`${n}|${m}|${r.kind==='over'?Math.floor(r.line)+1:r.line}`};
+/* a link that opens the book with every leg on the slip, or null when a leg has no id */
+function link(L,b,K){const I=L.map(x=>K?.g?.[x.gid]?.[b]?.[slipKey(x)]);if(!I.length||I.some(v=>!v))return null;
+  if(b==='dk')return 'https://sportsbook.draftkings.com/?outcomes='+I.map(encodeURIComponent).join('+');
+  const q=I.map(v=>v.split(':'));return 'https://sportsbook.fanduel.com/addToBetslip?'+(q.length===1?`marketId=${q[0][0]}&selectionId=${q[0][1]}`:q.map(([m,s],i)=>`marketId[${i}]=${m}&selectionId[${i}]=${s}`).join('&'))}
+const what=l=>{const r=l.rule;if(r.stat==='td')return 'Anytime touchdown';const n=r.kind==='over'?Math.floor(r.line)+1:r.line,u=UNIT[r.stat];return r.kind==='under'?`Under ${r.line} ${u[1]}`:`${n}+ ${u[n===1?0:1]}`};
+const OUT=/^Out|Doubtful|Reserve|Suspen/;
+/* every player bet the model has for a game, with prices. st = his injury tag, if any */
+function legs(gid,season,file){const e=file?.ev?.[gid],list=file?.props?.[gid]?.list,inj={};if(!e)return [];
+  for(const s of ['a','h'])for(const i of file.inj?.[e[s][0]]||[])inj[P.person(i.n)]=i.st;
+  return (season?.pregame?.[gid]||[]).map((l,i)=>{if(!l.rule||!MK[l.rule.stat])return null;const n=nameOf(l),px=prices(l,list),bk=BK.filter(b=>px[b]!=null).sort((x,y)=>dec(px[y])-dec(px[x]))[0]||null,st=inj[P.person(n)]||'';
+    if(OUT.test(st))return null;const h=l.hist||null;
+    return {i,gid,t:'prop',d:e.d,p:clean(n),team:l.team,a:e.a[1],h:e.h[1],stat:l.rule.stat,rule:l.rule,bet:what(l),m:l.p,px,bk,need:bk?need(px[bk]):null,hist:h,st:/Questionable|Game-time|Day-To/.test(st)?st:'',thin:!!(h&&h.n<THIN),big:bk?l.p-need(px[bk])>GAP:false}}).filter(Boolean)}
+const fair=x=>x.bk&&x.m>x.need, edge=x=>x.m-x.need;
+/* one game's page: worth a look, likely but overpriced, not priced yet */
+function game(gid,season,file){const L=legs(gid,season,file),seen=new Set(),one=x=>{if(seen.has(x.p))return false;seen.add(x.p);return true};
+  const ok=L.filter(fair).sort((x,y)=>(x.thin||x.big)-(y.thin||y.big)||edge(y)-edge(x)).filter(one);
+  return {good:ok,high:L.filter(x=>x.bk&&!fair(x)).sort((x,y)=>edge(y)-edge(x)),none:L.filter(x=>!x.bk).sort((x,y)=>y.m-x.m)}}
+/* the same legs at one book: decimal price, or null if it doesn't offer them all */
+const at=(L,b)=>L.every(x=>x.px[b]!=null)?L.reduce((a,x)=>a*dec(x.px[b]),1):null;
+const chance=L=>L.reduce((a,x)=>a*x.m,1);
+function slip(L,p=chance(L)){const T=Object.fromEntries(BK.map(b=>[b,at(L,b)])),bk=BK.filter(b=>T[b]).sort((x,y)=>T[y]-T[x])[0]||null;return {legs:L,p,T,bk,o:bk==='dk'?'fd':'dk',need:bk?1/T[bk]:null,ok:!!bk&&p>1/T[bk]}}
+/* different games: the best-priced bet from each game at one book, then the best n of those */
+function across(all,n,b,min=0){const by={};for(const x of all){if(x.px[b]==null||x.thin||x.big||x.st)continue;const r=x.m/need(x.px[b]);if(r<=1||x.m<min)continue;if(!by[x.gid]||r>by[x.gid].r)by[x.gid]={r,x}}
+  const L=Object.values(by).sort((p,q)=>q.r-p.r).slice(0,n).map(v=>v.x);return L.length===n?L.sort((x,y)=>new Date(x.d)-new Date(y.d)):null}
+function best(all,n,min){return BK.map(b=>across(all,n,b,min)).filter(Boolean).map(L=>slip(L)).sort((x,y)=>y.p/y.need-x.p/x.need)[0]||null}
+const upcoming=(file,now=Date.now())=>Object.entries(file?.ev||{}).filter(([,e])=>new Date(e.d)>now&&new Date(e.d)-now<6.5*864e5).sort((x,y)=>new Date(x[1].d)-new Date(y[1].d)).map(([k])=>k);
+const players=(season,file,now)=>{const all=upcoming(file,now).flatMap(g=>legs(g,season,file));return [2,3,5].map(n=>best(all,n,.55)).filter(Boolean)};
+/* team bets: the model's side blended with the books' own odds, as everywhere else in the app */
+function teamLegs(gid,season,file,S,lg){const e=file.ev[gid],G=file.games?.[gid],A=S[e.a[1]],H=S[e.h[1]];if(!G||!A?.G||!H?.G)return [];
+  const pj=season?.slate?.find(g=>g.id===gid)?.proj||Core.project(A,H,lg),by={};
+  for(const b of BK){const q=G[LONG[b]];if(!q)continue;
+    for(const l of Core.gameLegs({id:gid,home:e.h[1],away:e.a[1],proj:pj,odds:{homeLine:q.sp.h[0],homeSpreadPx:q.sp.h[1],awaySpreadPx:q.sp.a[1],ou:q.tot.o[0],overPx:q.tot.o[1],underPx:q.tot.u[1],mlHome:q.ml.h,mlAway:q.ml.a}},A,H,lg,[])){
+      if(!['ML','SPR','TOT'].includes(l.type)||l.price==null)continue;const k=l.label;
+      const x=by[k]=by[k]||{gid,t:l.type,d:e.d,team:l.team||null,a:e.a[1],h:e.h[1],an:e.a[2],hn:e.h[2],line:l.type==='SPR'?(l.team===e.h[1]?q.sp.h[0]:q.sp.a[0]):l.type==='TOT'?q.tot.o[0]:null,side:l.rule.kind,m:0,n:0,px:{}};x.px[b]=l.price;x.m+=l.p;x.n++}}
+  return Object.values(by).map(x=>({...x,m:x.m/x.n}))}
+const nick=(x)=>x.team===x.h?x.hn:x.an;
+const teamBet=x=>x.t==='ML'?`${nick(x)} to win`:x.t==='SPR'?`${nick(x)} ${x.line>0?'+':''}${x.line}`:`${x.side==='over'?'Over':'Under'} ${x.line}`;
+function teams(season,file,now){const S=Object.fromEntries(Object.entries(season?.teams||{}).map(([k,t])=>[k,Core.season(t.games)])),lg=Core.league(S);if(!lg)return [];const all=upcoming(file,now).flatMap(g=>teamLegs(g,season,file,S,lg));
+  return [['Spreads','SPR',3],['Totals','TOT',3],['To win','ML',2]].map(([title,t,n])=>{const L=all.filter(x=>x.t===t&&(t!=='ML'||BK.some(b=>x.px[b]!=null&&x.px[b]<=250)));const s=best(L,n)||n>2&&best(L,2);return s&&{...s,title}}).filter(Boolean)}
+/* same game: chances come from the model's simulated games (joint.json), where legs that go together move together */
+const jkey=L=>L.map(x=>x.i).sort((a,b)=>a-b).join(',');
+function same(gid,season,file,J){const g=J?.g?.[gid];if(!g||g.gen!==season?.generated)return null;const L=legs(gid,season,file).filter(x=>!x.st),out=[];
+  const sets=n=>{const r=[],go=(i,c)=>{if(c.length===n){const p=g.j[jkey(c)];if(p!=null&&p/g.n>=.1)r.push(slip(c,p/g.n));return}for(let k=i;k<L.length;k++)if(!c.some(x=>x.p===L[k].p))go(k+1,[...c,L[k]])};go(0,[]);return r.filter(s=>s.bk)};
+  const val=s=>s.p/s.need,ok=s=>!s.legs.some(x=>x.thin||x.big),two=sets(2),three=sets(3),pick=A=>A.filter(ok).sort((x,y)=>val(y)-val(x))[0];
+  const a=pick(two),b=pick(three),c=[...three].sort((x,y)=>y.p-x.p)[0];
+  if(a)out.push({...a,title:'Two legs'});if(b)out.push({...b,title:'Three legs'});
+  if(c&&(!b||jkey(c.legs)!==jkey(b.legs)))out.push({...c,title:'Most likely 3'});else{const f=pick(sets(4));if(f)out.push({...f,title:'Four legs'})}
+  return out.map(s=>({...s,take:am(1/s.p)}))}
+/* the day's 3, 5 and 10-leg parlays the model already makes, with prices added */
+function daily(set,season,file){return (season?.daily?.[set]||[]).map(D=>{const L=D.legs.map(l=>{const e=file?.ev?.[l.game],px=prices(l,file?.props?.[l.game]?.list),bk=BK.filter(b=>px[b]!=null).sort((x,y)=>dec(px[y])-dec(px[x]))[0];return {gid:l.game,t:'prop',d:e?.d,p:clean(nameOf(l)),team:l.team,a:e?.a?.[1],h:e?.h?.[1],stat:l.rule.stat,rule:l.rule,bet:what(l),m:l.p,px,bk}});
+  return {...slip(L,D.p),size:D.size,same:D.sameGame,take:am(1/D.p),title:`${D.size} legs`}})}
+return {slipKey,link,BK,NAME,LONG,need,dec,am,prices,legs,game,slip,players,teams,teamBet,teamLegs,nick,same,daily,upcoming,jkey,fair,clean,nameOf,what,GAP,THIN};
+});

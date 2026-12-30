@@ -28,7 +28,7 @@ async function shirts(d,E,events,old){d.num={};await pool([...new Set(events.fla
     for(let i=0,g;i<4&&(g=need());i++){g[1].used=1;const j=await J(`${E}/summary?event=${g[0]}`).catch(()=>null),t=j?.boxscore?.players?.find(x=>String(x.team?.id)===id);
       for(const a of (t?.statistics||[]).flatMap(x=>x.athletes||[]))if(a.athlete?.jersey!=null&&a.athlete.displayName)m[P.person(a.athlete.displayName)]??=String(a.athlete.jersey)}
     for(const [,g] of G)delete g.used;d.num[id]={at:new Date().toISOString(),v:2,m}}catch(err){if(o)d.num[id]=o;console.log('roster',id,err.message)}})}
-let credits=null;
+let credits=null;const SLIP={};   // the books' own bet ids, for links that open a bet slip
 const bbFloor=require('./lib/credit-plan.js')(etDay(Date.now()),new Date().toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'short'}),+new Date().toLocaleString('en-US',{timeZone:'America/New_York',hour:'numeric',hourCycle:'h23'}));
 
 const PROPS='player_pass_yds,player_rush_yds,player_reception_yds,player_receptions,player_anytime_td';
@@ -106,13 +106,13 @@ async function sport({key,espn,odds,events,floor,due,props,plSport,plDue,hoops,b
       for(const e of ev){const t=old.at?.[e.id];if(t){d.at[e.id]=t;if(old.sharp?.[e.id])d.sharp[e.id]=1;if(old.games?.[e.id])d.games[e.id]=old.games[e.id];if(old.props?.[e.id])d.props[e.id]=old.props[e.id]}}
       d.pv=2;const ask=ev.filter(e=>stale(e,old.pv>=2?d.at[e.id]:null,e.season?.type===3));let n=0,list=null;if(ask.length)try{list=await pl.events('football_nfl')}catch(err){console.log('nfl',err.message)}
       for(const e of ask){const c=teams(e),I=who(c),x=list&&!(pl.left()<RESERVE)?PL.find(list,I,e.date):null;let b=null,L=[];
-        if(x)try{const o=await pl.odds('football_nfl',x.id,true);b=PL.lines(o,I);L=PL.props(o)}catch(err){console.log('nfl',e.name,err.message)}
+        if(x)try{const o=await pl.odds('football_nfl',x.id,true);b=PL.lines(o,I);L=PL.props(o);SLIP[e.id]=PL.slips(o,I)}catch(err){console.log('nfl',e.name,err.message)}
         if(!b||!Object.keys(b).length){const s=await backup('football_nfl',e,I);if(s){b=s.lines;L=s.props;d.sharp[e.id]=1}}else delete d.sharp[e.id];
         const ts=new Date().toISOString();if(b&&Object.keys(b).length){d.games[e.id]=b;d.at[e.id]=ts;d.oddsAt=ts;n++}if(L.length)d.props[e.id]={at:ts,list:L}}
       d.ev=evs(ev);await hurt(d,ES+'football/nfl',ev);await shirts(d,ES+'football/nfl',ev,old.num);
       console.log('nfl priced',n,'of',ask.length,'due,',ev.length,'upcoming | PropLine requests left today',pl.left())
     }catch(err){console.log('nfl',err.message)}
-    fs.writeFileSync(path.join(OUT,'nfl.json'),JSON.stringify(d));console.log('nfl games with lines',Object.keys(d.games).length,'as of',d.oddsAt)}
+    fs.writeFileSync(path.join(OUT,'nfl.json'),JSON.stringify(d));if(process.env.SLIPS)fs.writeFileSync(process.env.SLIPS,JSON.stringify(SLIP));console.log('nfl games with lines',Object.keys(d.games).length,'as of',d.oddsAt)}
   // basketball: today's Top 25 (every tournament game in March) plus my teams
   const b=(await J(ES+'basketball/mens-college-basketball/scoreboard?groups=50&limit=400&dates='+etDay(Date.now()).replace(/-/g,''))).events||[];
   await sport({key:'cbb',espn:'basketball/mens-college-basketball',odds:'basketball_ncaab',floor:bbFloor??Infinity,plSport:'basketball_ncaab',plDue:true,props:true,hoops:true,

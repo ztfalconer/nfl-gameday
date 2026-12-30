@@ -1,0 +1,45 @@
+/* Shared by Suggested bets, Parlays and Live Bets: layout, loading, cards, and the code that opens a bet slip on a phone. */
+const Q=new URLSearchParams(location.search),$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PHONE=/^https?:/.test(location.protocol)&&Math.min(screen.width,screen.height)<=600;
+function fit(){
+  if(PHONE){const up=matchMedia('(orientation: portrait)').matches,m=document.querySelector('meta[name=viewport]'),v=up?'width=device-width, initial-scale=1, viewport-fit=cover':'width=1920';document.documentElement.classList.toggle('ph',up);if(m.content!==v)m.content=v;if(up){$('stage').removeAttribute('style');return}}
+  const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,s=Math.min(W/1920,H/1080),st=$('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
+addEventListener('resize',fit);fit();setTimeout(fit,500);
+const RAW='https://raw.githubusercontent.com/ztfalconer/nfl-gameday/',five=()=>Math.floor(Date.now()/3e5),get=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()};
+const dt=(d,o)=>new Date(d).toLocaleString('en-US',{timeZone:'America/New_York',...o}),when=d=>dt(d,{weekday:'short',hour:'numeric',minute:'2-digit'}).replace(',','');
+const NFLLOGO=a=>`https://a.espncdn.com/i/teamlogos/nfl/500-dark/${String(a).toLowerCase()}.png`,img=a=>`<img src="${NFLLOGO(a)}" alt="" onerror="this.onerror=()=>this.style.visibility='hidden';this.src=this.src.replace('500-dark','500')">`;
+/* everything the NFL pages read. A file that's missing is simply left out */
+let D={},wxs={};
+async function loadAll(){const X=window.EXTRA_URL||RAW+'cfb-data/',t='?t='+five(),soft=u=>get(u).catch(()=>null);
+  const [season,file,links,joint,log,board]=await Promise.all([soft(RAW+'data/data.json'+t),soft(RAW+'cfb-data/nfl.json'+t),soft(X+'links.json'+t),soft(X+'joint.json'+t),soft(X+'parlog.json'+t),soft('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard')]);
+  const nx=board&&Preview.nextWeek(board),b2=nx?await soft('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard'+nx):null;
+  D={season:season||D.season,file:file||D.file,links:links||D.links,joint:joint||D.joint,log:log||D.log,evs:(b2||board)?.events||D.evs||[]};return D}
+const num=(tid,n)=>{const m=D.file?.num?.[tid]?.m,k=Preview.person(n);if(!m||m[k]!=null)return m?.[k];const s=Preview.person(String(n).split(' ').pop()),c=Object.keys(m).filter(q=>q[0]===k[0]&&q.endsWith(s));return c.length===1?m[c[0]]:undefined};
+const COL={ARI:'97233f',ATL:'a71930',BAL:'241773',BUF:'00338d',CAR:'0085ca',CHI:'0b162a',CIN:'fb4f14',CLE:'472a08',DAL:'002a5c',DEN:'0a2343',DET:'0076b6',GB:'204e32',HOU:'00143f',IND:'003b75',JAX:'007487',KC:'e31837',LAC:'0080c6',LAR:'003594',LV:'000000',MIA:'008e97',MIN:'4f2683',NE:'002a5c',NO:'d3bc8d',NYG:'003c7f',NYJ:'115740',PHI:'06424d',PIT:'000000',SEA:'002a5c',SF:'aa0000',TB:'bd1c36',TEN:'4b92db',WSH:'5a1414'},ALT={ARI:'ffffff',CHI:'e64100',CIN:'000000',CLE:'ff3c00',DEN:'fc4c02',GB:'ffb612',LAC:'ffc20e',LAR:'ffd100',NO:'000000',PIT:'ffb612',SEA:'69be28',JAX:'d7a22a',BAL:'ffffff',WSH:'ffb612'};
+const shirt=x=>{const e=D.file?.ev?.[x.gid],s=e&&(e.a[1]===x.team?e.a:e.h[1]===x.team?e.h:null);return Preview.jersey(s?num(s[0],x.p):'',COL[x.team],ALT[x.team]||'ffffff')};
+const F=Preview.fmt,pc=v=>v>=.095?Math.round(v*100)+'%':v>=.01?(v*100).toFixed(0)+'%':'under 1%',money=v=>'$'+(v>=100?Math.round(v).toLocaleString('en-US'):v.toFixed(v<10?2:0));
+/* cards on screen; each keeps what the bet-slip code needs */
+let CARDS=[],foc=-1;
+const bookImg=b=>`<img src="logos/${b}.png" alt="${Picks.NAME[b]}">`;
+function slipOf(c){return Picks.link(c.legs,c.bk,D.links)}
+function reg(c){CARDS.push(c);const u=slipOf(c);return {i:CARDS.length-1,u,btn:u?`<a class="open" href="${esc(u)}" target="_blank" rel="noopener">Open in ${Picks.NAME[c.bk]}</a>`:''}}
+const bar=(p,n,bad)=>`<div class="g"><u style="width:${Math.min(100,p*100)}%"></u>${n!=null?`<em style="left:${Math.min(99.5,n*100)}%"></em>`:''}</div>`;
+function legRow(x,b,opp){const v=x.px[b];let im,n,d;if(x.t==='prop'){im=shirt(x);n=x.p;d=x.bet.replace('passing yards','pass yards').replace('receiving yards','rec yards').replace('rushing yards','rush yards')}else if(x.t==='TOT'){im=`<span class="ou">${x.side==='over'?'O':'U'}</span>`;n=Picks.teamBet(x);d=`${x.an} at ${x.hn}`}else{im=img(x.team);n=Picks.nick(x);d=x.t==='ML'?'to win':Picks.teamBet(x).replace(Picks.nick(x)+' ','')+' spread'}
+  return `<div class="lg">${im}<div><b>${esc(n)}</b><small>${esc(d)}</small></div><div class="r"><b>${v!=null?F(v):'–'}</b><small>${opp&&x.t!=='TOT'&&x.a?x.a+' at '+x.h+' · ':!opp&&x.team?x.team+' · ':''}${pc(x.m)}</small></div></div>`}
+/* the full-screen code */
+function openQR(){const c=CARDS[foc];if(!c)return;const u=slipOf(c);closeQR();const d=document.createElement('div');d.id='qr';d.className=c.legs.length>6?'lots':'';
+  if(!u){d.innerHTML=`<div class="none" style="top:400px">No code for this one yet<small>${Picks.NAME[c.bk]||'The sportsbook'} hasn’t given us an id for every leg. It usually shows after the next price update.</small><small>Back to close</small></div>`;$('stage').appendChild(d);return}
+  const q=qrcode(0,'M');q.addData(u,'Byte');q.make();const n=q.getModuleCount();let p='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))p+=`M${x} ${y}h1v1h-1z`;
+  d.dataset.url=u;d.innerHTML=`<div class="code"><svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n+4}" height="${n+4}" fill="#fff"/><path d="${p}"/></svg></div><div><h1>${bookImg(c.bk)}Scan to open in ${Picks.NAME[c.bk]}</h1><ul>${c.legs.map(x=>`<li>${esc(x.t==='prop'?x.p+' ':'')}${esc(x.t==='prop'?x.bet:Picks.teamBet(x)+(x.t==='TOT'?` (${x.a} at ${x.h})`:''))}<small>${F(x.px[c.bk])}</small></li>`).join('')}</ul>
+    <p>Point your phone’s camera at the code. The bet loads in the slip; you check it and place it yourself.</p>${c.floor!=null?`<p>${c.ask?'Only worth it at':'Still a fair price down to'} <b>${F(c.floor)}</b>${c.ask?' or better':''}. If the slip shows worse, pass.</p>`:''}<p class="note">Back to close</p></div>`;$('stage').appendChild(d)}
+const closeQR=()=>{const q=$('qr');q?.remove();return !!q};
+const markCards=()=>document.querySelectorAll('.cd').forEach(e=>e.classList.toggle('foc',+e.dataset.i===foc&&!document.documentElement.classList.contains('ph')));
+/* remote: left and right pick a card and run on to the next game or tab; OK shows the code */
+function cardKeys({past,up,down,back,ok}){window.handleBack=()=>closeQR()||back();window.toggleSeason=()=>{location.href='start.html'};
+  addEventListener('keydown',e=>{const k=e.key;if(k==='Escape'||k==='Backspace'){handleBack();e.preventDefault();return}if(!/^Arrow|^Enter$|^ $/.test(k))return;e.preventDefault();if($('qr')){if(k==='Enter'||k===' ')closeQR();return}
+    if(k==='Enter'||k===' '){ok?ok(foc):openQR();return}
+    if(k==='ArrowDown')return down&&down();if(k==='ArrowUp')return up&&up();
+    const n=foc+(k==='ArrowRight'?1:-1);if(n<0||n>=CARDS.length)return past&&past(k==='ArrowRight'?1:-1);foc=n;markCards()});
+  document.addEventListener('click',e=>{if(e.target.closest('a.open'))return;if(e.target.closest('#qr')){closeQR();return}const c=e.target.closest('.cd');if(c&&c.dataset.i!=null&&!document.documentElement.classList.contains('ph')){foc=+c.dataset.i;markCards();ok?ok(foc):openQR()}})}
+const record=k=>{const t=D.log?.tot?.[k];return t?.n?`Practice record for these: ${t.w}-${t.l}${t.profit?`, ${t.profit>0?'up':'down'} $${Math.abs(Math.round(t.profit)).toLocaleString('en-US')} at $100 each`:''}.`:''};
+const modelRecord=()=>{const s=D.season?.tracker?.strategies?.[0];return s?.settled?`Our practice record on prop picks: ${s.w}-${s.l}, ${s.roi>=0?'up':'down'} ${Math.abs(s.roi*100).toFixed(0)}%.`:''};

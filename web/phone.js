@@ -3,7 +3,7 @@
    Turn the phone sideways and the full TV board comes back. */
 (function(){
 if(!/^https?:$/.test(location.protocol))return;
-if(/(mm|cfp|preview|playoffs|best)\.html/.test(location.pathname))return;   // these have their own phone layouts, below
+if(/(mm|cfp|preview|playoffs|best|bets|parlays|mybets)\.html/.test(location.pathname))return;   // these have their own phone layouts, below
 const H=document.documentElement, V='__WEBV__';
 const page=/(cbb|pro)\.html/.test(location.pathname)?'cbb':/cfb\.html/.test(location.pathname)?'cfb':/index\.html/.test(location.pathname)?'nfl':'start';
 const meta=document.querySelector('meta[name=viewport]');
