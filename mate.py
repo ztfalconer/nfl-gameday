@@ -71,3 +71,13 @@ for s in(['rec','rec_yds'],['rec_yds'],['rec'],['rush_yds'],['td']):
         d=T[T.st.isin(s)];x=d[d[c]>0]
         if len(x)>=15:
             w,a,b=fit(d,[c]);z=x[x.u.notna()] if s!=['td'] else x;m,l,u=boot(np.where(x.y,x.o-1,-1.),x.game.values);print(f"  {'+'.join(s):12s} {'top receiver out' if c=='wr' else 'lead back out'} n {len(x)} games {x.game.nunique()} price said {x.fair.mean():.0%} hit {x.y.mean():.0%} | {w[0]:+.2f} [{a[0]:+.2f},{b[0]:+.2f}] | betting every over ROI {100*m:+.1f}% [{100*l:+.0f},{100*u:+.0f}]")
+
+print('\nis the bump in the price yet? top receiver out, receiving bets, by how the price compares with his own season record at that number')
+d=T[(T.role==1)&T.st.isin(['rec','rec_yds'])&(T.n>=4)].copy();d['rate']=(d.h+2*.5)/(d.n+2);d['gap']=d.fair-d.rate
+b=T[(T.role==0)&T.st.isin(['rec','rec_yds'])&(T.n>=4)].copy();b['rate']=(b.h+1)/(b.n+2);b['gap']=b.fair-b.rate
+for nm,q in(('teammate out',d),('nobody out',b)):
+    for lab,z in(('price BELOW his record (book not expecting more)',q[q.gap<-.05]),('price about his record',q[q.gap.abs()<=.05]),('price ABOVE his record (book expects more)',q[q.gap>.05])):
+        if len(z)>=12:
+            m,l,u=boot(np.where(z.y,z.o-1,-1.),z.game.values);print(f"  {nm:12s} {lab:50s} n {len(z)} games {z.game.nunique()} record {z.rate.mean():.0%} price {z.fair.mean():.0%} hit {z.y.mean():.0%} ROI {100*m:+.1f}% [{100*l:+.0f},{100*u:+.0f}]")
+A=Q[(Q.role==1)&(Q.st=='rec')&Q.n.ge(4)].copy();A['need']=A.line+.5;print('  catches: second and third receivers, alternate overs one above the main line');M_=T[(T.role==1)&(T.st=='rec')][['game','pl','line']].rename(columns={'line':'ml'});A=A.merge(M_,on=['game','pl']);z=A[A.line==A.ml+1].sort_values('o',ascending=False).drop_duplicates(['game','pl'])
+if len(z)>=12:m,l,u=boot(np.where(z.y,z.o-1,-1.),z.game.values);print(f"  n {len(z)} price {z.fair.mean():.0%} hit {z.y.mean():.0%} ROI {100*m:+.1f}% [{100*l:+.0f},{100*u:+.0f}]")
