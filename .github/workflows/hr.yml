@@ -1,17 +1,10 @@
-name: teammates and college prices
-on: { push: { branches: [mate-check] } }
+name: espn injury probe
+on: { push: { branches: [espn-inj] } }
 permissions: { contents: read }
-env: { ODDSPAPI_KEY: '${{ secrets.ODDSPAPI_KEY }}' }
 jobs:
   c:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with: { python-version: '3.13' }
-      - run: pip install -q numpy pandas
-      - run: |
-          mkdir -p /tmp/v; for b in odds-vault-free wx-data history; do git fetch -q --depth 1 origin $b; case $b in odds-vault-free) git show FETCH_HEAD:props.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:ODDSPAPI_KEY | tar xz -C /tmp/v;; wx-data) git show FETCH_HEAD:wx.json > /tmp/wx.json;; history) git show FETCH_HEAD:games/2026.json > /tmp/g26.json;; esac; done
-          curl -sfL -o /tmp/games.csv https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv; ls -la /tmp/v
-      - run: python -W ignore mate.py
+      - run: python3 probe.py
