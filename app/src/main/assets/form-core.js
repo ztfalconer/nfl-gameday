@@ -37,8 +37,9 @@ function same(id,f){const L=top(legs(id,f).filter(x=>good(x,.55)),10),out=[];for
 const cdf=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
 const inv=p=>{let a=-6,b=6;for(let i=0;i<50;i++){const m=(a+b)/2;cdf(m)<p?a=m:b=m}return a};
 function teamLegs(id,f,esp,sd){const e=f?.ev?.[id],G=f?.games?.[id],B={dk:G?.draftkings,fd:G?.fanduel},w=esp?.[id];if(!e||w==null)return [];
-  const M=Object.values(B).filter(b=>b?.ml?.a!=null&&b.ml.h!=null).map(b=>imp(b.ml.h)/(imp(b.ml.h)+imp(b.ml.a)));if(!M.length)return [];const h=.75*M.reduce((a,b)=>a+b,0)/M.length+.25*w,S=Object.values(B).map(b=>b?.sp?.h?.[0]).filter(v=>v!=null),mar=S.length?.75*-(S.reduce((a,b)=>a+b,0)/S.length)+.25*inv(w)*sd:inv(h)*sd,out=[],base={gid:id,d:e.d,a:e.a[1],h:e.h[1],an:e.a[2],hn:e.h[2],thin:false,big:false,st:''};
+  const M=Object.values(B).filter(b=>b?.ml?.a!=null&&b.ml.h!=null).map(b=>imp(b.ml.h)/(imp(b.ml.h)+imp(b.ml.a)));if(!M.length)return [];const h=.75*M.reduce((a,b)=>a+b,0)/M.length+.25*w,S=Object.values(B).map(b=>b?.sp?.h?.[0]).filter(v=>v!=null),mar=!sd?0:S.length?.75*-(S.reduce((a,b)=>a+b,0)/S.length)+.25*inv(w)*sd:inv(h)*sd,out=[],base={gid:id,d:e.d,a:e.a[1],h:e.h[1],an:e.a[2],hn:e.h[2],thin:false,big:false,st:''};
   for(const s of ['a','h']){const px={};for(const b in B)if(B[b]?.ml?.[s]!=null)px[b]=B[b].ml[s];out.push({...base,t:'ML',team:e[s][1],px,m:s==='h'?h:1-h});
+    if(!sd)continue;   // hockey's spread is always 1.5, which says nothing about the margin: winners only
     const N={};for(const b in B)for(const q of [B[b]?.sp?.[s],B[b]?.alt?.sp?.[s]])if(q?.[0]!=null&&q[1]!=null)(N[q[0]]=N[q[0]]||{})[b]=q[1];
     for(const n in N)out.push({...base,t:'SPR',team:e[s][1],line:+n,px:N[n],m:cdf(((s==='h'?mar:-mar)+ +n)/sd)})}
   return out.filter(x=>Object.keys(x.px).length).map(x=>{const bk=Object.keys(x.px).sort((a,b)=>K.dec(x.px[b])-K.dec(x.px[a]))[0];return {...x,bk,need:imp(x.px[bk])}})}

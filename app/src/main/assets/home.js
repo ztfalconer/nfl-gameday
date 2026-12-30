@@ -64,7 +64,7 @@ function choose(){
   if(level==='menu'){
     const id=['board','parlays','daily','tracker','lions','teams','props','games'][foc.menu];
     if(id==='props'){const g=events.filter(x=>state(x)==='pre').sort((x,y)=>new Date(x.date)-new Date(y.date))[0];location.href='preview.html?sport=nfl'+(g?'&event='+g.id:'');return}
-    if(id==='parlays'||id==='daily'){location.href='parlays.html'+(id==='daily'?'?tab=3':'');return}
+    if(id==='parlays'||id==='daily'){location.href='parlays.html?from=nfl'+(id==='daily'?'&tab=3':'');return}
     if(id==='games'){location.href='bets.html';return}
     if(id==='teams'){level=id;render();return}
     close();

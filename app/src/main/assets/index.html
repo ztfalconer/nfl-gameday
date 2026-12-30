@@ -684,7 +684,7 @@ addEventListener('keydown',e=>{
   if(k==='Enter'||k===' '){
     const it=focIdx>=0?items()[focIdx]:null;
     const sc=Screens.current();
-    if(it&&it._chip==='parlays'){location.href='parlays.html'}
+    if(it&&it._chip==='parlays'){location.href='parlays.html?from=nfl'}
     else if(it&&it._chip==='team'){sc?.kind==='team'&&!sc.fromGame?closeAll():Screens.show('team',it.team,'Back to return')}
     else if(it&&(it.id!==featId||Screens.isOpen())){pinned=true;feature(it.id);view=0;applyView()}
     else{pinned=!pinned;renderFeat()}
