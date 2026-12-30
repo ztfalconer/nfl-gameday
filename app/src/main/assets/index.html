@@ -24,6 +24,7 @@ header{position:relative;display:flex;align-items:center;gap:22px;border-bottom:
 .counts{margin-left:auto;display:flex;gap:20px;font-size:24px;color:var(--dim);font-weight:600}
 .counts span b{color:var(--txt);font-size:28px;margin-right:6px}
 .counts .lv b{color:var(--live)}
+#lglogo{height:56px;max-width:110px;object-fit:contain;flex:none;margin-left:2px}
 .clock{font-size:34px;font-weight:700;min-width:170px;text-align:right}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--live);margin-right:8px;animation:pulse 1.4s infinite;vertical-align:2px}
 @keyframes pulse{50%{opacity:.25}}
@@ -116,27 +117,28 @@ footer .tag{background:var(--live);color:#fff;font-weight:800;padding:6px 14px;l
 body.bx .nm .full{display:none}
 body.bx .nm .ab{display:inline}
 /* box-score mode: featured column narrows, right side shows player stats */
-body.bx main{grid-template-columns:780px 1fr}
+body.bx main{grid-template-columns:660px 1fr}
 body.bx #games{display:none}
 #lbox{display:none;grid-template-rows:auto 1fr;min-height:0}
 body.bx #lbox{display:grid}
 body.bx .leaders{display:none}
 body.bx .box{grid-template-columns:minmax(0,1fr)}
 body.bx .stats{border-right:none}
-body.bx .score{grid-template-columns:minmax(0,1fr) 168px minmax(0,1fr);padding:16px 14px 12px}
-body.bx .tm{gap:9px}
+body.bx .score{grid-template-columns:minmax(0,1fr) 138px minmax(0,1fr);padding:30px 14px 14px;gap:4px}
+body.bx .tm{gap:8px}
 body.bx .tm .pos{border-width:9px;border-left-width:12px}
 body.bx .tm.home .pos{border-left-width:0;border-right-width:12px}
 body.bx .tm .pts{font-size:80px}
-body.bx .tm img{width:72px;height:72px}
+body.bx .tm img{width:64px;height:64px}body.bx .tm .pos{margin:0}
+html:not(.phone) body.bx .score .tm .nm{display:none}
 body.bx .tm .nm{font-size:30px}
-body.bx .tm .rec{font-size:19px}
-body.bx .tm .pts{font-size:84px}
-body.bx .mid .st{font-size:28px}
+body.bx .tm .rec{font-size:19px;margin-top:0}
+body.bx .tm .pts{font-size:78px}
+body.bx .mid .st{font-size:25px}
 body.bx .sit{padding:0 18px 14px}
 body.bx .dd{font-size:23px}
 body.bx .dd .lp{max-width:430px;font-size:18px}
-body.bx .srow{height:58px;font-size:27px}
+body.bx .srow{height:62px;font-size:27px}
 .bxcols{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:10px 16px;min-height:0}
 .bxcol{display:flex;flex-direction:column;gap:18px;min-width:0}
 .bt{width:100%;border-collapse:collapse;font-size:25px}
@@ -349,6 +351,7 @@ body[data-screen=tracker] #season{grid-template-columns:900px 1fr}
     <div class="upd" id="appver"><span class="cur">App build __BUILD__</span></div>
     <div class="counts" id="counts"></div>
     <div class="clock num" id="clock"></div>
+    <img id="lglogo" src="logos/nfl.png" alt="NFL">
   </header>
   <main>
     <section class="panel" id="feat"><div class="none">Loading…</div></section>
@@ -507,15 +510,15 @@ function boxTable(cat){
   const tdCol=cat.labels.indexOf('TD');
   const rows=cat.athletes.slice(0,MAXR[cat.name]||8).map(x=>`<tr><td>${x.athlete?.jersey?`<span class="jn">${esc(x.athlete.jersey)}</span>`:''}${nameHTML(x.athlete?.displayName,x.athlete?.shortName)}</td>${idx.map(i=>`<td class="${i===tdCol&&+x.stats[i]>0?'td':''}">${esc(x.stats[i])}</td>`).join('')}</tr>`).join('');
   const tot=cat.totals&&cat.athletes.length>1&&['passing','rushing','receiving'].includes(cat.name)?`<tr class="tot"><td>Team</td>${idx.map(i=>`<td>${esc(cat.totals[i]??'')}</td>`).join('')}</tr>`:'';
-  return `<table class="bt"><caption>${TITLE[cat.name]||cat.name}</caption><tr><th></th>${idx.map(i=>`<th>${esc(cat.labels[i])}</th>`).join('')}</tr>${rows}${tot}</table>`;
+  return `<table class="bt"><caption>${TITLE[cat.name]||cat.name}</caption><tr><th></th>${idx.map(i=>`<th>${esc(cat.labels[i]).replace('QB HTS','QBH')}</th>`).join('')}</tr>${rows}${tot}</table>`;
 }
 function renderBox(t){
   const p=summary?.boxscore?.players?.find(x=>x.team?.id===t.id);
   $('lbh').innerHTML=`<img src="${logo(t)}" alt="">${esc(t.team.shortDisplayName||t.team.name)} box score`;
   if(!p){$('lbc').innerHTML='<div class="none" style="grid-column:1/-1">Player stats not available yet</div>';return}
   const c=n=>p.statistics.find(x=>x.name===n);
-  $('lbc').innerHTML=`<div class="bxcol">${boxTable(c('passing'))}${boxTable(c('rushing'))}${boxTable(c('kicking'))}${boxTable(c('punting'))}</div>
-    <div class="bxcol">${boxTable(c('receiving'))}${boxTable(c('defensive'))}${boxTable(c('interceptions'))}</div>`;
+  $('lbc').innerHTML=`<div class="bxcol">${boxTable(c('passing'))}${boxTable(c('rushing'))}${boxTable(c('interceptions'))}${boxTable(c('kicking'))}${boxTable(c('punting'))}</div>
+    <div class="bxcol">${boxTable(c('receiving'))}${boxTable(c('defensive'))}</div>`;
   fitBox($('lbc'),1.55,true);fitNames($('lbc'));
 }
 function renderGrid(){

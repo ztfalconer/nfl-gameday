@@ -146,6 +146,7 @@ with sync_playwright() as p:
     pg.goto(os.environ['BASEURL'] if os.environ.get('BASEURL') else html.as_uri()); pg.wait_for_timeout(1500)
     mode=sys.argv[3] if len(sys.argv)>3 else ''
     if mode: pg.evaluate('Home.close()')
+    if mode=='box': pg.evaluate("view=viewList().findIndex(v=>/^box/.test(v));applyView()"); pg.wait_for_timeout(600); print(pg.evaluate("[viewList(),$('lbc').style.cssText,[...document.querySelectorAll('#feat *')].filter(e=>e.scrollWidth>e.clientWidth+2&&e.clientWidth).map(e=>e.className+':'+e.textContent.slice(0,30))]"))
     if mode=='season': pg.evaluate("Screens.show('team','DET')"); pg.wait_for_timeout(2000)
     elif mode.startswith('team:'): pg.evaluate(f"Screens.show('team','{mode[5:]}')"); pg.wait_for_timeout(2000)
     elif mode=='parlays': pg.evaluate("Screens.show('parlays')"); pg.wait_for_timeout(2000)

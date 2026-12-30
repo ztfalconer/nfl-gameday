@@ -13,6 +13,7 @@ header .logo{height:64px;width:384px;image-rendering:pixelated;flex:none}
 .title{font-size:26px;color:var(--dim);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
 .counts{margin-left:auto;display:flex;gap:20px;font-size:24px;color:var(--dim);font-weight:600;flex:none}
 .counts span{white-space:nowrap}.counts span b{color:var(--txt);font-size:28px;margin-right:6px}.counts .lv b{color:var(--live)}
+#lglogo{height:56px;max-width:110px;object-fit:contain;flex:none;margin-left:2px}
 .clock{font-size:34px;font-weight:700;white-space:nowrap}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--live);margin-right:8px;animation:pulse 1.4s infinite;vertical-align:2px}
 @keyframes pulse{50%{opacity:.25}}
@@ -99,6 +100,7 @@ footer{border-top:2px solid var(--line);padding:8px 0 10px;overflow:hidden}
     <div class="title" id="title"></div>
     <div class="counts" id="counts"></div>
     <div class="clock num" id="clock"></div>
+    <img id="lglogo" alt="">
   </header>
   <main>
     <section class="panel" id="feat"><div class="none">Loading…</div></section>
@@ -191,7 +193,8 @@ function renderHeader(){
   const n={in:0,pre:0,post:0};games.forEach(e=>n[state(e)]++);
   $('counts').innerHTML=`<span class="lv"><b>${n.in}</b>${n.in?'<i class="dot"></i>':''}Live</span><span><b>${n.post}</b>Final</span><span><b>${n.pre}</b>Upcoming</span>`;
   const po=featEv()?.season?.type===3;
-  if(!MMY)$('title').innerHTML=`<img src="logos/${LG}${po?'-playoffs':''}.png" alt="${LG.toUpperCase()}${po?' playoffs':''}" style="height:58px;vertical-align:middle;margin-right:16px">`+new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});else $('title').textContent=MMY?'March Madness · '+(featId===Q.get('event')?Q.get('round'):'All games'):LG.toUpperCase()+' · '+new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  const lg=`logos/${LG}${po?'-playoffs':''}.png`;if($('lglogo').getAttribute('src')!==lg){$('lglogo').src=lg;$('lglogo').alt=LG.toUpperCase()+(po?' playoffs':'')}
+  $('title').textContent=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 }
 if(MMY)$('clock').innerHTML='<img src="" alt="March Madness" style="height:62px;display:block">';
 else setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET'},1000);

@@ -13,6 +13,7 @@ header .logo{height:64px;width:384px;image-rendering:pixelated;flex:none}
 .title{font-size:26px;color:var(--dim);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
 .counts{margin-left:auto;display:flex;gap:20px;font-size:24px;color:var(--dim);font-weight:600;flex:none}
 .counts span{white-space:nowrap}.counts span b{color:var(--txt);font-size:28px;margin-right:6px}.counts .lv b{color:var(--live)}
+#lglogo{height:56px;max-width:110px;object-fit:contain;flex:none;margin-left:2px}
 .clock{font-size:34px;font-weight:700;white-space:nowrap}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--live);margin-right:8px;animation:pulse 1.4s infinite;vertical-align:2px}
 @keyframes pulse{50%{opacity:.25}}
@@ -97,9 +98,10 @@ footer{border-top:2px solid var(--line);padding:8px 0 10px;overflow:hidden}
 <div id="stage">
   <header>
     <img class="logo" src="falcons-nest.png" alt="The Falcons Nest Sportsbook">
-    <div class="title" id="title">College Football</div>
+    <div class="title" id="title"></div>
     <div class="counts" id="counts"></div>
     <div class="clock num" id="clock"></div>
+    <img id="lglogo" src="https://a.espncdn.com/redesign/assets/img/icons/NCAASports_Football.png" alt="College Football">
   </header>
   <main>
     <section class="panel" id="feat"><div class="none">Loading…</div></section>
@@ -113,7 +115,7 @@ const API='https://site.api.espn.com/apis/site/v2/sports/football/college-footba
 const FAVS=['127','9']; // Michigan State, Arizona State
 const ROTATE_MS=40000, PER=9;
 // opened from the playoff bracket: ?cfp=2026&event=ID
-const Q=new URLSearchParams(location.search), CFY=Q.get('cfp');
+const Q=new URLSearchParams(location.search), CFY=Q.get('cfp');if(CFY)document.getElementById('lglogo').remove();
 let all=[], games=[], featId=CFY?Q.get('event'):Q.get('game'), summary=null, view=0, pinned=!!(CFY||Q.get('game')), focIdx=-1, pageOff=0, lastOk=0, mine={};
 
 /* ---------- scaling + helpers ---------- */
@@ -188,7 +190,7 @@ async function loadMine(){ // Spartans and Sun Devils: last result and next game
 function renderHeader(){
   const n={in:0,pre:0,post:0};games.forEach(e=>n[state(e)]++);
   $('counts').innerHTML=`<span class="lv"><b>${n.in}</b>${n.in?'<i class="dot"></i>':''}Live</span><span><b>${n.post}</b>Final</span><span><b>${n.pre}</b>Upcoming</span>`;
-  $('title').textContent=CFY?cfpTitle():"College Football · "+new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  $('title').textContent=CFY?cfpTitle():new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 }
 function cfpTitle(){const p=featEv()&&CFP.parseEvent(featEv()), l=document.querySelector('#clock img');if(l&&p)l.src='logos/'+(p.rd===3?'cfp-final':'cfp')+'.png';if(p&&CFP.bowlLogo(featEv().competitions[0].notes?.[0]?.headline))return CFP.ROUND[p.rd];return 'Playoff · '+(!p?'':p.rd===3?'National Championship':p.bowl?p.bowl+' Bowl '+CFP.ROUND[p.rd]:CFP.ROUND[p.rd])}
 if(CFY)$('clock').innerHTML='<img src="logos/cfp.png" alt="College Football Playoff" style="height:64px;display:block">';

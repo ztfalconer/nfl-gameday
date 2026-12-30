@@ -2,7 +2,7 @@
    Sizes come from --k (1 = the smallest) and --pad. The phone layout keeps its own sizes. */
 (function(){
 const s=document.createElement('style'),z=n=>`calc(${n}px*var(--k))`;
-s.textContent=`.fit .bt{font-size:${z(24)}}.fit .bt th{font-size:${z(15.5)};padding:4px 6px}.fit .bt td{padding:var(--pad) 6px}.fit .bt td:first-child{max-width:${z(290)}}.fit .bt td .jn,.fit .bt td .ps{font-size:${z(15.5)}}.fit .bt.cfb tr.sec th:first-child,.fit .bt caption{font-size:${z(19)}}.fit.two .bt td{padding:var(--pad) 5px}.fit.two .bt th{padding:2px 4px}.fit.two .bt td:first-child{max-width:${z(180)}}`;
+s.textContent=`.fit .bt{font-size:${z(24)}}.fit .bt th{font-size:${z(15.5)};padding:4px 6px}.fit .bt td{padding:var(--pad) 6px}.fit .bt td:first-child{max-width:${z(290)}}.fit .bt td .jn,.fit .bt td .ps{font-size:${z(15.5)}}.fit .bt.cfb tr.sec th:first-child,.fit .bt caption{font-size:${z(19)}}.fit.two .bt td{padding:var(--pad) 5px}.fit.two .bt th{padding:2px 4px}.fit.two .bt td:first-child{max-width:${z(192)}}`;
 document.head.appendChild(s);
 window.fitBox=(el,max=1.55,two)=>{
   const T=[...el.querySelectorAll('.bt')];el.classList.remove('fit','two');

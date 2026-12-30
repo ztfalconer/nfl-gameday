@@ -15,7 +15,7 @@ html.phone .dot{width:8px;height:8px;margin-right:5px;vertical-align:1px}
 /* top bar */
 html.phone header{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:0;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:rgba(5,7,12,.96);border-bottom:1px solid var(--line)}
 html.phone header .logo,html.phone body.home header .logo{visibility:visible;grid-column:2;grid-row:1;justify-self:center;width:192px;height:32px}
-html.phone header .week,html.phone header .title,html.phone header .counts{display:none}
+html.phone header .week,html.phone header .title,html.phone header .counts,html.phone header #lglogo{display:none}
 #phback{display:none}
 html.phone #phback{display:flex;grid-column:1;grid-row:1;width:44px;height:44px;align-items:center;justify-content:center;background:none;border:0;color:var(--txt);padding:0}
 html.phone #phback svg{width:24px;height:24px}
