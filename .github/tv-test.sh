@@ -24,4 +24,5 @@ put $((B+4)) blank; adb shell am force-stop $P; go; want "blank copy noticed" "c
 adb shell am force-stop $P; go; sleep 15; wont "bad copy is not tried twice" "screens $((B+4)) ready"
 put $((B+5)) good; adb shell am force-stop $P; go; want "next good copy is taken" "SCREENS-$((B+5))" 60
 adb shell svc wifi disable; adb shell svc data disable; adb shell am force-stop $P; go; want "starts without internet" "SCREENS-$((B+5))" 30; sleep 5; shot offline
+pkill -f "http.server 8099"
 adb logcat -d | grep -A5 "FATAL EXCEPTION" | head; [ $fail = 0 ] && echo "ALL PASSED"; exit $fail

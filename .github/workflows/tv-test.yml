@@ -1,7 +1,6 @@
 name: TV update test
 # Installs the app on an Android emulator and checks that screens update by themselves and that bad ones are refused. Publishes nothing.
 on:
-  push: { branches: [tv-auto] }
   workflow_dispatch:
 permissions: { contents: read }
 jobs:
