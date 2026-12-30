@@ -12,6 +12,7 @@ import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private Screens screens;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,15 +34,17 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         s.setSupportZoom(false);
         web.setInitialScale(0);
-        // The page is bundled in the app and reads the public scoreboard feed directly
+        // Pages are files on the TV (bundled, or downloaded by Screens) and read the public scoreboard feed directly
         s.setAllowFileAccess(true);
         s.setAllowUniversalAccessFromFileURLs(true);
-        web.setWebViewClient(new WebViewClient());
+        screens = new Screens(this, web);
+        s.setUserAgentString(s.getUserAgentString() + " FalconsNestTV/" + screens.appBuild());
+        web.setWebViewClient(screens);
         web.setFocusable(true);
         web.setFocusableInTouchMode(true);
         setContentView(web);
         hideSystemUi();
-        web.loadUrl("file:///android_asset/start.html");
+        web.loadUrl(screens.base() + "start.html");
         web.requestFocus();
     }
 
@@ -81,8 +84,8 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onResume() { super.onResume(); web.onResume(); web.reload(); }
+    protected void onResume() { super.onResume(); web.onResume(); if (!screens.moveToNewest()) web.reload(); screens.start(); }
 
     @Override
-    protected void onPause() { web.onPause(); super.onPause(); }
+    protected void onPause() { screens.stop(); web.onPause(); super.onPause(); }
 }

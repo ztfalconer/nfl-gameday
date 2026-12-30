@@ -30,7 +30,7 @@ body{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color
 </div>
 <script src="web.js"></script><script src="mm-core.js"></script><script src="cfp-core.js"></script><script src="nfl-po-core.js"></script>
 <script>
-const BUILD=parseInt('__BUILD__')||0;
+const BUILD=+(navigator.userAgent.match(/FalconsNestTV\/(\d+)/)||[])[1]||parseInt('__BUILD__')||0;   // the installed app's own number, whichever screens it is showing
 function fit(){const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,s=Math.min(W/1920,H/1080),st=document.getElementById('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
 addEventListener('resize',fit);fit();setTimeout(fit,500);
 const TOUR=/[?&]tournaments=1/.test(location.search), today=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}), YR=+today.slice(0,4), MD=today.slice(5);

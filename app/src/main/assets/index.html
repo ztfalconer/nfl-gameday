@@ -641,7 +641,7 @@ function focusIdle(){clearTimeout(focT);focT=setTimeout(()=>{focIdx=-1;renderStr
 function feature(id){Screens.close();featId=id;view=0;summary=null;renderGrid();renderStrip();loadSummary()}
 
 /* ---------- app updates: show the download link for a newer build ---------- */
-const BUILD=parseInt('__BUILD__')||0;
+const BUILD=+(navigator.userAgent.match(/FalconsNestTV\/(\d+)/)||[])[1]||parseInt('__BUILD__')||0;   // the installed app's own number, whichever screens it is showing
 async function checkUpdate(){
   try{
     const r=await getJSON('https://api.github.com/repos/ztfalconer/nfl-gameday/releases/latest');
