@@ -106,7 +106,7 @@ footer{border-top:2px solid var(--line);padding:8px 0 10px;overflow:hidden}
   </main>
   <footer><div id="swrap"><div id="strip"></div></div></footer>
 </div>
-<script src="web.js"></script>
+<script src="web.js"></script><script src="box.js"></script>
 <script>
 const API='https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball';
 const FAVS=['127','9']; // Michigan State, Arizona State
@@ -285,7 +285,7 @@ function renderRight(){
   let html;
   if(v==='games'||!ev)html=gridHTML();
   else{const [f,o]=favSide(ev);const {a,h}=sides(ev);html=boxHTML(v==='boxF'?f:v==='boxO'?o:v==='boxA'?a:h)}
-  $('right').innerHTML=html;fitNames($('right'));
+  $('right').innerHTML=html;fitBox($('right'));fitNames($('right'));
   const vh=document.querySelector('#feat .vh');if(vh)vh.textContent=nextHint();
 }
 

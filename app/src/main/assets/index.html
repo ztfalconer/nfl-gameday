@@ -363,7 +363,7 @@ body[data-screen=tracker] #season{grid-template-columns:900px 1fr}
   <footer><div class="wrap" id="swrap"><div id="strip"></div></div></footer>
   <div id="err">Data feed not updating</div>
 </div>
-<script src="odds.js"></script>
+<script src="box.js"></script><script src="odds.js"></script>
 <script src="core.js"></script>
 <script>
 const API = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl';
@@ -516,7 +516,7 @@ function renderBox(t){
   const c=n=>p.statistics.find(x=>x.name===n);
   $('lbc').innerHTML=`<div class="bxcol">${boxTable(c('passing'))}${boxTable(c('rushing'))}${boxTable(c('kicking'))}${boxTable(c('punting'))}</div>
     <div class="bxcol">${boxTable(c('receiving'))}${boxTable(c('defensive'))}${boxTable(c('interceptions'))}</div>`;
-  fitNames($('lbc'));
+  fitBox($('lbc'),1.55,true);fitNames($('lbc'));
 }
 function renderGrid(){
   const cells=events.slice(0,16).map(ev=>{

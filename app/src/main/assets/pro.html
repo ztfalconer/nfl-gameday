@@ -106,7 +106,7 @@ footer{border-top:2px solid var(--line);padding:8px 0 10px;overflow:hidden}
   </main>
   <footer><div id="swrap"><div id="strip"></div></div></footer>
 </div>
-<script src="web.js"></script>
+<script src="web.js"></script><script src="box.js"></script>
 <script>
 /* NBA and NHL scores, box scores and my team. ?lg=nba|nhl, optional &game=ID */
 const LG=/lg=nhl/.test(location.search)?'nhl':'nba', ICE=LG==='nhl';
@@ -298,7 +298,7 @@ function renderRight(){
   let html;
   if(v==='games'||!ev)html=gridHTML();
   else{const [f,o]=favSide(ev);const {a,h}=sides(ev);html=boxHTML(v==='boxF'?f:v==='boxO'?o:v==='boxA'?a:h)}
-  $('right').innerHTML=html;fitNames($('right'));
+  $('right').innerHTML=html;fitBox($('right'));fitNames($('right'));
   const vh=document.querySelector('#feat .vh');if(vh)vh.textContent=nextHint();
 }
 
