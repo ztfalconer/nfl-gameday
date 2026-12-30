@@ -1,0 +1,9 @@
+name: FD check
+on: { push: { branches: [fd-check] } }
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: node tools/fd-check.js
+        env: { PROPLINE_KEY: '${{ secrets.PROPLINE_KEY }}', SHARPAPI_KEY: '${{ secrets.SHARPAPI_KEY }}' }
