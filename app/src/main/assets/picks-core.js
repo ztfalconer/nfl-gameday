@@ -58,13 +58,13 @@ const teamBet=x=>x.t==='ML'?`${nick(x)} to win`:x.t==='SPR'?`${nick(x)} ${x.line
 function teams(season,file,now){const S=Object.fromEntries(Object.entries(season?.teams||{}).map(([k,t])=>[k,Core.season(t.games)])),lg=Core.league(S);if(!lg)return [];const all=upcoming(file,now).flatMap(g=>teamLegs(g,season,file,S,lg));
   return [['Spreads','SPR',3],['Totals','TOT',3],['To win','ML',2]].map(([title,t,n])=>{const L=all.filter(x=>x.t===t&&(t!=='ML'||BK.some(b=>x.px[b]!=null&&x.px[b]<=250)));const s=best(L,n)||n>2&&best(L,2);return s&&{...s,title}}).filter(Boolean)}
 /* same game: chances come from the model's simulated games (joint.json), where legs that go together move together */
-const jkey=L=>L.map(x=>x.i).sort((a,b)=>a-b).join(',');
-function same(gid,season,file,J){const g=J?.g?.[gid];if(!g||g.gen!==season?.generated)return null;const L=legs(gid,season,file).filter(x=>!x.st),out=[];
-  const sets=n=>{const r=[],go=(i,c)=>{if(c.length===n){const p=g.j[jkey(c)];if(p!=null&&p/g.n>=.1)r.push(slip(c,p/g.n));return}for(let k=i;k<L.length;k++)if(!c.some(x=>x.p===L[k].p))go(k+1,[...c,L[k]])};go(0,[]);return r.filter(s=>s.bk)};
+const jkey=(L,k)=>L.map(x=>k.indexOf(slipKey(x))).sort((a,b)=>a-b).join(',');   // legs are matched by the bet itself, so a refreshed model file still lines up
+function same(gid,season,file,J){const g=J?.g?.[gid];if(!g?.k)return null;const L=legs(gid,season,file).filter(x=>!x.st&&g.k.includes(slipKey(x))),out=[];
+  const sets=n=>{const r=[],go=(i,c)=>{if(c.length===n){const p=g.j[jkey(c,g.k)];if(p!=null&&p/g.n>=.1)r.push(slip(c,p/g.n));return}for(let k=i;k<L.length;k++)if(!c.some(x=>x.p===L[k].p))go(k+1,[...c,L[k]])};go(0,[]);return r.filter(s=>s.bk)};
   const val=s=>s.p/s.need,ok=s=>!s.legs.some(x=>x.thin||x.big),two=sets(2),three=sets(3),pick=A=>A.filter(ok).sort((x,y)=>val(y)-val(x))[0];
   const a=pick(two),b=pick(three),c=[...three].sort((x,y)=>y.p-x.p)[0];
   if(a)out.push({...a,title:'Two legs'});if(b)out.push({...b,title:'Three legs'});
-  if(c&&(!b||jkey(c.legs)!==jkey(b.legs)))out.push({...c,title:'Most likely 3'});else{const f=pick(sets(4));if(f)out.push({...f,title:'Four legs'})}
+  if(c&&(!b||jkey(c.legs,g.k)!==jkey(b.legs,g.k)))out.push({...c,title:'Most likely 3'});else{const f=pick(sets(4));if(f)out.push({...f,title:'Four legs'})}
   return out.map(s=>({...s,take:am(1/s.p)}))}
 /* the day's 3, 5 and 10-leg parlays the model already makes, with prices added */
 function daily(set,season,file){return (season?.daily?.[set]||[]).map(D=>{const L=D.legs.map(l=>{const e=file?.ev?.[l.game],px=prices(l,file?.props?.[l.game]?.list),bk=BK.filter(b=>px[b]!=null).sort((x,y)=>dec(px[y])-dec(px[x]))[0];return {gid:l.game,t:'prop',d:e?.d,p:clean(nameOf(l)),team:l.team,a:e?.a?.[1],h:e?.h?.[1],stat:l.rule.stat,rule:l.rule,bet:what(l),m:l.p,px,bk}});

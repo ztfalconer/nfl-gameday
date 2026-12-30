@@ -13,7 +13,7 @@ function draw(){
   const f=D.file,e=f?.ev?.[id],ev=D.evs.find(x=>x.id===id),c=ev?.competitions[0];CARDS=[];
   if(!e){$('body').innerHTML=`<div class="none">${f?'No upcoming NFL games':'Can’t reach the price file right now'}<small>${f?'Suggested bets show once next week’s games are set.':'Trying again in a moment.'}</small></div>`;return}
   const side=(s,k)=>{const t=c?.competitors.find(q=>q.homeAway===k);return {id:s[0],abbr:s[1],name:s[2],rec:t?.records?.find(r=>r.type==='total'||r.name==='overall')?.summary||''}},a=side(e.a,'away'),h=side(e.h,'home');
-  const i=next.indexOf(id);$('pos').textContent=next.length>1?`Game ${i+1} of ${next.length}`:'';
+  const i=next.indexOf(id);$('pos').innerHTML=next.length>1?`<i data-g="-1">◀</i>Game ${i+1} of ${next.length}<i data-g="1">▶</i>`:'';
   const G=Picks.game(id,D.season,f),good=G.good.slice(0,3),any=G.good.length+G.high.length;
   const card=x=>{const r=reg({legs:[x],bk:x.bk,floor:Picks.am(1/x.m)}),o=x.bk==='dk'?'fd':'dk',ov=x.px[o],H=x.hist;
     const flag=x.st?x.st+' for this game':x.big?'Big gap with the books: check for news first':'';
@@ -25,17 +25,18 @@ function draw(){
   const top=good.length?`<div class="cds sbs${good.length===2?' two':good.length===1?' one':''}">${good.map(card).join('')}</div>`:`<div class="pn nope">${any?'No bets at a fair price right now':'Prices aren’t out for this game yet'}<small>${any?'Our model likes the ones below, but both books charge more than they’re worth.':'Player bets usually post a day or two before kickoff.'}</small></div>`;
   const rows=(G.high.length?G.high:G.none).slice(0,7).map(x=>`<tr><td>${esc(x.p)}<small>${x.bet}</small></td><td>${x.bk?bookImg(x.bk)+F(x.px[x.bk]):'–'}</td><td>${pc(x.m)}</td><td class="bad">${x.need!=null?pc(x.need):'–'}</td></tr>`).join('');
   const low=`<section class="pn"><table class="sk"><tr><th>${G.high.length?'Likely to hit, but priced too high':G.none.length?'Likely to hit, no price yet':'Nothing else to show'}</th><th>Best price</th><th>Our model</th><th>Price needs</th></tr>${rows}</table></section>`;
-  const S=Object.fromEntries(Object.entries(D.season?.teams||{}).filter(([k])=>true).map(([k,t])=>[k,Core.season(t.games)])),lg=Core.league(S),T=lg?Picks.teamLegs(id,D.season,f,S,lg):[],pickT=(t)=>T.filter(x=>x.t===t).sort((x,y)=>y.m-x.m)[0],GL=[pickT('ML'),pickT('SPR'),pickT('TOT')].filter(Boolean).map(x=>{const b=Picks.BK.filter(k=>x.px[k]!=null).sort((p,q)=>Picks.dec(x.px[q])-Picks.dec(x.px[p]))[0];return `<tr><td style="font-size:26px;height:50px">${esc(Picks.teamBet(x))}</td><td style="font-size:26px">${bookImg(b)}${F(x.px[b])}</td><td style="font-size:26px">${pc(x.m)}</td></tr>`}).join('');
+  const S=Object.fromEntries(Object.entries(D.season?.teams||{}).filter(([k])=>true).map(([k,t])=>[k,Core.season(t.games)])),lg=Core.league(S),T=lg?Picks.teamLegs(id,D.season,f,S,lg):[],pickT=(t)=>T.filter(x=>x.t===t).sort((x,y)=>y.m-x.m)[0],GL=[pickT('ML'),pickT('SPR'),pickT('TOT')].filter(Boolean).map(x=>{const b=Picks.BK.filter(k=>x.px[k]!=null).sort((p,q)=>Picks.dec(x.px[q])-Picks.dec(x.px[p]))[0];return `<tr><td>${esc(Picks.teamBet(x))}</td><td>${bookImg(b)}${F(x.px[b])}</td><td>${pc(x.m)}</td></tr>`}).join('');
   $('body').innerHTML=`<div class="match"><div class="tm"><div><b>${esc(a.name)}</b><small>${esc(a.rec)}</small>${outs(a)}</div>${img(a.abbr)}</div>
     <div class="mid"><b>${dt(e.d,{weekday:'long',month:'short',day:'numeric'})}</b><b>${dt(e.d,{hour:'numeric',minute:'2-digit'})} ET</b><span>${[String(c?.broadcasts?.[0]?.names?.[0]||'').split('/')[0],c?.venue?.fullName].filter(Boolean).map(esc).join(' · ')}</span>${wx?Wx.head(wx):''}</div>
     <div class="tm h"><div><b>${esc(h.name)}</b><small>${esc(h.rec)}</small>${outs(h)}</div>${img(h.abbr)}</div></div>${top}
-    <div class="sb2">${low}<section class="pn"><table class="sk"><tr><th>Game lines, best book</th><th>Price</th><th>Chance</th></tr>${GL||'<tr><td>No lines posted yet</td></tr>'}</table><div class="note" style="margin-top:8px">For reference only. Not suggested picks.</div></section></div>
-    <div class="pfoot">“Price needs” = how often it has to hit to break even. ${modelRecord()} ${good.length?'OK: code to bet it on your phone · ':''}◀ ▶ choose · ▲ ▼ other games</div>`;
+    <div class="sb2">${low}<section class="pn"><table class="sk gl"><tr><th>Game lines, best book</th><th>Price</th><th>Chance</th></tr>${GL||'<tr><td>No lines posted yet</td></tr>'}</table><div class="note" style="margin-top:8px">For reference only. Not suggested picks.</div></section></div>
+    <div class="pfoot">“Price needs” = how often it has to hit to break even. ${modelRecord()} <span class="rm">${good.length?'OK: code to bet it on your phone · ':''}◀ ▶ choose · ▲ ▼ other games</span></div>`;
   if(foc>=CARDS.length)foc=CARDS.length-1;if(foc<0&&CARDS.length)foc=0;markCards()}
 async function load(){await loadAll();next=Picks.upcoming(D.file);if(!next.includes(id))id=next[0]||null;const q=$('qr');if(!q)draw();
   const v=D.evs.find(x=>x.id===id)?.competitions[0]?.venue,w=id;Wx.get(v,D.file?.ev?.[id]?.d).then(r=>{if(w===id&&r){wx=r;if(!$('qr'))draw()}});
   clearTimeout(load.t);load.t=setTimeout(load,120000)}
 function go(n){if(next.length<2)return;id=next[(next.indexOf(id)+n+next.length)%next.length];wx=null;foc=n>0?0:99;Q.set('event',id);history.replaceState(null,'','?'+Q);draw();load();scrollTo(0,0)}
 cardKeys({past:go,up:()=>go(-1),down:()=>go(1),back:()=>{location.href=FROM==='game'?'preview.html?sport=nfl&event='+encodeURIComponent(id):'index.html';return true}});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g)go(+g.dataset.g)});
 load();
 </script></body></html>

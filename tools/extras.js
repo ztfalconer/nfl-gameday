@@ -31,7 +31,7 @@ function joint(season,old,dir,now=Date.now()){const Live=require('./lib/v2-live.
     const hit=(v,r)=>v!=null&&(r.kind==='atLeast'?v>=r.line:r.kind==='over'?v>r.line:v<r.line),V=L.filter(l=>sim.stats[l.pid]).map(l=>{const h=new Uint8Array(sim.n);for(let i=0;i<sim.n;i++)h[i]=hit(Sim.legValue(sim,l,i,gm.home),l.rule)?1:0;return {l,h}}),j={},m={};
     for(const v of V)m[v.l.i]=v.h.reduce((a,b)=>a+b,0);
     const go=(s,c,w)=>{for(let k=s;k<V.length;k++){if(c.some(x=>x.l.pid===V[k].l.pid))continue;const z=new Uint8Array(sim.n);let t=0;for(let i=0;i<sim.n;i++)t+=z[i]=(w?w[i]:1)&V[k].h[i];if(t<sim.n*.08)continue;const d=[...c,V[k]];if(d.length>1)j[d.map(x=>x.l.i).join(',')]=t;if(d.length<4)go(k+1,d,z)}};go(0,[],null);
-    out.g[id]={gen:season.generated,n:sim.n,m,j}}
+    out.g[id]={gen:season.generated,n:sim.n,k:season.pregame[id].map(l=>Picks.slipKey(l)),m,j}}
   return out}
 /* bet slip ids, only for bets the pages can show: the model's legs and the game lines */
 function links(old,raw,season,file,now=Date.now()){const out={at:new Date(now).toISOString(),g:{}};

@@ -35,6 +35,6 @@ with sync_playwright() as p:
     for _ in range(8):
         if 'preview' in pg.url:break
         pg.keyboard.press('ArrowDown');pg.wait_for_timeout(400)
-    pg.wait_for_url('**/preview.html**');pg.wait_for_selector('.odds');print('▼ reaches',pg.url.split('/')[-1]);pg.keyboard.press('Enter');pg.wait_for_url('**/index.html?game=**');pg.wait_for_timeout(900);print('OK goes to',pg.evaluate('viewList()[view]'))
+    pg.wait_for_url('**/preview.html**');pg.wait_for_selector('.odds');print('▼ reaches',pg.url.split('/')[-1]);pg.keyboard.press('Enter');pg.wait_for_url('**/bets.html?from=game**');pg.wait_for_timeout(900);print('OK goes to',pg.url.split('/')[-1])
     b.close()
 print('errors',errs or 'none')

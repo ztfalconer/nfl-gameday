@@ -20,13 +20,13 @@ function tiles(){
   const nextUp=up[0];
   return [
     {id:'board',t:'Live board',s:`${live.length} live · ${fin.length} final · ${up.length} upcoming`,body:`<div class="minis">${mini(live.length?live:(up.length?up:fin))}</div>`},
-    {id:'parlays',t:'Parlays',s:pl.length?`${pl.length} suggested for ${D.day.label==='today'?'today':'the next 36 hrs'}`:'Suggested bets',body:pl.length?`<div class="big">${pl.length}</div><div class="sm">${e(pl[0].name)} · ${Math.round(pl[0].p*100)}% est.</div>`:'<div class="sm">Appear when odds are posted</div>'},
+    {id:'parlays',t:'Parlays',s:'Players, teams and same game',body:pl.length?`<div class="big">${pl.length}</div><div class="sm">${e(pl[0].name)} · ${Math.round(pl[0].p*100)}% est.</div>`:'<div class="sm">Appear when odds are posted</div>'},
     {id:'daily',t:'Daily parlays',s:D?.daily?.td?.length?`Best 3, 5 & 10 legs · ${D.daily.games.length} game${D.daily.games.length>1?'s':''}`:'TDs & yards, 3/5/10 legs',body:D?.daily?.td?.[0]?`<div class="big">${Math.round(D.daily.td[0].p*100)}%</div><div class="sm">3-leg TD parlay est.</div>`:'<div class="sm">Best combos for the day</div>'},
     {id:'tracker',t:'Bet tracker',s:D?.tracker?`${D.tracker.counts.pricedBets} bets tracked · $100 each`:'Simulated $100 bets',body:D?.tracker?.strategies?.[0]?.settled?`<div class="big ${D.tracker.strategies[0].profit>=0?'gd':'bd'}">${D.tracker.strategies[0].roi!=null?(D.tracker.strategies[0].roi>0?'+':'')+(D.tracker.strategies[0].roi*100).toFixed(1)+'%':'–'}</div><div class="sm">ROI · ${D.tracker.strategies[0].w}-${D.tracker.strategies[0].l}</div>`:'<div class="sm">ROI, closing-line value, DraftKings vs FanDuel</div>'},
     {id:'lions',t:'Lions season',s:'Averages & trends',body:`<img src="${logo('DET')}" alt=""><div class="big">${lions.length?W+'-'+L:''}</div>${det?`<div class="sm">${state(det)==='pre'?'Next game: '+gTime(det):e(teams(det).a.team.abbreviation+' '+teams(det).a.score+' – '+teams(det).h.team.abbreviation+' '+teams(det).h.score)}</div>`:''}`},
     {id:'teams',t:'All teams',s:'Any team’s season',body:`<div class="lgrid">${['KC','BUF','PHI','SF','GB','BAL'].map(a=>`<img src="${logo(a)}" alt="">`).join('')}</div>`},
     {id:'props',t:'Odds & props',s:'DraftKings vs FanDuel, player props',body:'<div class="vs"><img src="logos/dk.png" alt="DraftKings" style="height:64px;width:auto"><span></span><img src="logos/fd.png" alt="FanDuel" style="height:64px;width:auto"></div>'},
-    {id:'games',t:'Matchups & bets',s:'Odds, projections, best bets',body:nextUp?(()=>{const {a,h}=teams(nextUp);return `<div class="vs"><img src="${logo(a.team.abbreviation)}" alt=""><span>@</span><img src="${logo(h.team.abbreviation)}" alt=""></div><div class="sm">${gTime(nextUp)}</div>`})():'<div class="sm">This week’s games</div>'},
+    {id:'games',t:'Suggested bets',s:'Which bet, which book, game by game',body:nextUp?(()=>{const {a,h}=teams(nextUp);return `<div class="vs"><img src="${logo(a.team.abbreviation)}" alt=""><span>@</span><img src="${logo(h.team.abbreviation)}" alt=""></div><div class="sm">${gTime(nextUp)}</div>`})():'<div class="sm">This week’s games</div>'},
   ];
 }
 
@@ -64,7 +64,9 @@ function choose(){
   if(level==='menu'){
     const id=['board','parlays','daily','tracker','lions','teams','props','games'][foc.menu];
     if(id==='props'){const g=events.filter(x=>state(x)==='pre').sort((x,y)=>new Date(x.date)-new Date(y.date))[0];location.href='preview.html?sport=nfl'+(g?'&event='+g.id:'');return}
-    if(id==='teams'||id==='games'){level=id;render();return}
+    if(id==='parlays'||id==='daily'){location.href='parlays.html'+(id==='daily'?'?tab=3':'');return}
+    if(id==='games'){location.href='bets.html';return}
+    if(id==='teams'){level=id;render();return}
     close();
     if(id==='board'){returnTo=null;Screens.close();view=0;applyView();renderStrip();return}
     returnTo='menu';

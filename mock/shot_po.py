@@ -42,7 +42,7 @@ with sync_playwright() as p:
     pg=page('divisional');pg.goto((A/'start.html').as_uri()+'?tournaments=1');pg.wait_for_timeout(500);pg.locator('.t[data-k=po]').click() if False else None
     print('tile:',pg.inner_text('#po'));pg.evaluate("location.href='playoffs.html'");pg.wait_for_url('**/playoffs.html');pg.wait_for_selector('.g.foc');spot=lambda:pg.get_attribute('.g.foc','data-g')
     s0=spot();pg.keyboard.press('Enter');pg.wait_for_url('**/preview.html**');pg.wait_for_selector('.odds');pg.wait_for_timeout(400);pg.screenshot(path=out/'po-lines.png');print('upcoming',s0,'opens',pg.inner_text('#title'),pg.evaluate(OF))
-    pg.keyboard.press('ArrowDown');pg.wait_for_selector('.pt');pg.wait_for_timeout(300);pg.screenshot(path=out/'po-props.png');print('  props',pg.locator('.pt tr').count(),pg.evaluate(OF));pg.keyboard.press('Escape');pg.wait_for_selector('.odds')
+    pg.keyboard.press('ArrowDown');pg.wait_for_selector('.lm');pg.keyboard.press('ArrowDown');pg.wait_for_selector('.pt');pg.wait_for_timeout(300);pg.screenshot(path=out/'po-props.png');print('  props',pg.locator('.pt tr').count(),pg.evaluate(OF));pg.keyboard.press('Escape');pg.wait_for_selector('.odds')
     pg.keyboard.press('Enter');pg.wait_for_url('**/index.html**');pg.wait_for_timeout(700);print('  OK then opens',pg.evaluate("viewList()[view]"));pg.keyboard.press('Escape')
     pg.wait_for_url('**/playoffs.html**');pg.wait_for_selector('.g.foc');assert spot()==s0,spot()
     pg.keyboard.press('ArrowLeft') if s0[0]=='a' else pg.keyboard.press('ArrowRight');k=spot();pg.keyboard.press('Enter');pg.wait_for_url('**/index.html**week=1**');pg.wait_for_timeout(900);print('finished',k,'opens',pg.evaluate("[viewList()[view],featEv()?.shortName]"));pg.screenshot(path=out/'po-final.png')

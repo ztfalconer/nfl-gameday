@@ -34,15 +34,23 @@ jobs:
         run: |
           mkdir -p out
           git fetch -q --depth=1 origin cfb-data || exit 0
-          for f in cfb cbb nfl nba nhl; do git show FETCH_HEAD:$f.json > out/$f.json || rm -f out/$f.json; done
+          for f in cfb cbb nfl nba nhl moves joint links parlog; do git show FETCH_HEAD:$f.json > out/$f.json || rm -f out/$f.json; done
       - name: NFL lines already saved by the NFL job
         if: steps.due.outputs.skip != '1'
         run: |
           Y=$(date -u -d '-6 months' +%Y)
           git fetch -q --depth=1 origin ledger && git show FETCH_HEAD:odds/odds-$Y.jsonl > nfl-odds.jsonl || rm -f nfl-odds.jsonl
-      - env: { ODDS_API_KEY: '${{ secrets.ODDS_API_KEY }}', PROPLINE_KEY: '${{ secrets.PROPLINE_KEY }}', SHARPAPI_KEY: '${{ secrets.SHARPAPI_KEY }}', NFL_ODDS: nfl-odds.jsonl }
+      - env: { ODDS_API_KEY: '${{ secrets.ODDS_API_KEY }}', PROPLINE_KEY: '${{ secrets.PROPLINE_KEY }}', SHARPAPI_KEY: '${{ secrets.SHARPAPI_KEY }}', NFL_ODDS: nfl-odds.jsonl, SLIPS: slips.json }
         if: steps.due.outputs.skip != '1'
         run: set -o pipefail; node tools/college-preview.js out 2>&1 | tee out/log.txt
+      - name: Line history, same-game chances, slip ids and the practice record (reads the NFL model's files, never changes them)
+        if: steps.due.outputs.skip != '1'
+        continue-on-error: true
+        env: { NFL_ODDS: nfl-odds.jsonl, SLIPS: slips.json, DATA: data.json, HISTORY_DIR: history-out }
+        run: |
+          git fetch -q --depth=1 origin data && git show FETCH_HEAD:data.json > data.json
+          git clone -q --depth 1 --filter=blob:none --sparse --branch history "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" history-out && (cd history-out && git sparse-checkout set games backtest)
+          node tools/extras.js out
       - if: steps.due.outputs.skip != '1'
         run: |
           cd out && ls *.json >/dev/null || exit 0

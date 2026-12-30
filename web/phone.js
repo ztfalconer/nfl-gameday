@@ -264,7 +264,7 @@ document.addEventListener('touchend',e=>{if(up())e.stopPropagation()},true);
 function touch(){
   const f=document.querySelector('.pfoot'),n=f?.lastChild;
   if(n?.nodeType===3&&/[▲◀]/.test(n.data))n.data=n.data.replace(/\s*[▲◀].*$/,document.querySelector('tr[data-p]')?' Tap a player to see his games.':'');
-  const g=document.getElementById('toprops');if(g&&/^▼/.test(g.textContent))g.textContent='Player props ›';
+  const g=document.getElementById('toprops');if(g&&/^▼/.test(g.textContent))g.textContent='Line moves and player props ›';
   const b=document.getElementById('bets');if(b&&/^OK: /.test(b.textContent))b.textContent='Suggested bets for this game ›';
   const p=document.querySelector('.props');
   if(p&&p.querySelector('.pt.td')&&!document.querySelector('.tgs')){const d=document.createElement('div');d.className='tgs';d.innerHTML=['Anytime','First','2 or more'].map((t,i)=>`<b data-tg="${i}"${String(i)===H.dataset.tg?' class="on"':''}>${t}</b>`).join('');p.before(d)}

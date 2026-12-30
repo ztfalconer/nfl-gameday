@@ -34,7 +34,7 @@ with sync_playwright() as p:
     while pg.evaluate("cur()[foc].t")!='prop':pg.keyboard.press('ArrowDown')
     shot('b-best-nfl');want=pg.inner_text('tr.foc td:nth-child(2)');pg.keyboard.press('Enter');pg.wait_for_selector('.who');shot('b-nfl-player');print('  opened from',want.replace('\n',' | '))
     pg.keyboard.press('ArrowRight');pg.wait_for_timeout(200);print('  next stat',pg.inner_text('.mk .on'));pg.keyboard.press('Escape');pg.wait_for_selector('tr.foc');print('  back lands on',pg.inner_text('tr.foc td:nth-child(2)').split('\n')[0]==want.split('\n')[0])
-    for k,n,view in (('nhl','b-nhl',2),('nba','b-nba',1),('cfb','b-cfb',3)):
+    for k,n,view in (('nhl','b-nhl',3),('nba','b-nba',2),('cfb','b-cfb',4)):
         g=max(F[k]['props'],key=lambda i:len(F[k]['props'][i]['list']))
         pg.goto((A/'preview.html').as_uri()+f'?sport={k}&event={g}');pg.wait_for_selector('.odds');shot(n+'-lines')
         for _ in range(view):pg.keyboard.press('ArrowDown')
