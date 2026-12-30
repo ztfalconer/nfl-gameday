@@ -1,0 +1,11 @@
+const j=async(u,h)=>{const r=await fetch(u,{headers:h});return r.json()},hit=/Ollie|Bucky|Malik Washington|Josh Allen|James Cook|Chris Bell|Khalil Shakir|Achane|Greg Dulcich/i;
+(async()=>{console.log('now',new Date().toISOString());
+ const H={'X-API-Key':process.env.PROPLINE_KEY.trim()},B='https://api.prop-line.com/v1';
+ const ev=(await j(B+'/sports/football_nfl/events',H)).find(e=>/Dolphins/.test(e.home_team+e.away_team));console.log(ev.id,ev.away_team,ev.home_team);
+ const o=await j(`${B}/sports/football_nfl/events/${ev.id}/odds?bookmakers=draftkings,fanduel&markets=player_anytime_td,player_1st_td,player_2plus_td`,H);
+ for(const b of o.bookmakers){console.log('PROPLINE',b.key,JSON.stringify({...b,markets:undefined}));for(const m of b.markets){console.log('  mkt',JSON.stringify({...m,outcomes:m.outcomes.length}));for(const x of m.outcomes)if(hit.test(x.description||x.name))console.log('    ',JSON.stringify(x))}}
+ try{const K='apiKey='+process.env.ODDS_API_KEY,O='https://api.the-odds-api.com/v4/sports/americanfootball_nfl/events';const e=(await j(O+'?'+K)).find(e=>/Dolphins/.test(e.home_team+e.away_team));
+  const x=await j(`${O}/${e.id}/odds?${K}&regions=us&markets=player_anytime_td&oddsFormat=american&bookmakers=draftkings,fanduel`);for(const b of x.bookmakers||[])for(const m of b.markets){console.log('ODDSAPI',b.key,m.last_update);for(const q of m.outcomes)if(hit.test(q.description))console.log('    ',q.description,q.name,q.price)}}catch(e){console.log('odds',String(e.message).replace(/apiKey=\S+/,''))}
+ const SH=require('./tools/lib/sharp.js'),sh=SH.client(process.env.SHARPAPI_KEY.trim()),L=await sh.events('football_nfl'),s=L.find(e=>/Dolphins/.test(e.home_team+e.away_team));const rows=await sh.odds('football_nfl',s.id);let first=1;
+ for(const r of rows)if(/touchdown/.test(r.market_type)&&/anytime|player_touchdowns/.test(r.market_type)&&hit.test(r.player_name||r.selection)){if(first){console.log('SHARP sample',JSON.stringify(r));first=0}console.log('SHARP',r.sportsbook,r.market_type,r.player_name,r.line??'',r.selection_type,r.odds_american,r.is_stale_pregame_price?'STALE':'',r.last_updated||r.updated_at||r.timestamp||'')}
+})().catch(e=>console.log('fail',e.message));
