@@ -14,5 +14,4 @@ jobs:
       - run: |
           mkdir -p /tmp/v; for b in odds-vault-free wx-data history; do git fetch -q --depth 1 origin $b; case $b in odds-vault-free) git show FETCH_HEAD:props.enc | openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:ODDSPAPI_KEY | tar xz -C /tmp/v;; wx-data) git show FETCH_HEAD:wx.json > /tmp/wx.json;; history) git show FETCH_HEAD:games/2026.json > /tmp/g26.json;; esac; done
           curl -sfL -o /tmp/games.csv https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv; ls -la /tmp/v
-      - run: python -W ignore mate.py
       - run: python -W ignore cfb_probe.py
