@@ -11,6 +11,9 @@ const H={'access-control-allow-origin':'*','content-type':'application/json'}, o
 export default {async fetch(req,env,ctx){
   const u=new URL(req.url),sp=S[u.searchParams.get('sport')],id=u.searchParams.get('event')||'';
   if(u.pathname==='/')return out({ok:true,key:!!env.PROPLINE_KEY,backup:!!env.SHARPAPI_KEY,timer:!!env.GH_TOKEN});
+  // the timer's own check, on request: says what each job is doing, and starts one only if it is due. Asked of GitHub at most once a minute
+  if(u.pathname==='/timer'){const c=caches.default,k=new Request('https://cache.local/timer'),hit=await c.match(k);if(hit)return out(await hit.json());const said={at:new Date().toISOString(),jobs:await tick(env)};
+    ctx.waitUntil(c.put(k,new Response(JSON.stringify(said),{headers:{'cache-control':'public, max-age=60'}})));return out(said)}
   if(req.method!=='GET'||u.pathname!=='/live'||!sp||!/^\d{6,12}$/.test(id))return out({error:'bad request'},400);
   const C=caches.default,key=p=>new Request('https://cache.local/'+p),cached=async(p,age,f)=>{const hit=await C.match(key(p));if(hit)return hit.json();const v=await f();ctx.waitUntil(C.put(key(p),new Response(JSON.stringify(v),{headers:{'cache-control':'public, max-age='+age}})));return v};
   const want=Math.min(HOLD,Math.max(55,+u.searchParams.get('max')||55)),bulk=want>55,PX=`px/${sp[0]}/${id}`,SL=`sl/${sp[0]}/${id}`;let ids=null;
