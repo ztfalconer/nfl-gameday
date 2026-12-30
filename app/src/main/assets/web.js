@@ -2,6 +2,15 @@
 window.teamLogo=u=>String(u).replace(/\/(ncaa|nba)\/500-dark\/(\w+)\.png/,(m,l,t)=>(l==='nba'?['tor']:['333','2049','252','2084','228','150','2258','84','153','249','205','2534','218','2633','251','254','2363','357']).includes(t)?`/${l}/500/${t}.png`:m);
 /* special NBA and NHL games, from ESPN's name for them. The dated logos stop after this season. Logos courtesy of SportsLogos.Net */
 window.eventLogo=(lg,note,now=Date.now())=>{const n=String(note||''),y=now<Date.UTC(2027,7,1),k=lg==='nba'&&/NBA Finals/i.test(n)?'nba-finals':!y?'':lg==='nhl'&&/Winter Classic/i.test(n)?'winter-classic':lg==='nhl'&&/Stadium Series/i.test(n)?'stadium-series':/All-?Star/i.test(n)&&(lg==='nba'||lg==='nhl')?lg+'-all-star':'';return k?`logos/events/${k}.png`:null};
+/* the logo at the top right of a scores page: the bowl, tournament or playoffs the game belongs to, else null for the league's own */
+window.gameLogo=(lg,ev)=>{const n=(ev?.competitions?.[0]?.notes||[]).map(x=>x.headline||'').join(' · '),po=ev?.season?.type===3,y=ev?.season?.year;
+  if(lg==='cfb'){const b=window.CFP&&CFP.bowlLogo(n);return b?[b,n]:/playoff|cfp/i.test(n)?/national championship/i.test(n)?['logos/cfp-final.png','CFP National Championship']:['logos/cfp.png','College Football Playoff']:null}
+  if(lg==='cbb')return /NCAA.*(Championship|Tournament)|March Madness/i.test(n)&&!/women|NIT\b/i.test(n)?y===2027&&/Final Four|National (Championship|Semifinal)/i.test(n)?['logos/ff.png','Final Four']:['logos/mm.png','March Madness']:null;
+  if(lg==='nfl')return !po||/pro bowl/i.test(n)?null:/super bowl/i.test(n)&&y===2026?['logos/sb-2026.png','Super Bowl LXI']:/\b(AFC|NFC) Championship/i.test(n)?[`logos/events/${/\bAFC/i.test(n)?'afc':'nfc'}.png`,n]:['logos/events/nfl-playoffs.png','NFL Playoffs'];
+  const e=eventLogo(lg,n);return e?[e,n]:po?[`logos/${lg}-playoffs.png`,lg.toUpperCase()+' Playoffs']:null};
+/* league = [src, alt], or null on a tournament's own page, where the clock's spot already has the tournament logo */
+window.topLogo=(lg,ev,league)=>{const el=document.getElementById('lglogo');if(!el)return;const g=gameLogo(lg,ev),same=!league&&g&&!/bowls\//.test(g[0]),L=same?null:g||league;
+  el.hidden=!L;if(L&&el.getAttribute('src')!==L[0]){el.src=L[0];el.alt=L[1]}el.className=g?'ev':''};
 /* Browser (PC / phone) controls. Inactive inside the Fire TV app, which loads pages from file://.
    Taps and clicks drive the same controls as the remote, so every screen behaves the same way. */
 (function(){

@@ -13,7 +13,7 @@ header .logo{height:64px;width:384px;image-rendering:pixelated;flex:none}
 .title{font-size:26px;color:var(--dim);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
 .counts{margin-left:auto;display:flex;gap:20px;font-size:24px;color:var(--dim);font-weight:600;flex:none}
 .counts span{white-space:nowrap}.counts span b{color:var(--txt);font-size:28px;margin-right:6px}.counts .lv b{color:var(--live)}
-#lglogo{height:56px;max-width:110px;object-fit:contain;flex:none;margin-left:2px}
+#lglogo{height:56px;max-width:110px;object-fit:contain;flex:none;margin-left:2px}#lglogo.ev{height:62px;max-width:150px}#lglogo[hidden]{display:none}
 .clock{font-size:34px;font-weight:700;white-space:nowrap}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--live);margin-right:8px;animation:pulse 1.4s infinite;vertical-align:2px}
 @keyframes pulse{50%{opacity:.25}}
@@ -114,7 +114,7 @@ const API='https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college
 const FAVS=['127','9']; // Michigan State, Arizona State
 const ROTATE_MS=40000, PER=9;
 // opened from the March Madness bracket: ?mm=2027&event=ID&date=YYYYMMDD&round=...
-const Q=new URLSearchParams(location.search), MMY=Q.get('mm');if(MMY)document.getElementById('lglogo').remove();
+const Q=new URLSearchParams(location.search), MMY=Q.get('mm');
 let all=[], games=[], featId=MMY?Q.get('event'):Q.get('game'), summary=null, view=0, pinned=!!(MMY||Q.get('game')), focIdx=-1, pageOff=0, lastOk=0, mine={};
 
 /* ---------- scaling + helpers ---------- */
@@ -205,7 +205,7 @@ function nextHint(){const L=viewList();return '▼ '+vName(L[(view+1)%L.length])
 /* ---------- featured game ---------- */
 function stat(team,name){return team?.statistics?.find(s=>s.name===name)?.displayValue}
 function renderFeat(){
-  const ev=featEv();
+  const ev=featEv();topLogo('cbb',ev,MMY?null:['logos/cbb.png','College Basketball']);
   if(!ev){$('feat').innerHTML=`<div class="none">No Top 25 games today</div>`;return}
   const {c,a,h}=sides(ev),s=state(ev);
   const side=t=>{const lose=s==='post'&&!t.winner;const has=s==='in'&&c.situation?.possession===t.id;

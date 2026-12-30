@@ -24,7 +24,7 @@ header{position:relative;display:flex;align-items:center;gap:22px;border-bottom:
 .counts{margin-left:auto;display:flex;gap:20px;font-size:24px;color:var(--dim);font-weight:600}
 .counts span b{color:var(--txt);font-size:28px;margin-right:6px}
 .counts .lv b{color:var(--live)}
-#lglogo{height:56px;max-width:110px;object-fit:contain;flex:none;margin-left:2px}
+#lglogo{height:56px;max-width:110px;object-fit:contain;flex:none;margin-left:2px}#lglogo.ev{height:62px;max-width:150px}#lglogo[hidden]{display:none}
 .clock{font-size:34px;font-weight:700;min-width:170px;text-align:right}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--live);margin-right:8px;animation:pulse 1.4s infinite;vertical-align:2px}
 @keyframes pulse{50%{opacity:.25}}
@@ -542,6 +542,7 @@ function statVal(team,name){return team?.statistics?.find(s=>s.name===name)?.dis
 function numOf(v){if(v==null)return 0;const s=String(v);if(s.includes(':')){const [m,x]=s.split(':');return +m*60+ +x}if(s.includes('-')){const [m,x]=s.split('-');return +x? +m/ +x : +m}return parseFloat(s)||0}
 function renderFeat(){
   const ev=events.find(e=>e.id===featId);
+  window.topLogo&&topLogo('nfl',ev,['logos/nfl.png','NFL']);
   if(!ev){$('feat').innerHTML='<div class="none">No games on the schedule</div>';return}
   const {c,a,h}=teams(ev),s=state(ev),sit=c.situation||{};
   const ac=tcol(a),hc=tcol(h);

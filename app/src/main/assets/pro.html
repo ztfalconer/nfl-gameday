@@ -13,7 +13,7 @@ header .logo{height:64px;width:384px;image-rendering:pixelated;flex:none}
 .title{font-size:26px;color:var(--dim);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
 .counts{margin-left:auto;display:flex;gap:20px;font-size:24px;color:var(--dim);font-weight:600;flex:none}
 .counts span{white-space:nowrap}.counts span b{color:var(--txt);font-size:28px;margin-right:6px}.counts .lv b{color:var(--live)}
-#lglogo{height:56px;max-width:110px;object-fit:contain;flex:none;margin-left:2px}
+#lglogo{height:56px;max-width:110px;object-fit:contain;flex:none;margin-left:2px}#lglogo.ev{height:62px;max-width:150px}#lglogo[hidden]{display:none}
 .clock{font-size:34px;font-weight:700;white-space:nowrap}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--live);margin-right:8px;animation:pulse 1.4s infinite;vertical-align:2px}
 @keyframes pulse{50%{opacity:.25}}
@@ -192,14 +192,13 @@ async function loadMine(){ // my team: last result and next game, from their sch
 function renderHeader(){
   const n={in:0,pre:0,post:0};games.forEach(e=>n[state(e)]++);
   $('counts').innerHTML=`<span class="lv"><b>${n.in}</b>${n.in?'<i class="dot"></i>':''}Live</span><span><b>${n.post}</b>Final</span><span><b>${n.pre}</b>Upcoming</span>`;
-  const po=featEv()?.season?.type===3;
-  const lg=`logos/${LG}${po?'-playoffs':''}.png`;if($('lglogo').getAttribute('src')!==lg){$('lglogo').src=lg;$('lglogo').alt=LG.toUpperCase()+(po?' playoffs':'')}
   $('title').textContent=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 }
 if(MMY)$('clock').innerHTML='<img src="" alt="March Madness" style="height:62px;display:block">';
 else setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET'},1000);
 
 /* ---------- views for the featured game ---------- */
+const PH=()=>document.documentElement.classList.contains('phone');   // the phone has no title-bar logo
 function featEv(){return games.find(e=>e.id===featId)||all.find(e=>e.id===featId)}
 function viewList(){const ev=featEv();if(!ev)return ['games'];return state(ev)==='pre'?['games','boxA','boxH']:['boxF','boxO','games']}
 function favSide(ev){const {a,h}=sides(ev);return FAVS.includes(h.id)&&!FAVS.includes(a.id)?[h,a]:[a,h]}
@@ -210,7 +209,7 @@ function nextHint(){const L=viewList();return '▼ '+vName(L[(view+1)%L.length])
 /* ---------- featured game ---------- */
 function stat(team,name){return team?.statistics?.find(s=>s.name===name)?.displayValue}
 function renderFeat(){
-  const ev=featEv();
+  const ev=featEv();topLogo(LG,ev,[`logos/${LG}.png`,LG.toUpperCase()]);
   if(!ev){$('feat').innerHTML=`<div class="none">No games today</div>`;return}
   const {c,a,h}=sides(ev),s=state(ev);
   const side=t=>{const lose=s==='post'&&!t.winner;const has=s==='in'&&c.situation?.possession===t.id;
@@ -249,7 +248,7 @@ function renderFeat(){
     stats=`<div class="none" style="font-size:24px;flex-direction:column;gap:10px">${xl?`<img src="${xl}" alt="${esc(xn)}" style="height:230px;max-width:400px;object-fit:contain;margin-bottom:14px">`:''}<div>${esc(venue)}</div><div style="font-size:20px">${c.neutralSite?'Neutral site · ':''}${esc(net(ev))}</div><div style="font-size:20px;color:var(--mute)">Team stats start when the game does</div>${xl?'<div style="font-size:15px;color:var(--mute)">Logo courtesy of <a href="https://www.sportslogos.net/" style="color:inherit">SportsLogos.Net</a></div>':''}</div>`;
   }
   $('feat').innerHTML=`<div class="vh">${nextHint()}</div>${pinned?'<div class="pin">PINNED ●</div>':''}
-    <div class="score">${side(a)}<div class="mid">${xl&&s!=='pre'?`<img src="${xl}" alt="${esc(xn)}" style="height:84px;max-width:160px;object-fit:contain;display:block;margin:0 auto 10px">`:''}<div class="st ${s==='in'?'live':''}">${s==='in'?'<i class="dot"></i>':''}${st}</div><div class="sub">${esc(net(ev))}</div>${xl&&s!=='pre'?'<div style="font-size:12px;color:var(--mute);margin-top:4px">Logo: <a href="https://www.sportslogos.net/" style="color:inherit">SportsLogos.Net</a></div>':''}</div>${side(h)}</div>
+    <div class="score">${side(a)}<div class="mid">${xl&&s!=='pre'&&PH()?`<img src="${xl}" alt="${esc(xn)}" style="height:84px;max-width:160px;object-fit:contain;display:block;margin:0 auto 10px">`:''}<div class="st ${s==='in'?'live':''}">${s==='in'?'<i class="dot"></i>':''}${st}</div><div class="sub">${esc(net(ev))}</div>${xl&&s!=='pre'?'<div style="font-size:12px;color:var(--mute);margin-top:4px">Logo: <a href="https://www.sportslogos.net/" style="color:inherit">SportsLogos.Net</a></div>':''}</div>${side(h)}</div>
     ${ls}${lp?`<div class="lp">${esc(lp)}</div>`:''}${wpHTML}${odds}<div class="stats">${stats}</div>`;
 }
 
