@@ -1,0 +1,5 @@
+# The live price service (live/worker.js), so Cloudflare can build it from the top folder too. Same settings as live/wrangler.toml
+name = "falcons-nest-live"
+main = "live/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
