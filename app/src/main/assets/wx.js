@@ -10,7 +10,7 @@ function read(h,date){const t0=Math.round(new Date(date)/36e5)*3600,i=h.time.ind
   const q=[0,1,2,3].map(k=>{const j=i+k,[c,w,s]=kind(h.weather_code[j]);return {k:c,w,s,t:Math.round(h.temperature_2m[j]),wind:Math.round(h.wind_speed_10m[j]),gust:Math.round(h.wind_gusts_10m[j]),pop:h.precipitation_probability?.[j]??null}});
   const top=q.reduce((a,b)=>b.s>a.s?b:a),wind=Math.max(...q.map(x=>x.wind));
   return {q,wind,icon:top.k,hot:wind>=15||top.s>=3||q[0].t<=20,line:`${q[0].t}° · ${top.w} · wind ${wind} mph`}}
-function place(v){const a=v?.address||{};if(!v||v.indoor||!a.city)return null;return {city:a.city,st:ST[String(a.state||'').toUpperCase()]||a.state||'',country:a.country||''}}
+function place(v){const a=v?.address||{};if(!v||v.indoor||/SoFi/.test(v.fullName||'')||!a.city)return null;return {city:a.city,st:ST[String(a.state||'').toUpperCase()]||a.state||'',country:a.country||''}}
 const memo={};
 async function get(v,date){const p=place(v),ms=new Date(date)-Date.now();if(!p||ms>15*864e5||ms<-6*36e5)return null;const key=p.city+p.st+date;if(memo[key]&&Date.now()-memo[key].at<30*6e4)return memo[key].w;
   try{const ask=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()};
