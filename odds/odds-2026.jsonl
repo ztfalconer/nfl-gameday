@@ -12956,3 +12956,7 @@
 {"ts":"2026-12-30T16:37:04.986Z","gid":"401873163","ko":"2027-01-03T18:00Z","src":"espn","book":"DraftKings","mkt":"spread","sel":"away","point":-4.5,"price":-104}
 {"ts":"2026-12-30T16:37:04.986Z","gid":"401873157","ko":"2027-01-04T01:20Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":125}
 {"ts":"2026-12-30T16:37:04.986Z","gid":"401873157","ko":"2027-01-04T01:20Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"away","point":null,"price":-147}
+{"ts":"2026-12-30T16:46:26.324Z","gid":"401873158","ko":"2027-01-03T01:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":320}
+{"ts":"2026-12-30T16:46:26.324Z","gid":"401873158","ko":"2027-01-03T01:00Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"away","point":null,"price":-406}
+{"ts":"2026-12-30T16:46:26.324Z","gid":"401873156","ko":"2027-01-01T01:15Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"home","point":null,"price":-539}
+{"ts":"2026-12-30T16:46:26.324Z","gid":"401873156","ko":"2027-01-01T01:15Z","src":"espn","book":"DraftKings","mkt":"ml","sel":"away","point":null,"price":408}
