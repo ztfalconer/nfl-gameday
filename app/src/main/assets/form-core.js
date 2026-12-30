@@ -1,7 +1,10 @@
 /* Bets for the sports the NFL model doesn't cover (used by the tournament bet pages). No model here: a player's chance is how often he has hit the number this season,
    but it only nudges what the two books' own odds say. A team's is the books' odds with a little of ESPN's win probability. Pure functions, tested in tests/form.test.js. */
 (function(root,make){if(typeof module==='object'&&module.exports)module.exports=make(require('./preview-core.js'),require('./picks-core.js'));else root.Form=make(root.Preview,root.Picks)})(this,function(P,K){
-const PULL=.12, MIN=6, EDGE=1.01;   // how far the chance moves from the books' odds toward his hit rate (the season includes weak opponents, and the books know that); fewest games worth using; how far the chance must beat the price
+/* how far the chance moves from the books' odds toward his hit rate. Football is set from this season's real college prices (research/results/picks_blend.md): touchdowns and
+   catches repeat, receiving yards a little, passing and rushing yards not reliably. The rest, basketball included, is untested and stays small. */
+const PULL={td:.3,rec:.2,recy:.12,rush:.05,pass:.05}, REST=.12, MIN=6, EDGE=1.01;   // MIN: fewest games worth using. EDGE: how far the chance must beat the price
+const LEAN={rush:.025};   // college rushing overs hit about 5 points less often than their price said; half of that comes off
 const WORD={pass:'passing yards',ptd:'passing TDs',cmp:'completions',att:'pass attempts',pr:'pass + rush yards',rush:'rushing yards',car:'carries',recy:'receiving yards',rr:'rush + rec yards',rec:'catches',pts:'points',reb:'rebounds',ast:'assists',thr:'threes',pra:'pts + reb + ast',ptr:'pts + reb',pta:'pts + ast',rta:'reb + ast',sog:'shots on goal',blk:'blocked shots',sav:'saves',td:'Anytime touchdown',gl:'Anytime goal'};
 const imp=K.need, OUT=/^Out|Doubtful|Reserve|Suspen/;
 /* which team he plays for, from the season's logs */
@@ -15,7 +18,7 @@ function legs(id,f){const e=f?.ev?.[id],out=[],who={};if(!e)return out;const inj
     for(const b of ['dk','fd']){const q=x[b],R=x.L?.[b]||[];if(yes){put('yes',b,q?.[1]);continue}for(let j=0;j<R.length;j+=2)put('o'+R[j],b,R[j+1]);if(q&&q[0]!=null){put('o'+(Math.floor(q[0])+1),b,q[1]);if(q[2]!=null&&q[0]%1)put('u'+q[0],b,q[2])}}
     // the books' own view with their cut taken out: both sides when they're posted, else a one-sided price trimmed by 6%
     const fairOf=key=>{const T=[];for(const b of ['dk','fd']){const v=bets[key]?.[b];if(v==null)continue;const q=x[b],n=key==='yes'?null:key[0]==='o'?+key.slice(1)-.5:+key.slice(1),two=q&&q[0]===n&&q[1]!=null&&q[2]!=null;T.push(two?imp(v)/(imp(q[1])+imp(q[2])):imp(v)*.94)}return T.reduce((a,b)=>a+b,0)/T.length};
-    for(const key in bets){const px=bets[key],n=+key.slice(1),ok=v=>key==='yes'?v>0:key[0]==='o'?v>=n:v<n,H=V.map(g=>ok(g.v)),hit=H.filter(Boolean).length,L5=H.slice(-5),mk=fairOf(key),m=mk+PULL*Math.min(1,H.length/12)*(hit/H.length-mk),bk=['dk','fd'].filter(b=>px[b]!=null).sort((a,b)=>K.dec(px[b])-K.dec(px[a]))[0];
+    for(const key in bets){const px=bets[key],n=+key.slice(1),ok=v=>key==='yes'?v>0:key[0]==='o'?v>=n:v<n,H=V.map(g=>ok(g.v)),hit=H.filter(Boolean).length,L5=H.slice(-5),mk=fairOf(key),m=mk+(PULL[x.m]??REST)*Math.min(1,H.length/12)*(hit/H.length-mk)-(key[0]==='o'?LEAN[x.m]||0:0),bk=['dk','fd'].filter(b=>px[b]!=null).sort((a,b)=>K.dec(px[b])-K.dec(px[a]))[0];
       out.push({gid:id,t:'prop',d:e.d,p:K.clean(x.p),team:s[1],tid:s[0],a:e.a[1],h:e.h[1],an:e.a[2],hn:e.h[2],stat:x.m,key,bet:key==='yes'?WORD[x.m]:key[0]==='o'?`${n}+ ${WORD[x.m]}`:`Under ${n} ${WORD[x.m]}`,sk:`${P.person(x.p)}|${x.m}${key==='yes'?'':'|'+(key[0]==='o'?n:'u'+n)}`,
         m,px,bk,need:imp(px[bk]),hist:{hit,n:H.length,hit5:L5.filter(Boolean).length,n5:L5.length},on:Object.fromEntries(V.map((g,i)=>[g.d,H[i]])),st:/Questionable|Game-time|Day-To/.test(inj[P.person(x.p)]||'')?inj[P.person(x.p)]:'',thin:false,big:m-imp(px[bk])>.15})}}
   return out}
