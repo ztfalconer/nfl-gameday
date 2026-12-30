@@ -18,7 +18,7 @@ async function loadAll(){const X=window.EXTRA_URL||RAW+'cfb-data/',t='?t='+five(
 const SLIPS={};
 function putBack(){if(D.file)Fresh.restore('nfl',D.file);for(const id in SLIPS){D.links=D.links||{g:{}};D.links.g[id]={dk:{...D.links.g[id]?.dk,...SLIPS[id].dk},fd:{...D.links.g[id]?.fd,...SLIPS[id].fd}}}}
 async function freshen(ids,max,redraw){if(!D.file||!ids.length)return;let t=0;const show=()=>{if(!$('qr')){putBack();redraw()}};
-  const n=await Fresh.run(ids.map(id=>({sp:'nfl',id,max,slips:1,f:()=>D.file})),(x,j)=>{if(j.slips)SLIPS[x.id]=j.slips;if(Date.now()-t>2000){t=Date.now();show()}});if(n)show()}
+  const n=await Fresh.run(ids.map(id=>({sp:'nfl',id,max,slips:1,need:!SLIPS[id]&&!Object.keys(D.links?.g?.[id]?.dk||{}).length,f:()=>D.file})),(x,j)=>{if(j.slips)SLIPS[x.id]=j.slips;if(Date.now()-t>2000){t=Date.now();show()}});if(n)show()}
 const asOf=ids=>{const T=ids.map(i=>D.file?.at?.[i]).filter(Boolean).map(x=>+new Date(x));if(!T.length)return '';const o=Math.min(...T);return Date.now()-o>Fresh.KEEP?`<b style="color:#ffc93c">Some prices are from ${dt(o,{hour:'numeric',minute:'2-digit'})}: checking for newer ones.</b> `:`Prices checked ${dt(o,{hour:'numeric',minute:'2-digit'})}. `};
 const F=Preview.fmt,pc=v=>v>=.095?Math.round(v*100)+'%':v>=.01?(v*100).toFixed(0)+'%':'under 1%',money=v=>'$'+(v>=100?Math.round(v).toLocaleString('en-US'):v.toFixed(v<10?2:0));
 /* cards on screen; each keeps what the bet-slip code needs */

@@ -104,13 +104,15 @@ function ladder(x,V,max=13){const R={},at=n=>R[n]=R[n]||{n};
   if(out.length>max){const mid=Math.max(0,out.findIndex(r=>r.main)>=0?out.findIndex(r=>r.main):out.map((r,i)=>[Math.abs(prob(r.dk??r.fd)-.5),i]).sort((a,b)=>a[0]-b[0])[0][1]),
     both=out.filter((r,i)=>r.dk!=null&&r.fd!=null||Math.abs(i-mid)<=3);out=(both.length>max?both:out).map((r,i,L)=>[r,Math.abs(L.indexOf(r)-L.findIndex(q=>q.n>=out[mid].n))]).sort((a,b)=>a[1]-b[1]).slice(0,max).map(a=>a[0]).sort((a,b)=>a.n-b.n)}
   return out}
+/* both books' lines with the numbers made equal, using one book's alternate price where the main numbers differ: [[dk,fd]] with DraftKings' number, then FanDuel's when that differs */
+function same2(d,f){if(!d||!f)return [];const one=(D,F)=>[{...d,sp:D?.sp||d.sp,tot:D?.tot||d.tot},{...f,sp:F?.sp||f.sp,tot:F?.tot||f.tot}],out=[one(null,f.alt)];
+  if(d.alt)out.push(one(d.alt,null).map(x=>({...x,ml:{a:null,h:null}})));return out}
 /* where the two books pay differently for the very same bet. win = profit on $100. Long shots are left out: under a 12% chance both prices are mostly guesswork */
 const win=p=>p>0?p:1e4/-p;
 function gaps(file,now=Date.now()){const out=[];
   for(const [id,e] of Object.entries(file?.ev||{})){const G=file.games?.[id],pr=file.props?.[id];if(!(new Date(e.d)>now))continue;
     const add=(at,o,d,f)=>{if(d==null||f==null||d===f||now-new Date(at)>12*36e5)return;const pd=prob(d),pf=prob(f),gap=Math.abs(pd-pf);if(Math.max(pd,pf)<.12||gap<.008)return;out.push({id,at,...o,dk:d,fd:f,best:pd<pf?'dk':'fd',gap,more:Math.round(Math.abs(win(d)-win(f)))})};
-    const d=G?.draftkings,f=G?.fanduel,at=file.at?.[id]||file.oddsAt;
-    if(d&&f){for(const k of ['a','h']){if(d.sp[k][0]!=null&&d.sp[k][0]===f.sp[k][0])add(at,{t:'sp',k,n:d.sp[k][0]},d.sp[k][1],f.sp[k][1]);add(at,{t:'ml',k},d.ml[k],f.ml[k])}
+    const at=file.at?.[id]||file.oddsAt;for(const [d,f] of same2(G?.draftkings,G?.fanduel)){for(const k of ['a','h']){if(d.sp[k][0]!=null&&d.sp[k][0]===f.sp[k][0])add(at,{t:'sp',k,n:d.sp[k][0]},d.sp[k][1],f.sp[k][1]);add(at,{t:'ml',k},d.ml[k],f.ml[k])}
       for(const k of ['o','u'])if(d.tot[k][0]!=null&&d.tot[k][0]===f.tot[k][0])add(at,{t:'tot',k,n:d.tot[k][0]},d.tot[k][1],f.tot[k][1])}
     for(const x of pr?.list||[]){const o={t:'prop',p:x.p,m:x.m};if(!x.dk||!x.fd)continue;
       if(x.dk[0]==null&&x.fd[0]==null){add(pr.at,{...o,k:'yes'},x.dk[1],x.fd[1]);continue}
@@ -127,5 +129,5 @@ const positions=r=>Object.fromEntries((r?.athletes||[]).flatMap(a=>a.items||[a])
 const lum=h=>{const v=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]},contrast=(a,b)=>{const x=lum(a)+.05,y=lum(b)+.05;return x>y?x/y:y/x},hex=c=>/^[0-9a-f]{6}$/i.test(c||'')?c:null;
 function jersey(num,color,alt){let c=hex(color)||'3a4865',a=hex(alt)||'ffffff';if(contrast(c,a)<1.25)a=lum(c)>.4?'111111':'ffffff';const ink=contrast(c,a)>=3?a:lum(c)>.3?'111111':'ffffff',n=String(num??'').replace(/\D/g,'').slice(0,2);
   return `<svg class="jy" viewBox="0 0 48 46" aria-hidden="true"><path d="M15 2Q24 7 33 2L47 9L43 20L38 17.5V43Q24 46 10 43V17.5L5 20L1 9Z" fill="#${c}" stroke="#${lum(c)<.02&&lum(a)<.05?'8794a8':a}" stroke-width="1.6" stroke-linejoin="round"/>${n?`<text x="24" y="34" text-anchor="middle" font-size="${n.length>1?22:25}" font-weight="800" fill="#${ink}">${n}</text>`:''}</svg>`}
-return {positions,numbers,jersey,games,ladder,gaps,win,injury,injSort,nextWeek,archive,findGame,propList,teamProps,logLine,hoopLog,iceLog,person,initial,num,prob,fmt,pt,espnBook,better,outlook,record,rec,norm,apiGame};
+return {same2,positions,numbers,jersey,games,ladder,gaps,win,injury,injSort,nextWeek,archive,findGame,propList,teamProps,logLine,hoopLog,iceLog,person,initial,num,prob,fmt,pt,espnBook,better,outlook,record,rec,norm,apiGame};
 });

@@ -16,6 +16,10 @@ function lines(ev,ids,withIds){const flip=isTeam(ev,'home',ids.a,ids.an)||isTeam
     const x={sp:{a:pp(s('spreads',A)),h:pp(s('spreads',H))},ml:{a:s('h2h',A)?.price??null,h:s('h2h',H)?.price??null},tot:{o:pp(t('Over')),u:pp(t('Under'))},at:b.last_update};
     if(withIds){const q=o=>betId(SHORT[b.key],o);x.ids={'sp|a':q(s('spreads',A)),'sp|h':q(s('spreads',H)),'ml|a':q(s('h2h',A)),'ml|h':q(s('h2h',H)),'tot|o':q(t('Over')),'tot|u':q(t('Under'))}}
     if(x.sp.a[0]!=null||x.ml.a!=null||x.tot.o[0]!=null)out[b.key]=x}
+  /* when the books' main numbers differ, the other book's price at the same number, from its alternates: alt.sp / alt.tot sit at the OTHER book's main number */
+  const D=out.draftkings,F=out.fanduel;if(D&&F)for(const [me,ref] of [['fanduel',D],['draftkings',F]]){const x=out[me],b=ev.bookmakers.find(q=>q.key===me),all=k=>(b.markets||[]).filter(m=>m.key===k&&!m.period&&!m.suspended_at&&!m.team).flatMap(m=>m.outcomes||[]),q=o=>[o.point,o.price],id=o=>betId(SHORT[me],o);
+    if(ref.sp.h[0]!=null&&x.sp.h[0]!==ref.sp.h[0]){const S=all('spreads'),a=S.find(o=>o.side===A&&o.point===ref.sp.a[0]),h=S.find(o=>o.side===H&&o.point===ref.sp.h[0]);if(a&&h){(x.alt=x.alt||{}).sp={a:q(a),h:q(h)};if(withIds)x.alt.ids={...x.alt.ids,'sp|a':id(a),'sp|h':id(h)}}}
+    if(ref.tot.o[0]!=null&&x.tot.o[0]!==ref.tot.o[0]){const T=all('totals'),o=T.find(z=>z.name==='Over'&&z.point===ref.tot.o[0]),u=T.find(z=>z.name==='Under'&&z.point===ref.tot.o[0]);if(o&&u){(x.alt=x.alt||{}).tot={o:q(o),u:q(u)};if(withIds)x.alt.ids={...x.alt.ids,'tot|o':id(o),'tot|u':id(u)}}}}
   return out}
 /* player props -> [{p, m, dk:[line,over,under], fd:[..], dkn/fdn}]. DraftKings lists college props as milestones ("100+ yards", over only) instead of over/unders:
    the milestone nearest the other book's line is kept (else the one priced nearest even) and dkn/fdn holds its number. A "100+" is an over 99.5. */
