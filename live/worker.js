@@ -40,5 +40,5 @@ export default {async fetch(req,env,ctx){
     return out(o,200,o.at?30:0);
   }catch(e){return out({error:'prices unavailable'},502)}
 },
-// Cloudflare's timer, every 15 minutes (wrangler.toml)
-async scheduled(ev,env){if(env.GH_TOKEN)await fetch('https://api.github.com/repos/ztfalconer/nfl-gameday/actions/workflows/tests.yml/dispatches',{method:'POST',headers:{authorization:'Bearer '+env.GH_TOKEN,accept:'application/vnd.github+json','user-agent':'falcons-nest-live'},body:'{"ref":"main"}'});console.log((await tick(env)).join(' | '))}};
+// Cloudflare's timer, every 15 minutes (wrangler.toml). The Glance ticker's service also asks for /timer every 10 minutes or so, in case this one doesn't fire
+async scheduled(ev,env){console.log((await tick(env)).join(' | '))}};
