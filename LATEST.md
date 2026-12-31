@@ -1,6 +1,6 @@
-# V3 shadow report, 2026-12-30
+# V3 shadow report, 2026-12-31
 
-758 forecasts recorded before kickoff, 349 graded, 4 games.
+815 forecasts recorded before kickoff, 349 graded, 4 games.
 Lower Brier score is better. A difference counts only when its range excludes zero, and no promotion is considered before the sample in PROTOCOL.md.
 
 Median delay between the production forecast and its V3 copy: 20.4 hours.
