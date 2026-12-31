@@ -1,4 +1,4 @@
-/* The clock for the price and stats jobs. GitHub's own timers start late or not at all, so Cloudflare's free timer checks every 15 minutes and starts a job that is due.
+/* The clock for the price and stats jobs. GitHub's own timers start late or not at all, so this starts a job that is due whenever it is asked: by the Glance ticker's service about every 10 minutes, and by the app's own live-price checks.
    Needs the secret GH_TOKEN: a GitHub key limited to this repository with Actions read and write. Without it nothing happens and GitHub's timers carry on alone.
    Each job still decides which games need new prices and keeps its own daily limits, so starting it on time never spends past the free plans. */
 const REPO='https://api.github.com/repos/ztfalconer/nfl-gameday/actions/workflows/';

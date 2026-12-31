@@ -8,6 +8,8 @@ import SH from '../tools/lib/sharp.js';
 import {tick} from './timer.js';
 const S={nfl:['football_nfl','football/nfl',true],cfb:['football_ncaaf','football/college-football',true],cbb:['basketball_ncaab','basketball/mens-college-basketball',true],nba:['basketball_nba','basketball/nba',true],nhl:['hockey_nhl','hockey/nhl',true]}, FLOOR=25, BULK=150, HOLD=1800;
 const H={'access-control-allow-origin':'*','content-type':'application/json'}, out=(o,status=200,age=0)=>new Response(JSON.stringify(o),{status,headers:{...H,'cache-control':age?'public, max-age='+age:'no-store'}});
+// a live-price check from any screen also starts a job that is due, so the timer keeps going when the Glance ticker is off
+let ticked=0;const nudge=(env,ctx)=>{if(!env.GH_TOKEN||Date.now()-ticked<6e5)return;ticked=Date.now();ctx.waitUntil(tick(env).catch(()=>{}))};
 export default {async fetch(req,env,ctx){
   const u=new URL(req.url),sp=S[u.searchParams.get('sport')],id=u.searchParams.get('event')||'';
   if(u.pathname==='/')return out({ok:true,key:!!env.PROPLINE_KEY,backup:!!env.SHARPAPI_KEY,timer:!!env.GH_TOKEN});
@@ -15,6 +17,7 @@ export default {async fetch(req,env,ctx){
   if(u.pathname==='/timer'){const c=caches.default,k=new Request('https://cache.local/timer'),hit=await c.match(k);if(hit)return out(await hit.json());const said={at:new Date().toISOString(),jobs:await tick(env)};
     ctx.waitUntil(c.put(k,new Response(JSON.stringify(said),{headers:{'cache-control':'public, max-age=60'}})));return out(said)}
   if(req.method!=='GET'||u.pathname!=='/live'||!sp||!/^\d{6,12}$/.test(id))return out({error:'bad request'},400);
+  nudge(env,ctx);
   const C=caches.default,key=p=>new Request('https://cache.local/'+p),cached=async(p,age,f)=>{const hit=await C.match(key(p));if(hit)return hit.json();const v=await f();ctx.waitUntil(C.put(key(p),new Response(JSON.stringify(v),{headers:{'cache-control':'public, max-age='+age}})));return v};
   const want=Math.min(HOLD,Math.max(55,+u.searchParams.get('max')||55)),bulk=want>55,PX=`px/${sp[0]}/${id}`,SL=`sl/${sp[0]}/${id}`;let ids=null;
   try{
@@ -39,6 +42,4 @@ export default {async fetch(req,env,ctx){
     const {t,...o}=v;if(u.searchParams.get('slips')&&o.at){const h=ids?null:await C.match(key(SL));o.slips=ids||(h?await h.json():undefined)}   // ids: this very answer's, since the copy just stored can't be read back yet
     return out(o,200,o.at?30:0);
   }catch(e){return out({error:'prices unavailable'},502)}
-},
-// Cloudflare's timer, every 15 minutes (wrangler.toml). The Glance ticker's service also asks for /timer every 10 minutes or so, in case this one doesn't fire
-async scheduled(ev,env){console.log((await tick(env)).join(' | '))}};
+}};

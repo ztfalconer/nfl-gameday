@@ -3,9 +3,6 @@ main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
-# starts the price and stats jobs on time (live/timer.js)
-[triggers]
-crons = ["*/15 * * * *"]
-
+# no [triggers] here: the account's five free timers are all in use by other projects. The Glance ticker's service (bet-tracker) and the app's own price checks ask timer.js instead
 [observability]
 enabled = true
