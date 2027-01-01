@@ -109,7 +109,7 @@ footer{border-top:2px solid var(--line);padding:8px 0 10px;overflow:hidden}
   </main>
   <footer><div id="swrap"><div id="strip"></div></div></footer>
 </div>
-<script src="web.js"></script><script src="box.js"></script><script src="cfp-core.js"></script>
+<script src="web.js"></script><script src="box.js"></script><script src="scoring.js"></script><script src="cfp-core.js"></script>
 <script>
 const API='https://site.api.espn.com/apis/site/v2/sports/football/college-football';
 const FAVS=['127','9']; // Michigan State, Arizona State
@@ -170,7 +170,7 @@ function pickFeatured(){
 }
 async function loadSummary(){
   if(!featId){renderFeat();renderRight();return}
-  try{summary=await getJSON(API+'/summary?event='+featId)}catch(e){summary=null}
+  try{summary=Scoring.fixTDs(await getJSON(API+'/summary?event='+featId))}catch(e){summary=null}
   renderFeat();renderRight();
 }
 async function loadMine(){ // Spartans and Sun Devils: last result and next game, from their schedules
@@ -198,10 +198,10 @@ else setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString('en-U
 
 /* ---------- views for the featured game ---------- */
 function featEv(){return games.find(e=>e.id===featId)||all.find(e=>e.id===featId)}
-function viewList(){const ev=featEv();if(!ev)return ['games'];return state(ev)==='pre'?['games','boxA','boxH']:['boxF','boxO','games']}
+function viewList(){const ev=featEv();if(!ev)return ['games'];return state(ev)==='pre'?['games','boxA','boxH']:['boxF','boxO','score','games']}
 function favSide(ev){const {a,h}=sides(ev);return FAVS.includes(h.id)&&!FAVS.includes(a.id)?[h,a]:[a,h]}
 function vName(v){const ev=featEv();if(!ev)return '';const [f,o]=favSide(ev);const {a,h}=sides(ev);
-  return v==='games'?'my teams & Top 25':v==='boxF'?short(f)+' box score':v==='boxO'?short(o)+' box score':v==='boxA'?short(a)+' box score':short(h)+' box score'}
+  return v==='games'?'my teams & Top 25':v==='score'?'scoring plays':v==='boxF'?short(f)+' box score':v==='boxO'?short(o)+' box score':v==='boxA'?short(a)+' box score':short(h)+' box score'}
 function nextHint(){const L=viewList();return '▼ '+vName(L[(view+1)%L.length])}
 
 /* ---------- featured game ---------- */
@@ -257,7 +257,7 @@ function boxHTML(t){
   const cat=n=>p?.statistics?.find(x=>x.name===n);
   if(!p||!cat('passing')&&!cat('rushing')&&!cat('receiving'))return head+'<div class="none">Player stats appear at kickoff</div>';
   const sect=(n,title,want,max,sortBy)=>{const S=cat(n);if(!S||!S.athletes?.length)return '';const L=S.labels||[];const idx=want.map(k=>L.indexOf(k)).filter(i=>i>=0);const si=L.indexOf(sortBy);
-    const A=S.athletes.slice().sort((x,y)=>(parseFloat(y.stats[si])||0)-(parseFloat(x.stats[si])||0)).slice(0,max);
+    const A=Scoring.topRows(S.athletes,si,L.indexOf('TD'),max);
     return `<tr class="sec"><th>${title}</th>${idx.map(i=>`<th>${esc(L[i])}</th>`).join('')}${'<th></th>'.repeat(Math.max(0,5-idx.length))}</tr>`+A.map(x=>`<tr><td><span class="jn">${esc(x.athlete?.jersey||'')}</span>${nameHTML(x.athlete?.displayName,x.athlete?.shortName)}</td>${idx.map(i=>`<td class="${L[i]==='YDS'?'pts':''}">${esc(x.stats[i])}</td>`).join('')}${'<td></td>'.repeat(Math.max(0,5-idx.length))}</tr>`).join('')};
   return head+`<table class="bt cfb">${sect('passing','Passing',['C/ATT','YDS','TD','INT','QBR'],2,'YDS')}${sect('rushing','Rushing',['CAR','YDS','AVG','TD','LONG'],4,'YDS')}${sect('receiving','Receiving',['REC','YDS','AVG','TD','LONG'],5,'YDS')}</table>`;
 }
@@ -284,7 +284,7 @@ function renderRight(){
   const v=L[view], ev=featEv();
   let html;
   if(v==='games'||!ev)html=gridHTML();
-  else{const [f,o]=favSide(ev);const {a,h}=sides(ev);html=boxHTML(v==='boxF'?f:v==='boxO'?o:v==='boxA'?a:h)}
+  else{const [f,o]=favSide(ev);const {a,h}=sides(ev);html=v==='score'?`<div class="ph"><span>Scoring plays</span><span class="hint">${nextHint()}</span></div>`+Scoring.html(summary,a,h,logo,esc):boxHTML(v==='boxF'?f:v==='boxO'?o:v==='boxA'?a:h)}
   $('right').innerHTML=html;fitBox($('right'));fitNames($('right'));
   const vh=document.querySelector('#feat .vh');if(vh)vh.textContent=nextHint();
 }

@@ -58,6 +58,7 @@ function resetView(){
 /* names for the tabs of the chosen game */
 function tabName(v){
   if(v==='grid'||v==='games')return 'Game';
+  if(v==='score')return 'Scoring';
   if(nfl){
     const {a,h}=teams(featEv());
     if(v==='boxF'||v==='boxO'){const g=favGame();return (v==='boxF'?g.f:g.o).team.abbreviation+' box'}
