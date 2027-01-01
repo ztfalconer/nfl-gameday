@@ -19,3 +19,6 @@ t('never lowers, and skips returns and unclear names',()=>{const g=game();g.boxs
 t('a touchdown scorer is always listed',()=>{const g=S.fixTDs(game()),r=S.topRows(g.boxscore.players[0].statistics[2].athletes,1,3,3);A.deepEqual(r.map(x=>x.athlete.id),['4','5','6'])});
 t('rows',()=>{const r=S.rows(game());A.equal(r[0].text,'CJ Carr pass to Cooper Flanagan for 3 yds');A.equal(r[0].kick,'S. Porath kick');A.equal(r[0].drive,'11 plays, 75 yards, 5:38');A.equal(r[2].text,'C. Buhr 53 yd FG good');A.equal(r[2].tag,'FG')});
 module.exports={game};
+t('NFL wording, and the team total follows',()=>{const g=game(),p=g.boxscore.players[0],r=p.statistics[2];r.totals=['5','80','16.0','0','50'];
+  r.athletes.push(at('9','Amon-Ra St. Brown',undefined,'3','30','10','0','12'));g.scoringPlays[0].text='Amon-Ra St. Brown 12 Yd pass from CJ Carr (Jake Bates Kick)';S.fixTDs(g);
+  A.equal(td(g,'receiving','9'),'1');A.equal(td(g,'receiving','6'),'0');A.equal(r.totals[3],'1');A.equal(S.rows(g)[0].kick,'Jake Bates kick')});

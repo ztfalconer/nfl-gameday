@@ -4,7 +4,7 @@
 const nz=s=>String(s||'').toLowerCase().replace(/[’']/g,"'").replace(/\b(jr|sr|ii|iii|iv)\b\.?/g,'').replace(/[.\s]+/g,' ').trim();
 const main=t=>String(t||'').replace(/\s*\([^()]*\)\s*$/,'');            // without the trailing (kick)
 const has=(text,a)=>{const t=' '+nz(text).replace(/[,()#]/g,' ')+' ',f=nz(a.displayName),p=f.split(' '),last=nz(a.lastName)||p.slice(1).join(' ');
-  return t.includes(' '+f+' ')||!!last&&t.includes(' '+p[0][0]+' '+last+' ')};
+  return !!f&&t.includes(' '+f+' ')||!!last&&t.includes(' '+p[0][0]+' '+last+' ')};
 const kind=p=>{const t=p.type?.text||'';return p.scoringType?.name&&p.scoringType.name!=='touchdown'?'':/return|interception|fumble|block|defensive/i.test(t)?'':/pass/i.test(t)?'pass':/rush/i.test(t)?'rush':''};
 function fixTDs(sum){
   const plays=sum?.scoringPlays||[];
@@ -15,7 +15,8 @@ function fixTDs(sum){
     for(const p of plays){if(p.team?.id!==P.team?.id)continue;const k=kind(p),t=main(p.text);
       if(k==='rush')add('rushing',t);else if(k==='pass')add('receiving',t,add('passing',t))}
     for(const c of ['passing','rushing','receiving']){const S=cat(c),i=S?.labels?S.labels.indexOf('TD'):-1;if(i<0)continue;
-      for(const x of S.athletes||[])if(n.has(x)&&n.get(x)>(+x.stats[i]||0))x.stats[i]=String(n.get(x))}
+      for(const x of S.athletes||[])if(n.has(x)&&n.get(x)>(+x.stats[i]||0))x.stats[i]=String(n.get(x));
+      const sum=(S.athletes||[]).reduce((t,x)=>t+(+x.stats[i]||0),0);if(S.totals&&sum>(+S.totals[i]||0))S.totals[i]=String(sum)}
   }
   return sum;
 }
@@ -32,7 +33,7 @@ function rows(sum){
     const d=drives.find(d=>(d.plays||[]).some(x=>x.id===p.id)),kick=(/\(([^()]*)\)\s*$/.exec(p.text||'')||[])[1]||'',q=p.period?.number||1;
     const ab=p.scoringType?.abbreviation||p.type?.abbreviation||'';
     return {team:p.team?.id,tag:TAG[ab]||(/safety/i.test(p.scoringType?.name||p.type?.text||'')?'SAF':ab),q:q<=4?'Q'+q:q===5?'OT':(q-4)+'OT',clock:q<=4?p.clock?.displayValue||'':'',
-      text:main(p.text).replace(/\bpass complete to\b/i,'pass to').replace(/,?\s*for a TD\b\.?/i,'').replace(/\bGOOD$/,'good'),kick:kick.replace(/\bKICK\b/,'kick'),drive:d&&d.team?.id===p.team?.id&&d.description||'',a:p.awayScore,h:p.homeScore}});
+      text:main(p.text).replace(/\bpass complete to\b/i,'pass to').replace(/,?\s*for a TD\b\.?/i,'').replace(/\bGOOD$/,'good'),kick:kick.replace(/\bkick\b/i,'kick'),drive:d&&d.team?.id===p.team?.id&&d.description||'',a:p.awayScore,h:p.homeScore}});
 }
 function html(sum,a,h,logo,esc){
   const R=rows(sum);if(!R.length)return '<div class="none">No scoring yet</div>';
@@ -41,7 +42,7 @@ function html(sum,a,h,logo,esc){
     return `<div class="sr2"><div class="w"><b>${r.q}</b>${esc(r.clock)}</div><img src="${logo(t)}" alt="${esc(t.team.abbreviation)}"><i class="tg ${r.tag==='TD'?'td':''}">${esc(r.tag)}</i><div class="x"><div>${esc(r.text)}</div><small>${esc([r.kick,r.drive].filter(Boolean).join(' · '))}</small></div><div class="s num"><small>${esc(a.team.abbreviation)}</small><b class="${t===a?'on':''}">${esc(r.a)}</b><b class="${t===h?'on':''}">${esc(r.h)}</b><small>${esc(h.team.abbreviation)}</small></div></div>`}).join('')}</div>`;
 }
 if(typeof document!=='undefined'){const s=document.createElement('style');s.textContent=`
-.sp{flex:1;min-height:0;display:grid;grid-template-rows:repeat(var(--n),minmax(0,1fr));padding:4px 18px 8px}
+.bxcols>.sp,.bxcols>.none{grid-column:1/-1}.bxcols>.sp{height:100%}.sp{flex:1;min-height:0;display:grid;grid-template-rows:repeat(var(--n),minmax(0,1fr));padding:4px 18px 8px}
 .sr2{display:grid;grid-template-columns:84px 46px 58px minmax(0,1fr) auto;gap:14px;align-items:center;border-bottom:1px solid #151d2b;min-height:0;overflow:hidden}
 .sr2 .w{font-size:22px;color:var(--dim);line-height:1.2}.sr2 .w b{display:block;color:var(--gold)}.sr2 img{width:46px;height:46px;object-fit:contain}
 .sr2 .tg{font-style:normal;font-weight:800;font-size:20px;text-align:center;border:1px solid #3a4865;border-radius:7px;padding:3px 0;color:#c9d2e0}.sr2 .tg.td{background:var(--gold);border-color:var(--gold);color:#16110a}

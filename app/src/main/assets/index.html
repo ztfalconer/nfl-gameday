@@ -366,7 +366,7 @@ body[data-screen=tracker] #season{grid-template-columns:900px 1fr}
   <footer><div class="wrap" id="swrap"><div id="strip"></div></div></footer>
   <div id="err">Data feed not updating</div>
 </div>
-<script src="box.js"></script><script src="odds.js"></script>
+<script src="box.js"></script><script src="scoring.js"></script><script src="odds.js"></script>
 <script src="core.js"></script>
 <script>
 const API = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl';
@@ -434,7 +434,7 @@ function pickFeatured(){
 let lastSummaryAt=0;
 async function loadSummary(){
   if(!featId){renderFeat();return}
-  try{summary=await getJSON(API+'/summary?event='+featId);lastSummaryAt=Date.now()}catch(e){summary=null}
+  try{summary=Scoring.fixTDs(await getJSON(API+'/summary?event='+featId));lastSummaryAt=Date.now()}catch(e){summary=null}
   renderFeat();applyView();
 }
 function rotate(){
@@ -468,12 +468,12 @@ function featEv(){return events.find(e=>e.id===featId)}
 function viewList(){ // what ▼ steps through for the featured game
   const ev=featEv(); if(!ev)return ['grid'];
   const {a,h}=teams(ev);
-  const base=state(ev)==='pre'?['grid']:['boxF','boxO','grid'];
+  const base=state(ev)==='pre'?['grid']:['boxF','boxO','score','grid'];
   const lv=state(ev)==='in'&&Screens.data()?.pregame?.[ev.id]?.length?['live']:[];
   return [...base,...lv,'match','team:'+a.team.abbreviation,'team:'+h.team.abbreviation,...(state(ev)==='pre'&&!PO?['props']:[])];
 }
 const VNAME=v=>{if(v==='boxF'||v==='boxO'){const g=favGame();return g?(v==='boxF'?g.f:g.o).team.abbreviation+' box score':'box score'}
-  if(v==='grid')return 'all games';if(v==='props')return 'odds & player props';if(v==='live')return 'live tracker';if(v==='match')return 'matchup & bets';if(v.startsWith('team:'))return Screens.teamName(v.slice(5))+' season';return v};
+  if(v==='score')return 'scoring plays';if(v==='grid')return 'all games';if(v==='props')return 'odds & player props';if(v==='live')return 'live tracker';if(v==='match')return 'matchup & bets';if(v.startsWith('team:'))return Screens.teamName(v.slice(5))+' season';return v};
 function nextHint(){const L=viewList();return '▼ '+VNAME(L[(view+1)%L.length])}
 function applyView(){
   const L=viewList(); if(view>=L.length)view=0;
@@ -489,9 +489,9 @@ function applyView(){
     renderStrip();return;
   }
   if(Screens.isOpen())Screens.close();
-  const on=!!g&&(v==='boxF'||v==='boxO');
+  const on=!!g&&(v==='boxF'||v==='boxO'||v==='score');
   document.body.classList.toggle('bx',on);
-  if(on){renderBox(v==='boxF'?g.f:g.o);$('lbhint').textContent=nextHint()}
+  if(on){v==='score'?renderScoring():renderBox(v==='boxF'?g.f:g.o);$('lbhint').textContent=nextHint()}
   const vh=$('vhint');if(vh)vh.textContent=nextHint();
 }
 const PICK={ // columns to show per category, by ESPN label, in this order
@@ -508,9 +508,14 @@ function boxTable(cat){
   if(!cat||!cat.athletes?.length)return '';
   const want=PICK[cat.name]||cat.labels; const idx=want.map(l=>cat.labels.indexOf(l)).filter(i=>i>=0);
   const tdCol=cat.labels.indexOf('TD');
-  const rows=cat.athletes.slice(0,MAXR[cat.name]||8).map(x=>`<tr><td>${x.athlete?.jersey?`<span class="jn">${esc(x.athlete.jersey)}</span>`:''}${nameHTML(x.athlete?.displayName,x.athlete?.shortName)}</td>${idx.map(i=>`<td class="${i===tdCol&&+x.stats[i]>0?'td':''}">${esc(x.stats[i])}</td>`).join('')}</tr>`).join('');
+  const top=['passing','rushing','receiving'].includes(cat.name)?Scoring.topRows(cat.athletes,cat.labels.indexOf('YDS'),tdCol,MAXR[cat.name]):cat.athletes.slice(0,MAXR[cat.name]||8);
+  const rows=top.map(x=>`<tr><td>${x.athlete?.jersey?`<span class="jn">${esc(x.athlete.jersey)}</span>`:''}${nameHTML(x.athlete?.displayName,x.athlete?.shortName)}</td>${idx.map(i=>`<td class="${i===tdCol&&+x.stats[i]>0?'td':''}">${esc(x.stats[i])}</td>`).join('')}</tr>`).join('');
   const tot=cat.totals&&cat.athletes.length>1&&['passing','rushing','receiving'].includes(cat.name)?`<tr class="tot"><td>Team</td>${idx.map(i=>`<td>${esc(cat.totals[i]??'')}</td>`).join('')}</tr>`:'';
   return `<table class="bt"><caption>${TITLE[cat.name]||cat.name}</caption><tr><th></th>${idx.map(i=>`<th>${esc(cat.labels[i]).replace('QB HTS','QBH')}</th>`).join('')}</tr>${rows}${tot}</table>`;
+}
+function renderScoring(){
+  const {a,h}=teams(featEv());$('lbh').textContent='Scoring plays';$('lbc').classList.remove('fit','two');
+  $('lbc').innerHTML=Scoring.html(summary,a,h,logo,esc);
 }
 function renderBox(t){
   const p=summary?.boxscore?.players?.find(x=>x.team?.id===t.id);
