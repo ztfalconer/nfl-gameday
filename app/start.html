@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
+<title>The Falcons Nest Sportsbook</title>
+<style>
+:root{--bg:#05070c;--panel:#0c1119;--panel2:#111826;--line:#1d2636;--txt:#e9eef6;--dim:#8794a8;--mute:#56627a;--gold:#ffc93c;--live:#ff3b3b}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;cursor:none}
+body{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color:var(--txt)}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:radial-gradient(1200px 600px at 50% -10%,#1b1440 0%,var(--bg) 60%);display:flex;flex-direction:column;align-items:center}
+.logo{width:960px;height:160px;image-rendering:pixelated;margin-top:90px}
+.q{font-size:30px;color:var(--dim);letter-spacing:4px;text-transform:uppercase;margin:46px 0 30px}
+.tiles{display:flex;gap:48px}
+.t{width:560px;height:430px;background:var(--panel);border:3px solid var(--line);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:transform .15s}
+.t.foc{border-color:var(--gold);background:#1a2438;transform:scale(1.05);box-shadow:0 14px 50px rgba(0,0,0,.6)}
+.t .ic{display:flex;gap:26px;height:200px;align-items:center}.t .ic img{height:200px;max-width:340px;object-fit:contain}.t .ic.two img{height:auto;max-height:180px;max-width:270px}
+.t b{font-size:50px;font-weight:800}
+.t small{font-size:24px;color:var(--dim)}
+.tiles.six{flex-wrap:wrap;gap:24px 34px;justify-content:center;width:1700px}.six .t{width:520px;height:304px;gap:8px}.six .t b{font-size:42px;white-space:nowrap}.six .t .ic{height:130px}.six .t .ic img{max-height:130px}.six .t small{font-size:22px}
+.tiles.seven{width:1800px}.seven .t{width:420px}.seven .t b{font-size:36px}.seven .t .ic{gap:14px}.seven .t .ic img{max-width:170px}
+.tiles.four{gap:34px}.four .t{width:430px}.four .t b{font-size:44px;white-space:nowrap}
+.foot{margin-top:auto;margin-bottom:40px;font-size:21px;color:var(--mute);letter-spacing:1px;text-align:center;line-height:1.7}
+.foot .exit{display:inline-block;background:var(--gold);color:#000;font-weight:800;padding:4px 16px;border-radius:6px;margin-left:20px}
+.foot .upd{color:var(--gold);font-weight:700}
+</style></head><body>
+<div id="stage">
+  <img class="logo" src="falcons-nest.png" alt="The Falcons Nest Sportsbook">
+  <div class="q" id="q"></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="foot" id="foot"></div>
+</div>
+<script src="web.js?v=a323155"></script><script src="mm-core.js?v=a323155"></script><script src="cfp-core.js?v=a323155"></script><script src="nfl-po-core.js?v=a323155"></script>
+<script>
+const BUILD=+(navigator.userAgent.match(/FalconsNestTV\/(\d+)/)||[])[1]||parseInt('83')||0;   // the installed app's own number, whichever screens it is showing
+function fit(){const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,s=Math.min(W/1920,H/1080),st=document.getElementById('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
+addEventListener('resize',fit);fit();setTimeout(fit,500);
+const TOUR=/[?&]tournaments=1/.test(location.search), today=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}), YR=+today.slice(0,4), MD=today.slice(5);
+const L=n=>`<img src="logos/${n}.png" alt="">`;
+const TICKET='<svg viewBox="0 0 24 24" style="width:110px;height:110px"><path fill="#ffc93c" d="M2 6h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4z"/><path d="M8.5 7v10" stroke="#0c1119" stroke-width="1.1" stroke-dasharray="1.6 1.4"/><path d="M12 10h6M12 13.5h4" stroke="#0c1119" stroke-width="1.3" stroke-linecap="round"/></svg>';
+const T={
+  nfl:['index.html',L('nfl'),'NFL','Scores, stats, bets'],
+  nba:['pro.html?lg=nba',L('nba'),'NBA','Pistons &amp; every game'],
+  nhl:['pro.html?lg=nhl',L('nhl'),'NHL','Red Wings &amp; every game'],
+  cbb:['cbb.html',L('cbb'),'College Basketball','Spartans, Sun Devils &amp; the Top 25'],
+  cfb:['cfb.html','<img src="https://a.espncdn.com/redesign/assets/img/icons/NCAASports_Football.png" alt="">',TOUR?'Bowl Games':'College Football','Spartans, Sun Devils &amp; the Top 25'],
+  best:['best.html','<img src="logos/dk.png" alt="" style="border-radius:16px"><img src="logos/fd.png" alt="" style="border-radius:16px">','Best Bets','Best prices, picks and parlays'],
+  bets:['mybets.html','<svg viewBox="0 0 24 24" style="width:130px;height:130px"><path fill="#ffc93c" d="M2 6h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4z"/><path d="M8.5 7v10" stroke="#0c1119" stroke-width="1.1" stroke-dasharray="1.6 1.4"/><path d="M12 10h6M12 13.5h4" stroke="#0c1119" stroke-width="1.3" stroke-linecap="round"/></svg>','Live Bets','Your open bets, live'],
+  tour:['start.html?tournaments=1',L('cfp')+L('mm'),'Tournaments','CFP, March Madness, NFL Playoffs'],
+  cfp:['cfp.html',L('cfp'),'College Playoff','The full bracket, live'],
+  mm:['mm.html',L('mm'),'March Madness','Selection Sunday is Mar 14'],
+  cfpb:['tour.html?t=cfp&from=tour',L('cfp')+TICKET,'CFP Bets','Best bets and parlays'],
+  mmb:['tour.html?t=mm&from=tour',L('mm')+TICKET,'March Madness Bets','Best bets and parlays'],
+  pob:['tour.html?t=po&from=tour',L('events/nfl-playoffs')+TICKET,'NFL Playoff Bets','Best bets and parlays'],
+  po:['playoffs.html',L('events/nfl-playoffs'),'NFL Playoffs','Wild Card weekend starts Jan 16'],
+};
+// college football has its own tile during the season (late August to early December); bowl games sit under Tournaments after that
+const cfbSeason=MD>='08-20'&&MD<'12-07', bowls=MD>='12-07'||MD<'01-28';
+// the bets page for a tournament sits right after its bracket, from the week its games get lines
+const BETS={cfp:MD>='12-08'||MD<'01-28'?'cfpb':0,mm:MD>='03-14'&&MD<'04-10'?'mmb':0,po:MD>='01-10'&&MD<'02-20'?'pob':0};
+const show0=TOUR?(MM.season(new Date())?['mm','cfp','po']:MD>='01-28'&&MD<'02-20'?['po','mm','cfp']:['cfp',...(bowls?['cfb']:[]),'po','mm']):['nfl','cbb',...(cfbSeason?['cfb']:[]),...(MD>='10-01'||MD<'06-30'?['nba','nhl']:[]),'tour','best','bets'];
+const show=TOUR?show0.flatMap(k=>BETS[k]?[k,BETS[k]]:[k]):show0;
+document.getElementById('q').textContent=TOUR?'Tournaments':'Choose a sport';
+const box=document.getElementById('tiles');box.classList.toggle('four',show.length===4);box.classList.toggle('six',show.length>4);box.classList.toggle('seven',show.length>6);const COLS=show.length>6?4:3;
+box.innerHTML=show.map(k=>`<div class="t" data-k="${k}" data-go="${T[k][0]}"><div class="ic${k==='tour'?' two':''}">${T[k][1]}</div><b>${T[k][2]}</b><small id="${k}">${T[k][3]}</small></div>`).join('');
+const tiles=[...document.querySelectorAll('.t')], KEY=TOUR?'fn-tour':'fn-home';
+let foc=0;try{foc=Math.max(0,show.indexOf(localStorage.getItem(KEY)))}catch(e){}
+let exitAt=0, upd='';
+function draw(){
+  tiles.forEach((t,i)=>t.classList.toggle('foc',i===foc));
+  document.getElementById('foot').innerHTML='◀ ▶ choose · OK open · '+(TOUR?'Back to sports':'Back twice to exit')+(exitAt>Date.now()?'<span class="exit">Press Back again to exit</span>':'')+(upd?'<br>'+upd:'')+(TOUR?'<br><span style="font-size:14px">NFL Playoffs logo courtesy of <a href="https://www.sportslogos.net/" style="color:inherit">SportsLogos.Net</a></span>':'');
+}
+function go(){try{localStorage.setItem(KEY,show[foc])}catch(e){}location.href=tiles[foc].dataset.go}
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'){foc=Math.max(0,foc-1);draw()}else if(e.key==='ArrowRight'){foc=Math.min(tiles.length-1,foc+1);draw()}
+  else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&show.length>4){foc=Math.max(0,Math.min(tiles.length-1,foc+(e.key==='ArrowDown'?COLS:-COLS)));draw()}
+  else if(e.key==='Enter'||e.key===' '){go()}
+  else if(e.key==='Escape'||e.key==='Backspace'){handleBack()}
+  e.preventDefault();
+});
+// called by the app for the remote's Back button; false lets the app close
+window.handleBack=()=>{if(TOUR){location.href='start.html';return true}if(exitAt>Date.now())return false;exitAt=Date.now()+2500;draw();setTimeout(draw,2600);return true};
+window.toggleSeason=()=>{};
+// small status lines, only for the tiles on screen
+const E='https://site.api.espn.com/apis/site/v2/sports/', set=(k,t)=>{const el=document.getElementById(k);if(el&&t)el.textContent=t};
+const line=(k,u,f)=>{if(show.includes(k))fetch(u).then(r=>r.json()).then(d=>set(k,f(d.events||[],d))).catch(()=>{})};
+const st=x=>x.status.type.state, liveN=ev=>ev.filter(x=>st(x)==='in').length, top25=ev=>ev.filter(x=>x.competitions[0].competitors.some(c=>(c.curatedRank?.current||99)<=25||c.id==='127'||c.id==='9'));
+line('nfl',E+'football/nfl/scoreboard',(ev,d)=>`Week ${d.week?.number||''} · ${liveN(ev)?liveN(ev)+' live':ev.filter(x=>st(x)==='pre').length+' upcoming'}`);
+line('cbb',E+'basketball/mens-college-basketball/scoreboard?groups=50&limit=400',ev=>{const g=top25(ev),n=liveN(g);return g.length?`${g.length} Top 25 game${g.length===1?'':'s'} today${n?' · '+n+' live':''}`:''});
+for(const [k,u,id] of [['nba','basketball/nba','8'],['nhl','hockey/nhl','5']])line(k,E+u+'/scoreboard',ev=>{const n=liveN(ev),d=ev.find(x=>x.competitions[0].competitors.some(c=>c.id===id)),nm=k==='nba'?'Pistons':'Red Wings';
+  if(d){const o=d.competitions[0].competitors.find(c=>c.id!==id),us=d.competitions[0].competitors.find(c=>c.id===id);return st(d)==='pre'?`${nm} ${us.homeAway==='home'?'vs':'at'} ${o.team.abbreviation} · ${new Date(d.date).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'})}`:`${nm} ${us.score}, ${o.team.abbreviation} ${o.score} · ${d.status.type.shortDetail}`}
+  return ev.length?`${ev.length} games today${n?' · '+n+' live':''}`:'No games today'});
+line('cfb',E+'football/college-football/scoreboard?groups=80&limit=400',ev=>{const n=liveN(ev),p=ev.filter(x=>st(x)==='pre').length;if(TOUR)return n?n+' live':p?p+' still to play':'';const g=top25(ev);return g.length?`${g.length} Top 25 games this week${n?' · '+n+' live':''}`:''});
+const cy=CFP.season(new Date());
+if(cy)for(const k of ['cfp','tour'])line(k,CFP.feed(cy),ev=>{const m=CFP.build(ev,cy),x=m.live[0]||m.next[0];
+  if(m.champion)return k==='cfp'?m.champion.name+' won the title':'';if(!x)return '';
+  const g=(k==='tour'?'CFP: ':'')+x.teams.map(t=>t.abbr).join(' vs ');return x.state==='in'?g+' · live now':g+' · '+new Date(x.date).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'2-digit'}).replace(',','')});
+if(show.includes('po')&&(MD>='11-15'||MD<'02-20')){const y=PO.season(new Date());
+  Promise.all([fetch(PO.standings(y)).then(r=>r.json()),...PO.feeds(y).map(u=>fetch(u).then(r=>r.ok?r.json():{}).catch(()=>({})))]).then(([s,...w])=>{const m=PO.build(w.flatMap(x=>x.events||[]),s),x=m.live[0]||m.next[0],l=Object.values(m.teams).find(t=>t.abbr==='DET');
+    set('po',m.champion?m.champion.name+' won the Super Bowl':x?x.teams.map(t=>t.abbr).join(' vs ')+(x.state==='in'?' · live now':' · '+new Date(x.date).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'2-digit'}).replace(',','')):m.projected&&l&&l.clinch!=='e'?`Lions: ${l.seed<=7?l.seed+' seed':'in the hunt'}, ${l.rec}`:'')}).catch(()=>{})}
+const my=MM.season(new Date());if(my)line('mm',E+'basketball/mens-college-basketball/scoreboard?groups=100&limit=200&dates='+my,ev=>liveN(ev)?liveN(ev)+' live now':'The full bracket, live');
+fetch('https://api.github.com/repos/ztfalconer/nfl-gameday/releases/latest').then(r=>r.json()).then(r=>{const m=/build\s+(\d+)/i.exec(r.name||'');
+  if(BUILD&&m&&+m[1]>BUILD){upd=`<span class="upd">Update ready · build ${m[1]}</span> · github.com/ztfalconer/nfl-gameday/releases/download/b${m[1]}/nfl-gameday.apk`;draw()}}).catch(()=>{});
+draw();
+</script></body></html>

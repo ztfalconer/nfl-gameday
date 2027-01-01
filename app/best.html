@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
+<title>The Falcons Nest Sportsbook · Best Bets</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+body{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color:#e9eef6}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:radial-gradient(1200px 600px at 20% -10%,#2a1630 0%,#05070c 60%);padding:18px 28px 0}
+header{display:flex;align-items:center;gap:26px;height:64px}header .logo{width:384px;height:64px;image-rendering:pixelated}#title{font-size:36px;font-weight:800}
+.p{border:1px solid #26324a;border-radius:14px;background:#0c1119;padding:8px 24px;height:926px;margin-top:20px;overflow:hidden}
+table{width:100%;border-collapse:collapse}th{height:56px;font-size:21px;font-weight:600;color:#a5b0c2;text-align:center;white-space:nowrap}th:first-child,th:nth-child(2),td:first-child,td:nth-child(2){text-align:left}th img{height:42px;border-radius:8px;vertical-align:middle}
+td .who{white-space:nowrap}td{height:65px;font-size:27px;font-weight:700;text-align:center;border-top:1px solid #1d2636;white-space:nowrap}td small{display:block;font-size:19px;font-weight:500;color:#8794a8;line-height:1.15}td.best{color:#3fe08a}td .lg{height:46px;width:52px;object-fit:contain;vertical-align:middle}td:first-child{width:82px}td .who{color:#c9d2e0;font-weight:600;font-size:22px;margin-left:10px}td .b,.slip{display:none}td.bt{color:#ffc93c}td .ns{font-size:24px}
+td{border-top:0}tr>:nth-child(n+3){border-left:2px solid #3a4865}tr[data-i]{cursor:pointer}tr.foc td{background:#1f2b42}tr.foc td:first-child{box-shadow:inset 5px 0 0 #ffc93c}td.more{color:#ffc93c}
+.foot{position:absolute;left:28px;right:28px;bottom:10px;font-size:19px;color:#8794a8;text-align:center}.none{padding:300px 0;text-align:center;font-size:32px;color:#a5b0c2}
+html.ph,html.ph body{overflow:auto;height:auto}html.ph #stage{position:static;width:auto;height:auto;min-height:100vh;transform:none!important;padding:calc(12px + env(safe-area-inset-top)) 12px 24px;display:flex;flex-direction:column}
+.ph header{order:1;display:block;height:auto}.ph header .logo{width:200px;height:auto;display:block}.ph #title{font-size:20px;margin-top:12px}.ph #webrot{display:none!important}.ph #webbar{order:0;position:static!important;margin-bottom:12px}.ph #webbar button{font-size:15px;min-height:44px;padding:0 14px}
+.ph .p{order:3;height:auto;margin-top:0;padding:4px 10px}.ph td{font-size:15px;height:58px}.ph td:nth-child(2){white-space:normal}.ph td small{font-size:12px}.ph th{font-size:12px;height:40px}.ph th img{height:26px}.ph td .lg{height:26px;width:28px;display:block;margin:auto}.ph td:first-child{width:36px}.ph td .who{font-size:12px;margin-left:5px}.ph td .b{display:block;font-size:14px;color:#ffc93c}.ph tr[data-i] td{padding-top:9px;padding-bottom:9px}.ph tr>:nth-child(n+3){padding-left:4px;padding-right:4px}.ph .p{padding-left:8px;padding-right:4px}.ph tr>:first-child{width:34px;padding-right:6px!important}.ph td:nth-child(2) small{white-space:nowrap}.ph th:nth-child(6){max-width:64px;white-space:normal}.ph .slip{display:inline-block;position:relative;margin:5px 0 3px;padding:0 9px;line-height:22px;border:1px solid #ffc93c;border-radius:12px;color:#ffc93c;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}.ph .slip::after{content:'';position:absolute;inset:-9px -14px}.ph .bt{display:none}.ph td .ns{font-size:13px}.ph td{height:74px;white-space:normal}.ph .ck{display:none}.ph td,.ph th{padding-right:6px}.ph .foot{order:4;position:static;font-size:13px;margin-top:12px}
+/* the first page: a tile for each sport and tournament */
+#hub{display:none}.hub #hub{display:block}.hub .p,.hub .sorts,.hub #vlogo,.hub .tabs{display:none!important}#vlogo{position:absolute;right:48px;top:14px;height:78px;max-width:170px;object-fit:contain}
+.tabs{position:absolute;left:424px;width:1010px;top:28px;display:flex;gap:8px;justify-content:center;height:44px}.tabs b{cursor:pointer;font-size:22px;font-weight:700;line-height:42px;padding:0 18px;border:1px solid #2a3550;border-radius:10px;color:#c9d2e0;white-space:nowrap}.tabs.lots{gap:6px}.tabs.lots b{font-size:20px;padding:0 11px}.tabs .on{background:#ffc93c;border-color:#ffc93c;color:#14100a}.tabs .hf{outline:4px solid #fff;outline-offset:2px}
+#hub h2{font-size:26px;font-weight:700;color:#a5b0c2;margin:26px 0 14px}#hub .hs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.ht{cursor:pointer;display:flex;align-items:center;gap:30px;height:214px;padding:0 36px;border:3px solid #1d2636;border-radius:22px;background:#0c1119}.ht.foc{border-color:#ffc93c;background:#1a2438}.ht .hi{width:170px;height:140px;flex:none;display:flex;align-items:center;justify-content:center;gap:10px}.ht .hi img{max-width:100%;max-height:100%;object-fit:contain}
+.ht b{display:block;font-size:40px;line-height:1.1;font-weight:800}.ht small{display:block;font-size:25px;color:#a5b0c2;margin-top:10px}.ht small i{font-style:normal;color:#ffc93c;font-weight:700}
+.ph #hub{order:2}.ph #hub h2{font-size:16px;margin:20px 0 10px}.ph #hub .hs{grid-template-columns:1fr;gap:10px}.ph .ht{height:86px;padding:0 16px;gap:16px;border-width:1px;border-radius:14px}.ph .ht .hi{width:64px;height:54px;gap:5px}.ph .ht b{font-size:20px}.ph .ht small{font-size:14px;margin-top:4px}.ph .ht.foc{border-color:#1d2636;background:#0c1119}.ph #vlogo{height:44px;top:calc(10px + env(safe-area-inset-top));right:14px}.ph .tabs{position:static;width:auto;order:2;height:auto;justify-content:flex-start;overflow-x:auto;margin:14px 0 0}.ph .tabs b{flex:none;font-size:15px!important;line-height:40px;padding:0 14px!important}
+.sorts{display:none}th[data-s]{cursor:pointer}th.on,th .on{color:#ffc93c}th.hf{background:#1f2b42;box-shadow:inset 0 -4px 0 #ffc93c;color:#fff}th:first-child{font-size:18px;white-space:normal;line-height:1.1;text-align:center!important;padding-right:26px}
+.ph .sorts{order:2;display:flex;gap:8px;overflow-x:auto;margin:14px 0 12px}.sorts b{cursor:pointer;flex:none;font-size:14px;line-height:34px;padding:0 12px;border:1px solid #2a3550;border-radius:17px;color:#a5b0c2;white-space:nowrap}.sorts .on{border-color:#ffc93c;color:#ffc93c}.ph th:first-child,.ph th:nth-child(2){font-size:0}
+</style></head><body>
+<div id="stage"><header><img class="logo" src="falcons-nest.png" alt="The Falcons Nest Sportsbook"><div id="title">Best Bets</div></header><img id="vlogo" alt=""><nav class="tabs" id="tabs"></nav>
+<div id="hub"><div class="none">Loading prices…</div></div><nav class="sorts" id="sorts"></nav><section class="p" id="list"><div class="none">Comparing prices…</div></section><div class="foot" id="foot"></div></div>
+<script src="web.js?v=a323155"></script><script src="cfp-core.js?v=a323155"></script><script src="odds.js?v=a323155"></script><script src="core.js?v=a323155"></script><script src="preview-core.js?v=a323155"></script><script src="live.js?v=a323155"></script><script src="fresh.js?v=a323155"></script><script src="nav.js?v=a323155"></script>
+<script>
+/* The same bet, priced differently at the two books, across every sport. Opens with the saved price files, then checks each listed game with the live service, the ones on screen first. */
+const P=Preview,$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ET={timeZone:'America/New_York'},dt=(d,o)=>new Date(d).toLocaleString('en-US',{...ET,...o}),ROWS=13;
+const PHONE=/^https?:/.test(location.protocol)&&Math.min(screen.width,screen.height)<=600;
+function fit(){
+  if(PHONE){const up=matchMedia('(orientation: portrait)').matches,m=document.querySelector('meta[name=viewport]'),v=up?'width=device-width, initial-scale=1, viewport-fit=cover':'width=1920';document.documentElement.classList.toggle('ph',up);if(m.content!==v)m.content=v;if(up){$('stage').removeAttribute('style');return}}
+  const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,s=Math.min(W/1920,H/1080),st=$('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
+addEventListener('resize',fit);fit();setTimeout(fit,500);
+const SP={nfl:['NFL','nfl'],cfb:['College Football','cfb'],cbb:['College Basketball','cbb'],nba:['NBA','nba'],nhl:['NHL','nhl']};
+const WORD={pass:'passing yards',ptd:'passing TDs',cmp:'completions',att:'pass attempts',int:'interceptions',pr:'pass + rush yards',rush:'rushing yards',car:'carries',recy:'receiving yards',rr:'rush + rec yards',rec:'receptions',pts:'points',reb:'rebounds',ast:'assists',thr:'threes',pra:'pts + reb + ast',ptr:'pts + reb',pta:'pts + ast',rta:'reb + ast',sog:'shots on goal',blk:'blocked shots',sav:'saves',td:'to score a TD',td1:'to score the first TD',td2:'2+ TDs',gl:'to score',gl1:'to score first',gl2:'2+ goals'};
+/* best.html = the tiles; best.html?s=nfl (or all, or a tournament) = that one's prices. A tournament is a slice of its sport, shown while it has games with prices */
+const VS={cfp:['CFP Playoffs','cfp','cfb',(r,e)=>e.big],mm:['March Madness','mm','cbb',(r,e)=>e.big],po:['NFL Playoffs','events/nfl-playoffs','nfl',(r,e)=>{const d=new Date(e.d).toLocaleDateString('en-CA',{timeZone:'America/New_York'}).slice(5);return d>='01-13'&&d<'02-20'}]};
+const VIEW=new URLSearchParams(location.search).get('s'),HUB=!(VIEW==='all'||SP[VIEW]||VS[VIEW]);document.documentElement.classList.toggle('hub',HUB);
+const has=(v,sp,id)=>v==='all'||sp===v||!!VS[v]&&VS[v][2]===sp&&!!F[sp]?.ev?.[id]&&VS[v][3](0,F[sp].ev[id]),inView=(v,r)=>has(v,r.sp,r.id);
+let F={},all=[],tab=HUB?'all':VIEW,foc=0,top0=0,hf=0;
+try{const s=JSON.parse(sessionStorage.getItem('best-spot')||'null');if(s&&s.tab===VIEW){foc=s.foc;top0=s.top;setTimeout(()=>{sort=s.sort||null;dir=s.dir||-1})}}catch(e){}
+const logo=k=>k==='cfb'?'https://a.espncdn.com/redesign/assets/img/icons/NCAASports_Football.png':`logos/${SP[k][1]}.png`;
+function bet(r){const g=F[r.sp].ev[r.id],n=r.k==='a'||r.k==='h'?g[r.k][1]:'';
+  if(r.t==='ml')return `${n} to win`;if(r.t==='sp')return `${n} ${P.pt(r.n)}`;if(r.t==='tot')return `${r.k==='o'?'Over':'Under'} ${r.n}`;
+  const w=WORD[r.m]||'',u=w[0]?.toUpperCase()+w.slice(1);return r.k==='yes'?u:r.k==='u'?`Under ${r.n} ${w}`:r.n!=null?`Over ${r.n} ${w}`:`${r.n1}+ ${w}`}
+/* the player behind a bet: his team, number, position, and how often he gets there this season */
+let season=null;const known={};
+function who(r){if(r.t!=='prop')return null;const key=r.sp+r.id+r.p;if(known[key])return known[key];const f=F[r.sp],g=f.ev[r.id],k=P.person(r.p),ini=P.initial(r.p),names=s=>Object.values(f.logs?.[s[0]]||{}).flatMap(x=>Object.keys(x.p||{}));
+  const has=(s,x)=>f.num?.[s[0]]?.m?.[x]!=null||f.num?.[s[0]]?.p?.[x]!=null||(f.inj?.[s[0]]||[]).some(i=>P.person(i.n)===x)||names(s).some(n=>P.person(n)===x),near=s=>names(s).some(n=>P.initial(n)===ini)||Object.keys(f.num?.[s[0]]?.m||{}).some(q=>ini&&q[0]===ini[0]&&q.endsWith(ini.slice(2).replace(/ /g,'')));
+  let S=[g.a,g.h].filter(s=>has(s,k));if(S.length!==1)S=[g.a,g.h].filter(near);if(S.length!==1)return null;const s=S[0],N=f.num?.[s[0]]||{},pos=N.p?.[k]||(f.inj?.[s[0]]||[]).find(i=>P.person(i.n)===k)?.pos||'';
+  const logs=r.sp==='nfl'?(season?.teams?.[s[1]]?.games||[]).map(x=>({d:x.date,p:Object.fromEntries(Object.values(x.players||{}).filter(p=>p.pass||p.rush||p.rec).map(p=>[p.full||p.name,P.logLine(p)]))})):Object.values(f.logs?.[s[0]]||{});
+  return known[key]={s,pos,no:N.m?.[k],logs}}
+function stat(r,w){if(!w)return null;const m=r.m.replace(/^(td|gl)\d$/,'$1');let V=P.games(m,r.p,w.logs).map(x=>x.v);if(!V.length){const all=w.logs.flatMap(g=>Object.keys(g.p||{})).find(n=>P.initial(n)===P.initial(r.p));if(all)V=P.games(m,all,w.logs).map(x=>x.v)}if(!V.length)return null;
+  const ok=v=>r.m==='td2'||r.m==='gl2'?v>=2:r.k==='yes'?v>0:r.k==='u'?v<r.n:r.n!=null?v>r.n:v>=r.n1,avg=V.reduce((a,b)=>a+b,0)/V.length,L=V.slice(-5);return {avg,hit:/^(td|gl)1$/.test(r.m)?null:V.filter(ok).length,n:V.length,l5:L.filter(ok).length,n5:L.length,first:/^(td|gl)1$/.test(r.m),yes:r.k==='yes'}}
+const tl=(sp,s)=>teamLogo(sp==='cfb'||sp==='cbb'?`https://a.espncdn.com/i/teamlogos/ncaa/500-dark/${s[0]}.png`:`https://a.espncdn.com/i/teamlogos/${sp}/500-dark/${String(s[1]).toLowerCase()}.png`);
+const pic=u=>`<img class="lg" src="${esc(u)}" alt="" onerror="this.onerror=()=>this.style.visibility='hidden';this.src=this.src.replace('500-dark','500')">`;
+/* sorting: a column's own number, high to low, then low to high, and back again. Top picks brings back the recommended order. Only bets without that number go last */
+const COLS=[['name','Player'],['dk','DraftKings'],['fd','FanDuel'],['more',PHONE?'Extra':'Extra win'],['avg','Average'],['hit','Hit rate'],['l5','Last 5']];
+let sort=null,dir=-1,hdr=-1;const sv={},pay=v=>v>0?v/100:100/-v;
+function val(r){const k=sort;if(k==='name')return r.t==='prop'?r.p:F[r.sp].ev[r.id].a[2];if(k==='dk'||k==='fd')return pay(r[k]);if(k==='more')return r.more;
+  const id=rid(r)+(r.n??r.n1);if(!(id in sv))sv[id]=stat(r,who(r))||0;const t=sv[id];return !t?null:k==='avg'?(t.yes?null:t.avg):t.hit==null?null:k==='hit'?t.hit/t.n:t.l5/t.n5}
+let ck='',cl=[];
+const games=r=>sv[rid(r)+(r.n??r.n1)]?.n||0;
+function cur(){const L=tab==='all'?all:all.filter(r=>inView(tab,r));if(!sort)return L;const k=tab+sort+dir+all.v+!!season;if(k===ck)return cl;ck=k;
+  return cl=L.map(r=>[r,val(r)]).sort((a,b)=>(a[1]==null)-(b[1]==null)||(a[1]==null?0:sort==='name'?-dir*String(a[1]).localeCompare(b[1])*1:dir*(a[1]-b[1]))||(sort==='hit'||sort==='l5'?games(b[0])-games(a[0]):0)||b[0].gap-a[0].gap).map(x=>x[0])}
+function sortBy(k){if(!k||k==='top'){sort=null;dir=-1}else if(sort!==k){sort=k;dir=-1}else dir=-dir;foc=top0=0;draw();check()}
+const HK=['top','name','dk','fd','more','avg','hit','l5'];
+const TH=(k,t,c='')=>`<th data-s="${k}" class="${c}${sort===k?' on':''}${hdr>=0&&nv<0&&HK[hdr]===k?' hf':''}">${t}${sort===k?(dir<0?' ▼':' ▲'):''}</th>`;
+/* the tiles */
+let TILES=[];
+function hub(){const n=Date.now(),live=v=>Object.entries(F).reduce((a,[sp,f])=>a+Object.keys(f.games||{}).filter(id=>f.ev?.[id]&&new Date(f.ev[id].d)>n&&has(v,sp,id)).length,0),box=(v,ic,name)=>{const L=all.filter(r=>inView(v,r)),g=live(v);TILES.push(v);return `<div class="ht${TILES.length-1===hf?' foc':''}" data-v="${v}"><div class="hi">${ic}</div><div><b>${name}</b><small>${g} game${g===1?'':'s'} · <i>${L.length} price gap${L.length===1?'':'s'}</i></small></div></div>`};
+  TILES=[];const im=u=>`<img src="${u}" alt="">`,A=Object.keys(SP).filter(live).map(k=>box(k,im(logo(k)),SP[k][0])).join(''),B=Object.keys(VS).filter(live).map(k=>box(k,im(`logos/${VS[k][1]}.png`),VS[k][0])).join('');
+  $('hub').innerHTML=`<h2>Sports</h2><div class="hs">${A}</div>${B?`<h2>Specials</h2><div class="hs">${B}</div>`:''}`;$('foot').innerHTML=`Best prices, picks and parlays for each.${PHONE?'':' ◀ ▶ ▲ ▼ choose · OK open · Back home'}`;
+  if(TILES.length&&hf>=TILES.length){hf=TILES.length-1;hub()}}
+try{if(HUB)hf=+sessionStorage.getItem('best-hub')||0}catch(e){}
+function enter(v){try{sessionStorage.setItem('best-hub',Math.max(0,TILES.indexOf(v)));sessionStorage.removeItem('best-spot')}catch(e){}location.href='best.html?s='+v}
+/* the same tabs as the picks and parlay pages; nv = the one the remote is on (▲ from the sort row) */
+const NAV=HUB||VIEW==='all'?[]:BetNav.list(VIEW);let nv=-1;const drawNav=()=>{$('tabs').className='tabs'+(NAV.length>5?' lots':'');$('tabs').innerHTML=BetNav.html(NAV,'prices',nv)};
+if(!HUB){const v=VS[VIEW]||SP[VIEW];if(v){$('title').remove();$('vlogo').src=VS[VIEW]?`logos/${v[1]}.png`:logo(VIEW);$('vlogo').alt=v[0];document.title='The Falcons Nest Sportsbook · Best Prices · '+v[0]}else{$('vlogo').remove();$('title').textContent='Best Prices, all sports'}}
+function draw(){if(HUB)return hub();drawNav();
+  if(PHONE)$('sorts').innerHTML=[['top','Top picks'],...COLS].map(([k,n])=>`<b data-s="${k}"${(sort||'top')===k?' class="on"':''}>${n}${sort===k?(dir<0?' ▼':' ▲'):''}</b>`).join('');
+  const L=cur();foc=Math.max(0,Math.min(foc,L.length-1));if(foc<top0)top0=foc;if(foc>=top0+ROWS)top0=foc-ROWS+1;top0=Math.max(0,Math.min(top0,L.length-ROWS));
+  const show=PHONE&&document.documentElement.classList.contains('ph')?L.slice(0,60).map((r,i)=>[r,i]):L.slice(top0,top0+ROWS).map((r,i)=>[r,i+top0]);
+  $('list').innerHTML=L.length?`<table><tr>${TH('top',sort?'Top picks':'<b class="on">Top picks</b>')}${TH('name','Player')}<th class="bt">Bet</th>${TH('dk','<img src="logos/dk.png" alt="DraftKings">')}${TH('fd','<img src="logos/fd.png" alt="FanDuel">')}${TH('more',PHONE?'Extra on $100':'Extra win on $100')}${TH('avg','Averages','ck')}${TH('hit','Hit this season','ck')}${TH('l5','Last 5','ck')}</tr>${show.map(([r,i])=>{const g=F[r.sp].ev[r.id],w=who(r),st=stat(r,w),gs=r.k==='a'||r.k==='h'?g[r.k]:null,f1=v=>v>=100?Math.round(v):v.toFixed(1);return `<tr data-i="${i}" class="${i===foc&&hdr<0&&nv<0&&!PHONE?'foc':''}"><td>${w?pic(tl(r.sp,w.s)):gs?pic(tl(r.sp,gs)):`<img class="lg" src="${logo(r.sp)}" alt="${SP[r.sp][0]}">`}</td><td>${r.t==='prop'?`${esc(r.p)}${w?.pos?`<span class="who">${esc(w.pos)}</span>`:''} <span class="b">${esc(bet(r))}</span>`:`${esc(g.a[2])} at ${esc(g.h[2])}<span class="b">${esc(bet(r))}</span>`}<small>${tab==='all'?SP[r.sp][0]+' · ':''}${esc(g.a[1])} at ${esc(g.h[1])} · ${dt(g.d,{weekday:'short',hour:'numeric',minute:'2-digit'})}</small>${PHONE?`<a class="slip" href="${esc(slip(r))}" target="_blank" rel="noopener">${BOOK[r.best][0]} ›</a>`:''}</td><td class="bt">${esc(bet(r))}</td><td class="${r.best==='dk'?'best':''}">${P.fmt(r.dk)}</td><td class="${r.best==='fd'?'best':''}">${P.fmt(r.fd)}</td><td class="more">+$${r.more}${isOld(r)?`<small>${dt(r.at,{hour:'numeric',minute:'2-digit'})}${PHONE?'':' price'}</small>`:r.gap>.1?'<small style="color:#ff9a8a">check it first</small>':''}</td><td class="ck ns">${st?st.yes?'–':f1(st.avg):'–'}</td><td class="ck ns">${st?.hit!=null?st.hit+' of '+st.n:'–'}</td><td class="ck ns">${st?.hit!=null?st.l5+' of '+st.n5:'–'}</td></tr>`}).join('')}</table>`:'<div class="none">No price gaps right now</div>';
+  const sh=Object.values(F).some(f=>Object.keys(f?.sharp||{}).length);
+  $('foot').innerHTML=`${sort?`Sorted by ${COLS.find(c=>c[0]===sort)[1].toLowerCase()}.`:'Same bet at both books, biggest gaps first.'} Hit = games this bet would have won. ${busy&&L.some(isOld)?'<b style="color:#ffc93c">Checking live prices…</b>':L[foc]&&!PHONE?'Prices checked '+dt(L[foc].at,{weekday:'short',hour:'numeric',minute:'2-digit'})+'.':L[0]?'Prices checked '+dt(L[0].at,{hour:'numeric',minute:'2-digit'})+'.':''}${sh?' Some data provided by SharpAPI.':''}${PHONE?'':` ▲ ▼ scroll · ◀ ▶ page · ▲ sort and tabs · OK open${L.length?` · ${foc+1} of ${L.length}`:''}`}`;
+}
+/* phone: a button that opens the better book with the bet on the slip; without the book's id for it, just the book */
+const BOOK={dk:['DraftKings','draftkings','https://sportsbook.draftkings.com/'],fd:['FanDuel','fanduel','https://sportsbook.fanduel.com/']};
+function slip(r){const b=r.best,f=F[r.sp],i=r.t==='prop'?f.props?.[r.id]?.list.find(x=>x.p===r.p&&x.m===r.m)?.[b+'i']?.[r.k==='u'?1:0]:(g=>g&&(r.t==='ml'||g[r.t][r.k][0]===r.n?g.ids:g.alt?.ids)?.[r.t+'|'+r.k])(f.games?.[r.id]?.[BOOK[b][1]]);if(!i)return BOOK[b][2];
+  if(b==='dk')return BOOK.dk[2]+'?outcomes='+encodeURIComponent(i);const [m,s]=i.split(':');return BOOK.fd[2]+`addToBetslip?marketId=${m}&selectionId=${s}`}
+const isOld=r=>Date.now()-new Date(r.at)>Fresh.KEEP,rid=r=>r&&r.sp+r.id+r.t+(r.p||'')+(r.m||'')+r.k;
+/* one line per bet: the better side of a player's over/under, or of a spread, isn't listed twice. Prices not checked lately go last, and so do very wide gaps, which are usually one book being out of date */
+function list(){const keep=rid(cur()[foc]),at0=foc===0;for(const k in sv)delete sv[k];all=Object.entries(F).flatMap(([k,f])=>{const seen=new Set();return P.gaps(f).filter(r=>{const id=r.id+(r.t==='prop'?r.p+r.m:r.t);if(seen.has(id))return false;seen.add(id);return true}).map(r=>({...r,sp:k})).filter(r=>r.gap>=(k==='cbb'?.01:.02))}).sort((a,b)=>isOld(a)-isOld(b)||(a.gap>.1)-(b.gap>.1)||b.gap-a.gap);all.v=(list.n=(list.n||0)+1);
+  if(!at0){const i=cur().findIndex(r=>rid(r)===keep);if(i>=0){top0+=i-foc;foc=i}}}
+let busy=false,full=0;
+/* on screen: checked every 3 minutes. Everything else: when the page opens and every half hour. Slower on a TV nobody is touching */
+async function check(){clearTimeout(check.t);if(HUB)return;if(!busy){busy=true;let t=0;const L=cur(),vis=(PHONE&&document.documentElement.classList.contains('ph')?L.slice(0,14):L.slice(top0,top0+ROWS)).map(r=>({sp:r.sp,id:r.id,max:Fresh.idle()?9e5:18e4}));
+    const rest=Date.now()-full>18e5&&!Fresh.idle()||!full?Object.entries(F).flatMap(([sp,f])=>Object.entries(f.ev||{}).filter(([id,e])=>f.games?.[id]&&has(tab,sp,id)&&new Date(e.d)>Date.now()).sort((a,b)=>new Date(a[1].d)-new Date(b[1].d)).filter(([,e],i)=>!e.x||i<40).map(([id])=>({sp,id,max:Fresh.KEEP*.75}))):[];
+    if(rest.length)full=Date.now();const show=()=>{list();draw()};
+    try{const n=await Fresh.run([...vis,...rest].map(x=>({...x,f:()=>F[x.sp]})),()=>{if(Date.now()-t>1500){t=Date.now();show()}});busy=false;if(n||rest.length)show()}finally{busy=false}}
+  check.t=setTimeout(check,3e4)}
+async function load(){
+  const R=await Promise.all(Object.keys(SP).map(k=>fetch(`https://raw.githubusercontent.com/ztfalconer/nfl-gameday/cfb-data/${k}.json?t=${Math.floor(Date.now()/3e5)}`,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)));
+  Object.keys(SP).forEach((k,i)=>{if(R[i])F[k]=R[i]});for(const k in known)delete known[k];
+  if(!season)fetch('https://raw.githubusercontent.com/ztfalconer/nfl-gameday/data/data.json?t='+Math.floor(Date.now()/9e5),{cache:'no-store'}).then(r=>r.json()).then(d=>{season=d;for(const k in known)delete known[k];for(const k in sv)delete sv[k];if(all.length)draw()}).catch(()=>{});
+  for(const k in F)Fresh.restore(k,F[k]);list();
+  if(!Object.keys(F).length)$(HUB?'hub':'list').innerHTML='<div class="none">Can’t load prices right now. Trying again in a moment.</div>';else{draw();check()}
+  clearTimeout(load.t);load.t=setTimeout(load,Object.keys(F).length?3e5:3e4);
+}
+function open_(r){const g=F[r.sp].ev[r.id],day=new Date(g.d).toLocaleDateString('en-CA',ET).replace(/-/g,'');try{sessionStorage.setItem('best-spot',JSON.stringify({tab,foc,top:top0,sort,dir}))}catch(e){}
+  const cfp=r.sp==='cfb'&&g.big?'&cfp='+CFP.season(new Date()):'',m=r.t==='prop'?`&who=${encodeURIComponent(r.p)}&m=${r.m.replace(/^(td|gl)\d$/,'$1')}`:'';
+  location.href=`preview.html?sport=${r.sp}&event=${r.id}&from=best&s=${tab}${BetNav.FROM?'&bf='+BetNav.FROM:''}${cfp}${/cbb|nba|nhl/.test(r.sp)?'&date='+day:''}${m}`}
+window.handleBack=()=>{location.href=HUB?'start.html':BetNav.back();return true};window.toggleSeason=()=>{location.href='start.html'};
+addEventListener('keydown',e=>{if(HUB){const k=e.key,S=[...document.querySelectorAll('.hs')].map(x=>x.children.length),a=S[0]||0;if(!TILES.length&&!/^Esc|^Back/.test(k))return;
+    if(k==='Escape'||k==='Backspace')handleBack();else if(k==='Enter'||k===' ')enter(TILES[hf]);else if(k==='ArrowLeft')hf=Math.max(0,hf-1);else if(k==='ArrowRight')hf=Math.min(TILES.length-1,hf+1);
+    else if(k==='ArrowDown'){if(hf<a){const c=hf%3,d=hf+3;hf=d<a?d:Math.floor(hf/3)<Math.floor((a-1)/3)?a-1:Math.min(TILES.length-1,S[1]?a+c:hf)}else hf=Math.min(TILES.length-1,hf+3)}
+    else if(k==='ArrowUp'){if(hf>=a){const c=(hf-a)%3;hf=hf-3>=a?hf-3:Math.min(a-1,Math.floor((a-1)/3)*3+c)}else if(hf>=3)hf-=3}else return;hub();e.preventDefault();return}
+  const L=cur();
+  if(e.key==='Escape'||e.key==='Backspace')handleBack();
+  else if(nv>=0&&/^Arrow|^Enter$|^ $/.test(e.key)){if(e.key==='ArrowDown')nv=-1;else if(e.key==='ArrowLeft')nv=Math.max(0,nv-1);else if(e.key==='ArrowRight')nv=Math.min(NAV.length-1,nv+1);else if(e.key!=='ArrowUp'){if(nv)location.href=NAV[nv][2];else nv=hdr=-1}draw()}
+  else if(hdr>=0&&/^Arrow|^Enter$|^ $/.test(e.key)){if(e.key==='ArrowUp'&&NAV.length)nv=1;else if(e.key==='ArrowDown')hdr=-1;else if(e.key==='ArrowLeft')hdr=Math.max(0,hdr-1);else if(e.key==='ArrowRight')hdr=Math.min(HK.length-1,hdr+1);else if(e.key!=='ArrowUp'){sortBy(HK[hdr]);e.preventDefault();return}draw()}
+  else if(e.key==='ArrowUp'&&foc===0){hdr=Math.max(0,HK.indexOf(sort||'top'));draw()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){foc+=e.key==='ArrowDown'?1:-1;draw()}
+  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const d=e.key==='ArrowRight'?ROWS:-ROWS;top0=Math.max(0,top0+d);foc+=d;draw();check()}
+  else if((e.key==='Enter'||e.key===' ')&&L[foc])open_(L[foc]);else return;e.preventDefault()});
+document.addEventListener('click',e=>{if(e.target.closest('a.slip'))return;const h=e.target.closest('[data-s]');if(h){hdr=-1;sortBy(h.dataset.s);return}const nb=e.target.closest('[data-nav]');if(nb){if(nb.dataset.k!=='prices')location.href=nb.dataset.nav;return}const t=e.target.closest('.ht'),r=e.target.closest('tr[data-i]');if(t)enter(t.dataset.v);else if(r)open_(cur()[+r.dataset.i])});
+load();
+</script></body></html>

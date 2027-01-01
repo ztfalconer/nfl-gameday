@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
+<title>The Falcons Nest Sportsbook · NFL Playoffs</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+body{font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color:#f1eee6}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:radial-gradient(1100px 620px at 50% 0%,#14254a 0%,#05070c 62%);padding:18px 28px 0}
+header{display:flex;align-items:center;height:64px;margin-bottom:14px}header .logo{width:384px;height:64px;image-rendering:pixelated}
+#clock{margin-left:auto;font-size:34px;font-weight:700;white-space:nowrap}
+#board{position:relative;width:1864px;height:968px}#board svg{position:absolute;left:0;top:0}
+.g{position:absolute;border:1px solid #26324a;border-radius:12px;background:#111826;padding:8px 14px;cursor:pointer}
+.g.live{border-color:#c2404c;background:#2a151c}.g.foc{box-shadow:0 0 0 5px #ffc93c;z-index:3}
+.r{display:flex;align-items:center;gap:7px;height:52px;font-size:26px;line-height:1;font-weight:700}
+.r i{flex:none;width:24px;font-style:normal;font-size:21px;text-align:right;color:#a5b0c2}.r img{flex:none;width:36px;height:36px;object-fit:contain}
+.r b{font-weight:inherit;line-height:1.3;white-space:nowrap;overflow:hidden;min-width:0}.r u{margin-left:auto;text-decoration:none;font-size:30px;font-variant-numeric:tabular-nums}
+.r.w,.r.w i{color:#3fe08a;font-weight:800}.r.l,.r.l i{color:#ff8585;font-weight:600}.r.l b{text-decoration:line-through}.r.l img{opacity:.55}.r.e{color:#8794a8;font-weight:500;font-size:25px}
+.up{position:absolute;left:4px;right:0;bottom:calc(100% + 8px);white-space:nowrap;line-height:1.15}.up b{display:block;font-size:27px;color:#ffc93c}.up span{font-size:20px;font-weight:600;color:#fff}
+.dn{position:absolute;left:14px;top:calc(100% + 7px);font-size:22px;line-height:1;font-weight:700;color:#8794a8;white-space:nowrap}.dn.ln{color:#e6dcc0;font-size:21px}.g.live .dn{color:#ff6b6b}
+.top{position:absolute;left:832px;top:-68px;width:200px;height:200px;object-fit:contain}.conf{position:absolute;top:-6px;font-size:58px;line-height:1;font-weight:800}.conf img{height:88px;display:inline-block;vertical-align:top}.conf small{display:block;margin-top:6px;font-size:22px;font-weight:600;color:#a5b0c2}
+.bye{position:absolute;top:34px;height:64px;border:1px solid #26324a;border-radius:12px;background:#111826;padding:5px 14px}.bye .r u{font-size:20px;color:#a5b0c2}.r u.rec{font-size:22px;font-weight:600;color:#a5b0c2}
+.hunt{position:absolute;left:432px;bottom:0;width:1000px}.hunt h3{text-align:center;font-size:24px;line-height:1.2;margin-bottom:10px}.hunt div{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:8px}.hunt b{flex:none;width:52px;font-size:22px;color:#ffc93c}
+.hunt span{display:flex;align-items:center;gap:7px;height:44px;padding:0 11px;border:1px solid #26324a;border-radius:9px;background:#111826;font-size:22px;font-weight:700;white-space:nowrap}.hunt img{width:28px;height:28px;object-fit:contain}.hunt small{font-size:19px;font-weight:600;color:#a5b0c2;margin-left:3px}
+.champ{border:2px solid #ffc93c;background:#1c1708}.champ .up{text-align:center;left:0}
+.win{position:absolute;left:742px;width:380px;height:64px;border-radius:12px;background:#ffc93c;color:#0b0d12;padding:0 22px;display:flex;align-items:center;justify-content:space-between;font-size:27px;font-weight:800;white-space:nowrap}
+.next{position:absolute;left:640px;bottom:0;width:584px}.next h3{text-align:center;font-size:24px;line-height:1.2;margin-bottom:8px}.next>div{display:flex;justify-content:center;gap:10px}
+.n{flex:0 1 180px;border:1px solid #26324a;border-radius:9px;background:#111826;padding:8px 11px;font-size:23px;line-height:1.2;font-weight:700;white-space:nowrap;cursor:pointer}.n small{display:block;margin-top:2px;font-size:18px;color:#a5b0c2}
+.none{position:absolute;left:0;top:380px;width:100%;text-align:center;font-size:36px;line-height:1.4;font-weight:700}.none small{display:block;font-size:26px;font-weight:400;color:#8794a8}
+#old{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:20px;color:#ffb35c;pointer-events:none}
+</style></head><body>
+<div id="stage"><header><img class="logo" src="falcons-nest.png" alt="The Falcons Nest Sportsbook"><div id="clock"></div></header><div id="board"></div><div id="old"></div><div style="position:absolute;right:28px;bottom:3px;font-size:13px;color:#66728a">Logos courtesy of <a href="https://www.sportslogos.net/" style="color:inherit">SportsLogos.Net</a></div></div>
+<script src="web.js?v=a323155"></script><script src="nfl-po-core.js?v=a323155"></script>
+<script>
+const Q=new URLSearchParams(location.search), YEAR=+Q.get('year')||PO.season(new Date()), S=PO.SEASONS[YEAR]||{};
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fit(){const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,s=Math.min(W/1920,H/1080),st=$('stage');st.style.transform=`scale(${s})`;st.style.left=((W-1920*s)/2)+'px';st.style.top=((H-1080*s)/2)+'px'}
+addEventListener('resize',fit);fit();setTimeout(fit,500);
+let m=null, foc=null, lastOk=0;
+try{const s=JSON.parse(sessionStorage.getItem('po-spot')||'null');if(s&&s.year===YEAR)foc=s.foc}catch(e){}
+const ET={timeZone:'America/New_York'};
+const day=d=>new Date(d).toLocaleDateString('en-US',{...ET,weekday:'short',month:'short',day:'numeric'}), time=d=>new Date(d).toLocaleTimeString('en-US',{...ET,hour:'numeric',minute:'2-digit'});
+const when=x=>x.date?day(x.date)+(x.timeSet?' · '+time(x.date):'')+(x.net?' · '+x.net:''):'';
+const logo=t=>`<img src="https://a.espncdn.com/i/teamlogos/nfl/500-dark/${esc(t.abbr.toLowerCase())}.png" alt="" onerror="this.onerror=()=>this.style.visibility='hidden';this.src=this.src.replace('500-dark','500')">`;
+/* column left edges and widths; the NFC side mirrors the AFC */
+const COL={w:[0,298],d:[322,302],c:[640,272]}, Y={w0:226,w1:470,w2:714,d0:246,d1:646,c:560}, CY=314;
+function place(x){if(x.r==='sb')return [742,CY-60,380];const [l,w]=COL[x.r];return [x.f==='n'?1864-l-w:l,Y[x.k.slice(1)]-60,w]}
+const row=(T,o={})=>`<div class="r ${o.c||''}"><i>${T.seed??''}</i>${logo(T)}<b>${esc(T.name.length>11?T.abbr:T.name)}</b><u class="${o.rec?'rec':''}">${esc(o.p??'')}</u></div>`;
+/* who could land in an empty slot */
+function hint(x,k){
+  if(x.r==='d')return x.k.endsWith('d0')?(k?'Lowest seed left':'1 seed'):(k?'Wild card winner':'Best wild card winner');
+  if(x.r==='c'){const T=m.G[x.f+'d'+k].teams;return T.every(Boolean)?T.map(t=>t.abbr).join(' or '):''}
+  if(x.r==='sb'){const T=m.G[(k?'n':'a')+'c'].teams;return T.every(Boolean)?T.map(t=>t.abbr).join(' or '):(k?'NFC champion':'AFC champion')}
+  return '';
+}
+function box(x){
+  const [l,t,w]=place(x), pre=x.state==='pre', conf=x.f==='n'?'NFC':'AFC', name=x.r==='sb'?(S.sb||'Super Bowl'):x.r==='c'?conf+' Championship':'';
+  const when0=x.id&&(x.timeSet||x.r==='w'||x.r==='d')?when(x):x.id&&!S.sbd?when(x):x.r==='sb'?S.sbd:x.r==='c'?S[x.k]:[PO.ROUND[x.r],S[x.r]].filter(Boolean).join(' · ');
+  const rows=[0,1].map(k=>{const T=x.teams[k];return T?row(T,{c:x.win>=0?(x.win===k?'w':'l'):'',p:pre?T.rec:T.score??'',rec:pre}):`<div class="r e"><b>${esc(hint(x,k))}</b></div>`}).join('');
+  const bare=x.r==='sb'&&!x.teams.some(Boolean);
+  return `<div class="g${x.state==='in'?' live':''}${x.r==='sb'?' champ':''}${foc===x.k?' foc':''}" data-g="${x.k}" style="left:${l}px;top:${t}px;width:${w}px;height:${bare&&YEAR===2026?164:120}px">
+    ${name||pre?`<div class="up"><b>${name}</b>${pre?`<span>${esc(when0||'')}</span>`:''}</div>`:''}
+    ${bare&&YEAR===2026?`<img src="logos/sb-2026.png" alt="Super Bowl LXI" style="display:block;height:100%;margin:0 auto">`:bare?`<div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:600;text-align:center">${esc(S.city||x.venue).replace(', ','<br>')}</div>`:rows}${pre?x.line?`<span class="dn ln">${esc(x.line)}</span>`:'':`<span class="dn">${esc(x.detail)}</span>`}</div>`;
+}
+/* no lines from the wild card round: the NFL reseeds, so those paths aren't fixed */
+function wires(){const d=`M624 ${Y.d0}H632V${Y.c}M624 ${Y.d1}H632V${Y.c}H640M912 ${Y.c}H932V${CY+60}`;
+  return `<svg width="1864" height="968" fill="none" stroke="#3a4865" stroke-width="2"><path d="${d}"/><path d="${d}" transform="matrix(-1 0 0 1 1864 0)"/></svg>`}
+function draw(){
+  if(!m||m.phase==='empty'){$('board').innerHTML=`<div class="none">${m?'The playoff picture isn’t available right now':'Loading the playoffs…'}</div>`;return}
+  let h=wires()+(YEAR===2026&&m.G.sb.teams.some(Boolean)?'<img class="top" src="logos/sb-2026.png" alt="Super Bowl LXI">':'<img class="top" src="logos/events/nfl-playoffs.png" alt="NFL Playoffs">')+Object.values(m.G).map(box).join('');
+  const sub=m.projected?'If the season ended today':'';
+  h+=['a','n'].map(f=>`<div class="conf" style="${f==='a'?'left:322px':'right:322px;text-align:right'}"><img src="logos/events/${f==='a'?'afc':'nfc'}.png" alt="${f==='a'?'AFC':'NFC'}"><small>${sub}</small></div>`+(m.bye[f]?`<div class="bye" style="${f==='a'?'left':'right'}:0;width:298px">${row(m.bye[f],{p:'Bye'})}</div>`:'')).join('');
+  if(m.champion)h+=`<div class="win" style="top:700px"><span>Champions</span><span>${m.champion.seed??''} ${esc(m.champion.name)}</span></div>`;
+  const n=m.next.slice(0,4);
+  if(n.length)h+=`<div class="next"><h3>Up next</h3><div>${n.map(x=>`<div class="n" data-g="${x.k}">${x.teams.map(t=>`${t.seed??''} ${esc(t.abbr)}`).join('<br>')}<small>${new Date(x.date).toLocaleDateString('en-US',{...ET,weekday:'short'})}${x.timeSet?' '+time(x.date):''}</small></div>`).join('')}</div></div>`;
+  else if(m.projected){const H=f=>{const L=m.hunt[f].slice(0,4);return L.length?`<div><b><img src="logos/events/${f==='a'?'afc':'nfc'}.png" alt="${f==='a'?'AFC':'NFC'}" style="width:44px;height:32px"></b>${L.map(t=>`<span>${logo(t)}${esc(t.name)}<small>${esc(t.rec)}</small></span>`).join('')}</div>`:''}, x=H('a')+H('n');if(x)h+=`<div class="hunt"><h3>Still in the hunt</h3>${x}</div>`}
+  $('board').innerHTML=h;
+}
+let stand=null, standAt=0;
+async function load(){
+  try{const get=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()};
+    if(!stand||Date.now()-standAt>6e5){try{stand=await get(PO.standings(YEAR));standAt=Date.now()}catch(e){if(!stand)throw e}}
+    // a round ESPN hasn't posted yet may fail on its own; if every round fails, keep the last scores
+    const W=await Promise.allSettled(PO.feeds(YEAR).map(get));if(W.every(w=>w.status==='rejected'))throw new Error('no scores');
+    m=PO.build(W.flatMap(w=>w.value?.events||[]),stand);lastOk=Date.now();if(m.lost.length)console.warn('games not placed',m.lost);if(!foc)foc=PO.home(m);draw();
+  }catch(e){console.warn(e);if(!m)$('board').innerHTML='<div class="none">Can’t reach ESPN right now<small>Trying again in a moment.</small></div>'}
+  $('old').textContent=m&&Date.now()-lastOk>180000?'Scores last updated '+time(lastOk)+' ET':'';
+  clearTimeout(load.t);load.t=setTimeout(load,!m?15000:m.live.length?15000:120000);
+}
+const tick=()=>{$('clock').textContent=time(Date.now())+' ET'};tick();setInterval(tick,1000);
+function openGame(k){const x=m.G[k];if(!x?.teams.every(Boolean))return;
+  try{sessionStorage.setItem('po-spot',JSON.stringify({year:YEAR,foc}))}catch(e){}
+  // not played yet, scheduled or not: lines and matchup
+  if(x.state==='pre'){location.href=`preview.html?sport=nfl&po=${YEAR}&box=${k}`;return}
+  location.href=`index.html?po=${YEAR}&week=${PO.WEEK[x.r]}&game=${encodeURIComponent(x.id)}`}
+window.handleBack=()=>{try{sessionStorage.removeItem('po-spot')}catch(e){}location.href='start.html?tournaments=1';return true};
+window.toggleSeason=()=>{location.href='start.html'};
+addEventListener('keydown',e=>{const d={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.key];
+  if(e.key==='Escape'||e.key==='Backspace'){handleBack();e.preventDefault();return}
+  if(!m||m.phase==='empty')return;
+  if(d){foc=PO.move(foc,d);draw();e.preventDefault()}else if(e.key==='Enter'||e.key===' '){openGame(foc);e.preventDefault()}});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g&&m){foc=g.dataset.g;draw();openGame(foc)}});
+draw();load();
+</script></body></html>

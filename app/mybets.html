@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
+<title>The Falcons Nest Sportsbook · Live Bets</title><link rel="stylesheet" href="cards.css">
+<style>.tot{position:absolute;right:40px;top:16px;display:flex;gap:56px;text-align:center}.tot b{display:block;font-size:44px;line-height:1.1}.tot span{font-size:21px;color:#8794a8}.tot .gr{color:#3fe08a}
+#cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px;align-items:start;height:930px;overflow:hidden;padding:6px}.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.bk{border:1px solid #26324a;border-radius:14px;background:#0c1119;padding:14px 24px 18px;cursor:pointer}.bk.won{border-color:#2fae6b}.bk.lost{border-color:#5a3030}.bk.foc{outline:5px solid #ffc93c;outline-offset:2px}.bh{display:flex;align-items:center;justify-content:space-between;font-size:28px;font-weight:800}.bh>span:last-child{font-size:23px;color:#c9d2e0;font-weight:600}.bh>span:last-child b{color:#f1eee6}.bh img{height:34px;border-radius:6px;vertical-align:-8px;margin-right:12px}
+.gm{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:700;margin-top:10px}.gm img{width:42px;height:42px;object-fit:contain}.gm em{font-style:normal;color:#56627a}.gm small{margin-left:auto;font-size:22px;color:#8794a8}.gm small.lv{color:#ff5a4f}
+.ln{display:grid;grid-template-columns:1fr auto;column-gap:16px;align-items:baseline;padding-top:9px}.ln b{font-size:25px;font-weight:700}.ln b i{font-style:normal;font-weight:400;color:#c9d2e0;margin-left:8px}.ln em{font-style:normal;font-size:24px;font-weight:800}.ln .b{grid-column:1/3;height:9px;border-radius:5px;background:#26324a;margin-top:7px;overflow:hidden}.ln .b u{display:block;height:100%;border-radius:5px}.ok{color:#3fe08a}.cl{color:#ffc93c}.no{color:#ff6b5e}.dim{color:#8794a8}.b-ok{background:#3fe08a}.b-cl{background:#ffc93c}.b-no{background:#ff4b3e}.b-dim{background:#56627a}
+.link{display:grid;grid-template-columns:720px 1fr;gap:80px;align-items:center;padding:60px 90px 0}.link .code{background:#fff;border-radius:22px;padding:28px;height:720px}.link svg{width:100%;height:100%;display:block}.link h1{font-size:50px;margin-bottom:20px}.link p{font-size:27px;color:#c9d2e0;line-height:1.45;margin-top:14px}.link .open{display:none}
+.ph .tot{position:static;justify-content:space-between;gap:10px;margin-top:14px}.ph .tot b{font-size:24px}.ph .tot span{font-size:13px}.ph #cols{display:flex;flex-direction:column;height:auto;gap:12px;margin-top:16px;padding:0}.ph .col{display:contents}.ph .bk.foc{outline:0}.ph .bk{padding:12px 14px 16px;width:100%}.ph .bh{font-size:19px}.ph .bh>span:last-child{font-size:15px}.ph .bh img{height:26px;vertical-align:-7px;margin-right:8px}.ph .gm{font-size:17px}.ph .gm img{width:28px;height:28px}.ph .gm small{font-size:14px}.ph .ln b{font-size:17px}.ph .ln em{font-size:16px}
+.ph .link{display:block;padding:20px 4px}.ph .link .code{display:none}.ph .link h1{font-size:24px}.ph .link p{font-size:16px}.ph .link .open{display:block}html.web:not(.ph) .link .open{display:inline-block;padding:14px 30px}</style></head><body>
+<div id="stage"><header><img class="logo" src="falcons-nest.png" alt="The Falcons Nest Sportsbook"><div id="title">Live Bets</div></header><div id="body"><div class="none">Loading your bets…</div></div></div>
+<script src="web.js?v=a323155"></script><script src="extra.js?v=a323155"></script><script src="odds.js?v=a323155"></script><script src="core.js?v=a323155"></script><script src="preview-core.js?v=a323155"></script><script src="picks-core.js?v=a323155"></script><script src="qrcode.js?v=a323155"></script><script src="cards.js?v=a323155"></script>
+<script>
+/* Live Bets: open bets from the bet tracker, with live progress. A screen connects once, by scanning a code; the key it keeps can only read. */
+const BT=window.BETS_URL||'https://bet-tracker.zacf.workers.dev';let key=null,bets=null,fails=0,linking=false;
+try{key=localStorage.getItem('fn-bets')}catch(e){}
+const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+/* SHA-256 written out: the TV app loads its pages from a file, where the browser's own version may be switched off */
+function sha256(s){const K=[],H=[];let n=0;for(let c=2;n<64;c++){let p=true;for(let i=2;i*i<=c;i++)if(c%i===0){p=false;break}if(p){if(n<8)H[n]=Math.pow(c,.5)*4294967296|0;K[n++]=Math.pow(c,1/3)*4294967296|0}}
+  const m=[...s].map(c=>c.charCodeAt(0)),l=m.length*8;m.push(128);while(m.length%64!==56)m.push(0);for(let i=7;i>=0;i--)m.push(i>3?0:l>>>i*8&255);const r=(x,y)=>x>>>y|x<<32-y;
+  for(let o=0;o<m.length;o+=64){const w=[];for(let i=0;i<64;i++){if(i<16)w[i]=m[o+i*4]<<24|m[o+i*4+1]<<16|m[o+i*4+2]<<8|m[o+i*4+3];else{const a=w[i-15],b=w[i-2];w[i]=w[i-16]+(r(a,7)^r(a,18)^a>>>3)+w[i-7]+(r(b,17)^r(b,19)^b>>>10)|0}}
+    let [a,b,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const t=h+(r(e,6)^r(e,11)^r(e,25))+(e&f^~e&g)+K[i]+w[i]|0,u=(r(a,2)^r(a,13)^r(a,22))+(a&b^a&c^b&c)|0;h=g;g=f;f=e;e=d+t|0;d=c;c=b;b=a;a=t+u|0}[a,b,c,d,e,f,g,h].forEach((v,i)=>H[i]=H[i]+v|0)}
+  return H.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('')}
+function newKey(){key=hex(crypto.getRandomValues(new Uint8Array(24)));try{localStorage.setItem('fn-bets',key)}catch(e){}}
+function linkPage(){linking=true;if(!/^[a-f0-9]{48}$/.test(key||''))newKey();const u=BT+'/tv?h='+sha256(key);if($('body').querySelector('.link')?.dataset.u===u)return;
+  const q=qrcode(0,'M');q.addData(u,'Byte');q.make();const n=q.getModuleCount();let p='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))p+=`M${x} ${y}h1v1h-1z`;
+  $('body').innerHTML=`<div class="link" data-u="${esc(u)}"><div class="code"><svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges"><path d="${p}"/></svg></div><div><h1>Connect your bets</h1><p>${document.documentElement.classList.contains('ph')?'Tap Connect, sign in to your bet tracker if it asks, then tap Connect there.':'Scan this with your phone, sign in to your bet tracker if it asks, then tap Connect.'}</p><p>You only do this once on each screen. Your bets show here a few seconds later, and nobody else with this website can see them.</p><a class="open" href="${esc(u)}" target="_blank" rel="noopener">Connect</a></div></div>`}
+const LG={nfl:'nfl',ncaaf:'ncaa',ncaab:'ncaa',nba:'nba',nhl:'nhl',mlb:'mlb'},tlogo=(lg,t)=>t?.id?`<img src="${teamLogo(LG[lg]==='ncaa'?`https://a.espncdn.com/i/teamlogos/ncaa/500-dark/${esc(t.id)}.png`:`https://a.espncdn.com/i/teamlogos/${LG[lg]}/500-dark/${esc(String(t.abbr).toLowerCase())}.png`)}" alt="" onerror="this.onerror=()=>this.style.visibility='hidden';this.src=this.src.replace('500-dark','500')">`:'';
+const sg=v=>v>0?'+'+v:v===0?'PK':String(v),mineOf=l=>l.team==='home'?l.home:l.away;
+const NM=l=>({player:l.type==='prop'?l.player:l.type==='total'?(l.side==='over'?'Over ':'Under ')+l.line:(mineOf(l)?.name||l.teamAbbr),
+  what:l.type==='prop'?(l.stat==='anyTD'&&l.line<1?'anytime touchdown':(l.side==='under'?'under '+l.line:Math.floor(l.line)+1+'+')+' '+String(l.statName||'').toLowerCase()):l.type==='spread'?sg(l.line):l.type==='ml'?'to win':l.type==='teamtotal'?(l.side==='over'?'over ':'under ')+l.line:'points'});
+/* bar and wording. Red until it's close, yellow when close, green when it's winning or done */
+function prog(l){const won=l.outcome==='won',lost=l.outcome==='lost',H=String(l.headline||'');if(l.state==='pre')return null;
+  if(l.type==='spread'||l.type==='ml'){const m=l.bar?.margin??0,c=lost?'no':won||m>0?'ok':m>-4?'cl':'no',t=won?'Won ✓':lost?'Lost':l.outcome==='push'?'Push':l.type==='ml'?(m>0?'Up '+m:m<0?'Down '+-m:'Tied'):m>0?'Covering by '+m:m===0?'On the number':'Needs '+-m+' more';return {c,t,w:won||m>0?100:Math.max(6,100+m/(l.bar?.scale||10)*100)}}
+  const v=l.value??0,over=l.side!=='under',n=Math.floor(l.line)+1,r=over?v/n:v/Math.max(.5,l.line);
+  if(!over)return {c:lost?'no':won||l.tone==='good'?'ok':l.tone==='close'?'cl':'no',t:won?'Won ✓':lost?'Lost':`${v} so far`,w:Math.min(100,r*100)};
+  return {c:won?'ok':lost?'no':r>=.8?'cl':'no',t:won?(l.stat==='anyTD'?'Scored ✓':v+' ✓'):lost?`${v}, missed`:/NO STATS/.test(H)?'Not in yet':l.stat==='anyTD'?'Not yet':`${v}, ${n-v} to go`,w:Math.max(3,Math.min(100,r*100))}}
+function betHTML(b,i){const one=b.legs.length===1,win=b.odds&&b.stake?b.stake*(b.odds>0?b.odds/100:100/-b.odds):null,by=[];
+  b.legs.forEach(l=>{const g=by.find(x=>x.k===l.league+l.eventId);g?g.L.push(l):by.push({k:l.league+l.eventId,L:[l]})});
+  const l0=b.legs[0],n0=NM(l0),title=one?(l0.type==='prop'?esc(n0.player):esc(n0.player+' '+(l0.type==='total'?'':n0.what))):b.legs.length+'-leg parlay',hit=b.legs.filter(l=>l.outcome==='won').length;
+  const pay=b.stake?`${!one&&hit?hit+' of '+b.legs.length+' hit · ':''}${money(b.stake)}${win!=null?' to win <b>'+money(win)+'</b>':''}`:b.odds?F(b.odds):'';
+  return `<section class="bk ${b.settled||''}${i===foc?' foc':''}" data-i="${i}"><div class="bh"><span>${b.book?bookImg(b.book):''}${title}</span><span>${pay}</span></div>${by.map(g=>{const l=g.L[0],lv=l.state==='in',a=l.away,h=l.home,sc=t=>l.state==='pre'?'':' '+(t.score??0);
+    return `<div class="gm">${a?`${tlogo(l.league,a)}${esc(a.abbr)}${sc(a)}<em>·</em>${tlogo(l.league,h)}${esc(h.abbr)}${sc(h)}`:esc(l.game||'')}<small class="${lv?'lv':''}">${lv?'● ':''}${l.state==='pre'?(l.start?when(l.start)+' ET':''):esc(l.clock||'')}</small></div>${g.L.map(x=>{const p=prog(x),n=NM(x);return `<div class="ln"><b>${esc(n.player)}<i>${esc(n.what)}</i></b>${p?`<em class="${p.c}">${esc(p.t)}</em><div class="b"><u class="b-${p.c}" style="width:${p.w}%"></u></div>`:''}</div>`}).join('')}`}).join('')}</section>`}
+let page=0,pages=[[]];
+function draw(){if(!bets)return;linking=false;const S=bets.reduce((a,b)=>a+(b.stake||0),0),W=bets.reduce((a,b)=>a+(b.settled==='lost'||!b.odds||!b.stake?0:b.stake*(b.odds>0?b.odds/100:100/-b.odds)),0);
+  if(!bets.length){$('body').innerHTML='<div class="none">No open bets<small>Add one in your bet tracker and it shows here with live progress.</small></div>';CARDS=[];return}
+  if(foc<0||foc>=bets.length)foc=0;const ph=document.documentElement.classList.contains('ph');
+  const head=`<div class="tot"><div><b>${bets.length}</b><span>Open bets</span></div><div><b>${money(S)}</b><span>At risk</span></div><div><b class="gr">${money(W)}</b><span>Could win</span></div></div>`;
+  $('body').innerHTML=head+`<div id="cols"><div class="col"></div><div class="col"></div></div><div class="pfoot"></div>`;const cols=[...document.querySelectorAll('.col')],H=[0,0];
+  // fill the shorter column; what doesn't fit goes to the next page
+  pages=[[]];const k=ph?1:$('stage').getBoundingClientRect().height/1080||1;const els=bets.map((b,i)=>{const d=document.createElement('div');d.innerHTML=betHTML(b,i);const e=d.firstChild;cols[0].appendChild(e);const h=e.getBoundingClientRect().height/k+18;e.remove();return {e,h}});
+  if(ph)els.forEach(x=>cols[0].appendChild(x.e));else{const place=[];els.forEach((x,i)=>{let c=H[0]<=H[1]?0:1;if(H[c]+x.h>930&&H[c]>0){const o=1-c;if(H[o]+x.h<=930||!H[o])c=o;else{pages.push([]);H[0]=H[1]=0;c=0}}H[c]+=x.h;pages[pages.length-1].push(i);place.push(c)});
+    page=Math.max(0,pages.findIndex(p=>p.includes(foc)));pages[page].forEach(i=>cols[place[i]].appendChild(els[i].e))}
+  document.querySelector('.pfoot').textContent=(ph?'':'Arrows choose · OK opens the game'+(pages.length>1?` · page ${page+1} of ${pages.length}`:'')+' · ')+'Bets come from your bet tracker'+(fails>1?' · can’t reach it right now, showing the last update':'');CARDS=bets}
+function openGame(i){const b=bets?.[i];if(!b)return;const l=b.legs.find(x=>x.state==='in')||b.legs.find(x=>x.state==='pre')||b.legs[0],e=encodeURIComponent(l.eventId),pre=l.state==='pre';
+  const u=l.league==='nfl'?(pre?'preview.html?sport=nfl&event='+e:'index.html?game='+e):l.league==='nba'||l.league==='nhl'?(pre?`preview.html?sport=${l.league}&event=${e}`:`pro.html?lg=${l.league}&game=${e}`):l.league==='ncaaf'?(pre?'preview.html?sport=cfb&event='+e:'cfb.html?game='+e):l.league==='ncaab'?(pre?'preview.html?sport=cbb&event='+e:'cbb.html?game='+e):null;if(u)location.href=u}
+async function load(){clearTimeout(load.t);let wait=30000;
+  if(window.BETS_DEMO){bets=BETS_DEMO;draw();document.querySelector('.pfoot').textContent='SAMPLE BETS for the test version. Your own bets show once the bet tracker is connected.';return}
+  if(!key){linkPage();wait=5000}else try{const r=await fetch(BT+'/tv/bets',{headers:{Authorization:'Bearer '+key},cache:'no-store'});if(r.status===401){bets=null;linkPage();wait=5000}else if(!r.ok)throw new Error(r.status);else{bets=(await r.json()).bets||[];fails=0;draw();if(!bets.some(b=>b.phase==='live'))wait=60000}}catch(e){fails++;if(!bets&&!linking)$('body').innerHTML='<div class="none">Can’t reach your bet tracker right now<small>Trying again in a moment.</small></div>';else if(bets)draw()}
+  if(document.hidden)wait=120000;load.t=setTimeout(load,wait)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+const mv=n=>{if(!bets?.length)return;foc=Math.max(0,Math.min(bets.length-1,foc+n));draw()};
+cardKeys({past:()=>0,up:()=>mv(-1),down:()=>mv(1),back:()=>{location.href='start.html';return true},ok:openGame});
+document.addEventListener('keydown',e=>{if(/ArrowLeft|ArrowRight/.test(e.key))draw()});
+document.addEventListener('click',e=>{const c=e.target.closest('.bk');if(c)openGame(+c.dataset.i)});
+load();
+</script></body></html>
