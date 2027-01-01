@@ -1,34 +1,34 @@
-# V3 shadow report, 2026-12-31
+# V3 shadow report, 2027-01-01
 
-815 forecasts recorded before kickoff, 349 graded, 4 games.
+841 forecasts recorded before kickoff, 447 graded, 5 games.
 Lower Brier score is better. A difference counts only when its range excludes zero, and no promotion is considered before the sample in PROTOCOL.md.
 
-Median delay between the production forecast and its V3 copy: 20.4 hours.
+Median delay between the production forecast and its V3 copy: 16.7 hours.
 
 ## Accuracy, all forecasts
 | Category | Graded | Games | Production Brier | V3 Brier | V3 minus production (95% range) | Production calibration error | V3 calibration error | Production miss | V3 miss | V3 80% range holds |
 |---|---|---|---|---|---|---|---|---|---|---|
-| All | 349 | 4 | 0.2194 | 0.2127 | -0.0068 (-0.0180 to +0.0044) | 0.084 | 0.077 | | | |
-| Passing yards | 22 | 4 | 0.2272 | 0.2167 | -0.0105 (-0.0275 to +0.0115) | 0.098 | 0.114 | 40.5 | 38.6 | 88% |
-| Receptions | 89 | 4 | 0.2527 | 0.2382 | -0.0145 (-0.0390 to +0.0044) | 0.084 | 0.055 | 1.9 | 1.8 | 86% |
-| Receiving yards | 111 | 4 | 0.2668 | 0.2581 | -0.0088 (-0.0283 to +0.0134) | 0.110 | 0.102 | 23.7 | 23.7 | 82% |
-| Rushing yards | 49 | 4 | 0.2433 | 0.2361 | -0.0072 (-0.0338 to +0.0256) | 0.188 | 0.190 | 18.1 | 17.0 | 91% |
-| Anytime TD | 78 | 4 | 0.0968 | 0.1030 | +0.0062 (-0.0020 to +0.0142) | 0.104 | 0.118 | | | |
+| All | 447 | 5 | 0.2133 | 0.2118 | -0.0014 (-0.0137 to +0.0104) | 0.061 | 0.050 | | | |
+| Passing yards | 28 | 5 | 0.2429 | 0.2186 | -0.0244 (-0.0520 to +0.0017) | 0.054 | 0.038 | 59.0 | 53.7 | 70% |
+| Receptions | 114 | 5 | 0.2312 | 0.2281 | -0.0032 (-0.0300 to +0.0207) | 0.061 | 0.073 | 1.8 | 1.7 | 86% |
+| Receiving yards | 143 | 5 | 0.2581 | 0.2592 | +0.0011 (-0.0220 to +0.0246) | 0.067 | 0.073 | 22.6 | 22.9 | 83% |
+| Rushing yards | 65 | 5 | 0.2387 | 0.2324 | -0.0063 (-0.0265 to +0.0187) | 0.127 | 0.174 | 18.5 | 18.1 | 90% |
+| Anytime TD | 97 | 5 | 0.1005 | 0.1072 | +0.0067 (+0.0001 to +0.0131) | 0.109 | 0.115 | | | |
 
 ## Against the sportsbook (two-sided prices, margin removed)
 | Category | Graded | Market Brier | Production | V3 | V3 at 15% weight | V3 minus market (95% range) |
 |---|---|---|---|---|---|---|
-| All | 190 | 0.2479 | 0.2562 | 0.2475 | 0.2469 | -0.0004 (-0.0124 to +0.0112) |
-| Passing yards | 14 | 0.2496 | 0.2465 | 0.2404 | 0.2480 | -0.0092 (-0.0378 to +0.0107) |
-| Receptions | 57 | 0.2417 | 0.2520 | 0.2432 | 0.2409 | +0.0016 (-0.0093 to +0.0103) |
-| Receiving yards | 82 | 0.2509 | 0.2703 | 0.2591 | 0.2511 | +0.0082 (-0.0054 to +0.0226) |
-| Rushing yards | 37 | 0.2504 | 0.2352 | 0.2310 | 0.2466 | -0.0194 (-0.0599 to +0.0214) |
+| All | 250 | 0.2465 | 0.2496 | 0.2485 | 0.2458 | +0.0020 (-0.0087 to +0.0112) |
+| Passing yards | 18 | 0.2498 | 0.2771 | 0.2552 | 0.2504 | +0.0054 (-0.0270 to +0.0381) |
+| Receptions | 74 | 0.2374 | 0.2377 | 0.2402 | 0.2367 | +0.0028 (-0.0062 to +0.0096) |
+| Receiving yards | 109 | 0.2505 | 0.2596 | 0.2624 | 0.2512 | +0.0120 (-0.0013 to +0.0239) |
+| Rushing yards | 49 | 0.2503 | 0.2351 | 0.2277 | 0.2459 | -0.0226 (-0.0534 to +0.0094) |
 
 ## Simulated flat bets at the recorded price (context only)
 | Rule | Bets | Games | ROI (95% range) |
 |---|---|---|---|
-| Production 35% weight, positive EV | 76 | 4 | -6.2% (-10.2% to +4.2%) |
-| V3 15% weight, positive EV | 6 | 2 | -6.7% (-100.0% to +40.0%) |
-| V3 alone, positive EV | 111 | 4 | +7.2% (-6.1% to +19.9%) |
+| Production 35% weight, positive EV | 96 | 5 | -1.7% (-9.0% to +9.8%) |
+| V3 15% weight, positive EV | 7 | 3 | +9.4% (-100.0% to +106.0%) |
+| V3 alone, positive EV | 141 | 5 | +4.4% (-6.3% to +16.0%) |
 
 The side of each bet is the one production chose, so V3 is judged on the same bets, not on its own picks.
