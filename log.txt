@@ -1,0 +1,44 @@
+cfb AUB 4-8 (12 of 12), UCLA 10-3 (13 of 13), USC 4-8 (12 of 12), FLA 6-6 (12 of 12), UGA 11-2 (13 of 13), ISU 5-6-1 (12 of 12), ND 8-5 (13 of 13), UK 8-4 (12 of 12), LOU 7-5 (12 of 12), LSU 5-7 (12 of 12), MIZ 5-7 (12 of 12), MISS 5-7 (12 of 12), WAKE 10-3 (13 of 13), NEB 8-4 (12 of 12), OHIO 5-7 (12 of 12), OKST 7-5 (12 of 12), OU 7-5 (12 of 12), PSU 6-6 (12 of 12), CLEM 6-6 (12 of 12), MEM 6-6 (12 of 12), BAY 8-4 (12 of 12), HOU 3-9 (12 of 12), TEX 7-6-1 (14 of 14), BYU 9-4 (13 of 13), UTAH 10-4 (14 of 14), WIS 7-5 (12 of 12), IOWA 10-3 (13 of 13), LT 10-3 (13 of 13), MIA 7-7 (14 of 14), NDSU 5-8 (13 of 13), ORE 6-6 (12 of 12), SMU 3-7-2 (12 of 12)
+props Texas Longhorns at Wake Forest Demon Deacons 136 player lines from PropLine
+props Memphis Tigers at Louisiana Tech Bulldogs 105 player lines from PropLine
+props Ohio Bobcats at North Dakota State Bison 96 player lines from PropLine
+cfb priced 3 of 3 | PropLine requests left today 711 | SharpAPI used this run 0 
+cfb | Odds API credits left 484
+nfl priced 1 of 1 due, 15 upcoming | PropLine requests left today 709
+nfl games with lines 15 as of 2027-01-02T17:02:48.611Z
+cbb AUB 9-5 (14 of 14), ASU 8-6 (14 of 14), ARIZ 8-6 (14 of 14), SDSU 9-3 (12 of 12), CAL 7-7 (14 of 15), UCLA 11-3 (14 of 14), USC 7-8 (15 of 15), CONN 7-6 (13 of 13), FLA 5-9 (14 of 14), GT 6-8 (14 of 14), UGA 6-8 (14 of 14), ISU 7-7 (14 of 14), SIU 5-7 (12 of 13), IU 6-8 (14 of 14), UK 5-9 (14 of 14), LSU 9-5 (14 of 14), MD 4-10 (14 of 14), MSU 9-5 (14 of 14), MISS 11-3 (14 of 14), DUKE 5-9 (14 of 14), NCSU 7-7 (14 of 14), NEB 9-5 (14 of 14), OU 4-10 (14 of 14), PENN 8-4 (12 of 14), PITT 11-3 (14 of 14), WUUT 0-0 (0 of 1), VAN 9-5 (14 of 14), TA&M 7-7 (14 of 14), HOU 6-8 (14 of 14), TEX 7-7 (14 of 14), BYU 8-6 (14 of 14), UVA 5-9 (14 of 14), WIS 5-9 (14 of 14), WVU 9-5 (14 of 14), PAC 6-6 (12 of 15), USU 11-3 (14 of 14), ILL 9-4 (13 of 13), AMCC 6-5 (11 of 13), ALCN 4-9 (13 of 13), BTLR 8-6 (14 of 14), CIN 7-7 (14 of 14), KU 7-7 (14 of 14), MIA 10-5 (15 of 15), NHVN 4-7 (11 of 14), NOLA 3-8 (11 of 13), NORF 5-8 (13 of 17), PV 5-4 (9 of 13), PROV 4-10 (14 of 14), PUR 6-8 (14 of 14), SEA 9-4 (13 of 14), SMU 8-6 (14 of 14), SC 8-6 (14 of 14), SJU 7-7 (14 of 14), TCU 7-7 (14 of 14), TENN 8-6 (14 of 14), TTU 6-7 (13 of 13), ETAM 6-6 (12 of 13), LIU 4-10 (14 of 14)
+props Georgia Bulldogs at Ole Miss Rebels 61 player lines from PropLine
+props West Virginia Mountaineers at Kansas Jayhawks 31 player lines from PropLine
+props USC Trojans at Indiana Hoosiers 46 player lines from PropLine
+props Miami Hurricanes at Pittsburgh Panthers 52 player lines from PropLine
+props California Golden Bears at Duke Blue Devils 31 player lines from PropLine
+props South Carolina Gamecocks at LSU Tigers 24 player lines from PropLine
+props Michigan State Spartans at Nebraska Cornhuskers 55 player lines from PropLine
+props Kentucky Wildcats at Oklahoma Sooners 41 player lines from PropLine
+SharpAPI Florida Gators at Texas Longhorns 490 prices
+props Florida Gators at Texas Longhorns 64 player lines from PropLine + SharpAPI
+SharpAPI SMU Mustangs at Virginia Cavaliers 292 prices
+props SMU Mustangs at Virginia Cavaliers 31 player lines from PropLine + SharpAPI
+SharpAPI UCLA Bruins at Maryland Terrapins 344 prices
+props UCLA Bruins at Maryland Terrapins 52 player lines from PropLine + SharpAPI
+cbb priced 11 of 11 | PropLine requests left today 697 | SharpAPI used this run 11 
+cbb | Odds API credits left 484
+cbb other games 115 of 122 | PropLine requests left today 696
+nba ATL 15-18 (33 of 33), BOS 20-15 (35 of 35), NO 17-19 (36 of 36), CHI 21-12 (33 of 33), CLE 13-21 (34 of 34), DAL 21-11 (32 of 32), DEN 15-17 (32 of 32), DET 21-13 (34 of 34), GS 15-19 (34 of 34), HOU 17-17 (34 of 34), IND 19-15 (34 of 34), LAC 17-17 (34 of 34), LAL 21-13 (34 of 34), MIA 12-22 (34 of 34), MIL 16-20 (36 of 36), MIN 20-15 (35 of 35), BKN 21-13 (34 of 34), NY 12-22 (34 of 34), ORL 17-17 (34 of 34), PHI 15-19 (34 of 34), PHX 14-20 (34 of 34), POR 17-16 (33 of 33), SAC 12-20 (32 of 32), SA 18-20 (38 of 38), OKC 15-19 (34 of 34), UTAH 17-18 (35 of 35), WSH 16-19 (35 of 35), TOR 18-16 (34 of 34), MEM 22-13 (35 of 35), CHA 17-16 (33 of 33)
+props Cleveland Cavaliers at Charlotte Hornets 106 player lines from PropLine
+props New York Knicks at Denver Nuggets 92 player lines from PropLine
+SharpAPI Detroit Pistons at Denver Nuggets 0 prices
+SharpAPI Charlotte Hornets at Milwaukee Bucks 0 prices
+SharpAPI Memphis Grizzlies at Orlando Magic 0 prices
+SharpAPI Los Angeles Lakers at Toronto Raptors 0 prices
+SharpAPI LA Clippers at Washington Wizards 0 prices
+SharpAPI Cleveland Cavaliers at Houston Rockets 0 prices
+SharpAPI San Antonio Spurs at Minnesota Timberwolves 0 prices
+SharpAPI Sacramento Kings at Oklahoma City Thunder 0 prices
+nba priced 2 of 10 | PropLine requests left today 685 | SharpAPI used this run 20 | missing: Detroit Pistons at Denver Nuggets (no lines); Charlotte Hornets at Milwaukee Bucks (no lines); Memphis Grizzlies at Orlando Magic (no lines); Los Angeles Lakers at Toronto Raptors (no lines); LA Clippers at Washington Wizards (no lines); Cleveland Cavaliers at Houston Rockets (no lines); San Antonio Spurs at Minnesota Timberwolves (no lines); Sacramento Kings at Oklahoma City Thunder (no lines)
+nba | Odds API credits left 484
+nhl BOS 21-20 (41 of 41), BUF 20-20 (40 of 40), CGY 21-20 (41 of 41), CHI 18-21 (39 of 39), DET 22-19 (41 of 41), EDM 23-19 (42 of 42), CAR 23-17 (40 of 40), LA 19-19 (38 of 38), DAL 17-22 (39 of 39), MTL 17-25 (42 of 42), NJ 18-24 (42 of 42), NYI 19-21 (40 of 40), NYR 20-21 (41 of 41), OTT 20-21 (41 of 41), PHI 29-13 (42 of 42), PIT 17-24 (41 of 41), COL 23-16 (39 of 39), SJ 20-24 (44 of 44), STL 20-22 (42 of 42), TB 17-24 (41 of 41), TOR 21-21 (42 of 42), VAN 18-24 (42 of 42), WSH 19-19 (38 of 38), ANA 27-15 (42 of 42), FLA 16-25 (41 of 41), NSH 27-14 (41 of 41), WPG 26-16 (42 of 42), CBJ 20-20 (40 of 40), MIN 21-21 (42 of 42), VGK 16-26 (42 of 42), SEA 23-15 (38 of 38), UTA 16-26 (42 of 42)
+props Montreal Canadiens at Florida Panthers 161 player lines from PropLine
+props Edmonton Oilers at Detroit Red Wings 160 player lines from PropLine
+nhl priced 7 of 7 | PropLine requests left today 678 | SharpAPI used this run 20 
+nhl | Odds API credits left 484
