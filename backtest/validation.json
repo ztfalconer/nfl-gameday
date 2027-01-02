@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01T20:36:54.207Z",
+ "generated": "2027-01-02T07:18:21.553Z",
  "liveModel": "v1",
  "validatedMarkets": [],
  "rule": "holdout n>=300, ECE<=0.03, Brier <= no-vig market",
